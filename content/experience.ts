@@ -52,7 +52,7 @@ export const roles: readonly Role[] = [
     start: "2021-09",
     end: "2022-07",
     title: { en: "Software engineer", zh: "软件工程师" },
-    company: { en: "Seasun Games", zh: "Seasun Games" },
+    company: { en: "Seasun Games", zh: "西山居" },
     results: [
       {
         en: "Built the front and back end of an exhibition admin dashboard: role-based access, search, filters, data management, and Excel export.",

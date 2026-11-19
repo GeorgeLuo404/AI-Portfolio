@@ -9,6 +9,6 @@ export const notes: readonly Localized[] = [
   },
   {
     en: "My early web work, at Meizu and Seasun Games, was in Zhuhai.",
-    zh: "我早期在魅族和 Seasun Games 做 Web 开发时都在珠海。",
+    zh: "我早期在魅族和西山居做 Web 开发时都在珠海。",
   },
 ];

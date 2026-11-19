@@ -12,11 +12,11 @@ export const profile: Profile = {
   ],
   intro: {
     en: "I'm George Luo, an {role} in Shenzhen. I've built product landing pages at Meizu and admin systems at Seasun Games, and now I bring LLMs into web apps.",
-    zh: "我是罗卓君，一名在深圳工作的{role}。我在魅族做过产品页，在 Seasun Games 开发过管理后台，现在把大模型接入 Web 应用。",
+    zh: "我是罗卓君，一名在深圳工作的{role}。我在魅族做过产品页，在西山居开发过管理后台，现在把大模型接入 Web 应用。",
   },
   statement: {
     en: "I build web products end to end, from the database to the scroll animation, and I integrate AI into them.",
-    zh: "从数据库到页面上的滚动动画，我都自己动手做，也把 AI 接进我开发的产品里。",
+    zh: "从数据库到页面上的滚动动画，我都自己动手做，也把 AI 接进我开发的项目里。",
   },
   photo: {
     src: "/george.jpg",
