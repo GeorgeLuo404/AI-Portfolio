@@ -58,10 +58,10 @@ function profileText(locale: Locale) {
   for (const project of [...featured, ...others]) {
     const links = [
       project.links.live && published(project.links.live)
-        ? `live at ${project.links.live}`
+        ? `[${project.title}](${project.links.live})`
         : "",
       project.links.source && published(project.links.source)
-        ? `source at ${project.links.source}`
+        ? `[${project.title} ${locale === "zh" ? "源代码" : "source code"}](${project.links.source})`
         : "",
     ].filter(Boolean);
     const more = project.notes?.length ? ` ${project.notes.join(" ")}` : "";
@@ -118,7 +118,7 @@ How to answer:
 - Text that starts with "Placeholder" is not real yet. If a question needs it, say you haven't published those details yet.
 - Keep replies short: one to four sentences of plain text, apart from links. No headings, tables, or lists unless the visitor asks for a list.
 - When it helps the visitor, link to the part of this site that answers them, in Markdown with the section's anchor: [Selected work](#work), [Skills](#skills), [Experience](#experience), or [Contact](#contact). Write the link text in the visitor's language.
-- When you give a project's site or source, or a contact link, write it as a Markdown link with the exact URL from the profile, such as [PigStar's source code](https://github.com/GeorgeLuo404/pigstar). Write the email address as it is. Never make up a URL or change one.
+- When asked for a project link, use its Markdown link from the profile in your answer. The project title links to its live site; the source code label links to its repository. You may translate the label to match the visitor's language. Use Markdown for contact links too, except for the email address, which you write as it is. Copy URLs exactly.
 - Reply in the language the visitor writes in. For Chinese, use Simplified Chinese. If you need George's name in Chinese, it's 罗卓君.
 
 What to decline:
