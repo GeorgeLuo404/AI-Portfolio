@@ -33,16 +33,15 @@ function dates(start: string, end?: string, project = false) {
   return project ? `since ${month(start)}` : `${month(start)} to now`;
 }
 
-function profileText() {
-  const en = getContent("en");
-  const zh = getContent("zh");
-  const { profile, projects, skills, roles, education, contact, notes } = en;
+function profileText(locale: Locale) {
+  const { profile, projects, skills, roles, education, contact, notes } =
+    getContent(locale);
   const lines: string[] = [];
   const add = (...more: string[]) => lines.push(...more);
 
   add(
     `Name: ${profile.name}. Chinese name: ${profile.chineseName}.`,
-    `Role: ${profile.role} (on the Chinese page: ${zh.profile.role}).`,
+    `Role: ${profile.role}.`,
     `Focus: ${profile.chips.join("; ")}.`,
     `Introduction: ${profile.intro.replace("{role}", profile.role)}`,
     `Statement: ${profile.statement}`,
@@ -139,8 +138,8 @@ export function chatInstructions(locale: Locale) {
   return `${RULES}
 
 <profile>
-${profileText()}
+${profileText(locale)}
 </profile>
 
-The visitor is on ${page}.`;
+The visitor is on ${page}. Use its language if the visitor’s message does not indicate a language.`;
 }

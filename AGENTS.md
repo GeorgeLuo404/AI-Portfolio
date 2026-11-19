@@ -30,8 +30,8 @@ Use pnpm.
 - `lib/pixel/image.ts`: turns project screenshots into pixel art with sharp while the site builds. `components/project-shot.tsx` shows it, with the real screenshot on hover or tap.
 - `lib/koi/engine.ts`: the koi drawing and the photo reveal, with no DOM code, so the server draws the footer's still pair and the browser animates the hero's.
 - `public/`: George's photo and the project images. Strip a photo's metadata before adding it, because the repo is public.
-- `content/`: every fact about George, such as projects, skills, roles, and contact details, typed in `content/types.ts` with English and Chinese side by side. Sections and the AI twin both read it through `getContent(locale)`, which falls back to English for any field without Chinese, until T11.
-- `i18n/` and `messages/`: next-intl routing and the English and Chinese interface text, such as headings, labels, and buttons. Chinese falls back to English for any message it lacks, until T11.
+- `content/`: every fact about George, such as projects, skills, roles, and contact details, typed in `content/types.ts` with English and Chinese side by side. Sections and the AI twin both read it through `getContent(locale)`. Both translations are required.
+- `i18n/` and `messages/`: next-intl routing and the English and Chinese interface text, such as headings, labels, and buttons. Both languages must include every message. Keep the English display graphics in both.
 - `app/api/chat/` and `lib/chat/`: the AI twin's route, its instructions, and its switches. `app/(portfolio)/[locale]/chat/` is the chat page, `components/chat/` has its view and the hero's twin window, and `scripts/chat/` the test set. See `docs/CHAT.md`.
 - `proxy.ts`: sends `/` to `/en` or `/zh` from the visitor's language. Next 16 calls middleware "proxy".
 - `vercel.json`: runs the functions in Hong Kong (`hkg1`). It's the only Vercel-specific file.

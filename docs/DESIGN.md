@@ -168,7 +168,7 @@ All corners are square, borders are 1px, and nothing has a shadow. `design/found
 - English display words, the hero's "AI / Web Engineer" included, stay as graphics on the Chinese page, marked `aria-hidden` and `lang="en"`. A Chinese heading next to or under each one is the real heading. In the hero, that heading is hidden for screen readers, and the intro names the role instead.
 - At the same size, Chinese characters stand about a third taller than Latin capitals. Where they sit side by side, as in the header's language switch, size them to the same height: EN is 16px and 中文 12px, both 11px tall, and 中文 is raised 1px so they share a center line. Keep Chinese at 12px or more.
 - The Chinese page uses George's Chinese name, 罗卓君, in the header, the hero intro, and under the footer name.
-- Body text uses the visitor's system font, so nothing downloads. The heavy display font is trimmed to the characters the site uses, which the build can list because all content lives in the repo (T6).
+- Body text uses the visitor's system font, so nothing downloads. The four section headings use a self-hosted Noto Sans SC 900 subset in `app/fonts/noto-sans-sc-headings.woff2`. If a heading changes, regenerate the subset with the combined `heading` strings from the work, skills, experience, and contact sections in `messages/zh.json`, including Latin letters and punctuation.
 
 ## Accessibility
 

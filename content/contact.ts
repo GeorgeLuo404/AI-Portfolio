@@ -8,5 +8,5 @@ export const contact: Contact = {
   wechat: "georgeluo38",
   github: "https://github.com/GeorgeLuo404",
   linkedin: "https://www.linkedin.com/in/george-luo-coder/",
-  resume: { en: "#top" },
+  resume: { en: "#top", zh: "#top" },
 };

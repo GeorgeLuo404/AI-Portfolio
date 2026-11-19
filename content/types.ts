@@ -1,11 +1,8 @@
 // The shapes of the portfolio's content. Every fact about George lives in the
 // files next to this one, so the sections and the AI twin read the same thing.
 
-/**
- * Text in each language. English is required. Chinese is optional until the
- * translation task (T11), and `getContent` falls back to English without it.
- */
-export type Localized<T extends string = string> = { en: T; zh?: T };
+/** Public text in both supported languages. */
+export type Localized<T extends string = string> = { en: T; zh: T };
 
 /** A year, such as "2024", or a year and month, such as "2024-03". */
 export type YearMonth = `${number}` | `${number}-${number}`;

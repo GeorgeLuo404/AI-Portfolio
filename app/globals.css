@@ -92,7 +92,7 @@
 
 @theme {
   /* Body text uses the visitor's system font for Chinese, so nothing large
-     downloads. The heavy display font arrives, trimmed, in T11. */
+     downloads. Only Chinese headings use the self-hosted subset. */
   --font-zh:
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
     sans-serif;
@@ -309,6 +309,7 @@
 
   /* The real heading beside an English display graphic on the Chinese page. */
   .zh-heading {
+    font-family: var(--font-zh-heading), var(--font-zh);
     font-size: clamp(26px, 2.5vw, 36px);
     font-weight: 900;
     line-height: 1.25;

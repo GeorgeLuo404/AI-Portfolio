@@ -16,7 +16,14 @@
     "ask": "问我的 AI 分身",
     "menu": "菜单"
   },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "enShort": "EN",
+    "zhShort": "中文"
+  },
   "hero": {
+    "display": "AI / Web Engineer",
     "title": "AI / 前端开发工程师",
     "focus": "方向",
     "scroll": "向下滚动"
@@ -58,8 +65,9 @@
     "note": "回答来自我的简历和项目，可能有误。"
   },
   "work": {
+    "display": "Selected Work",
     "heading": "精选项目",
-    "aside": "三个项目，每个都写清楚它做什么、我负责哪部分。",
+    "aside": "我选了三个项目，分别说说它们解决什么问题，以及我负责的部分。",
     "builtWith": "技术",
     "view": "查看项目",
     "source": "源代码",
@@ -67,11 +75,18 @@
     "showShot": "显示「{title}」的截图"
   },
   "skills": {
-    "heading": "技能"
+    "heading": "技能",
+    "lines": {
+      "ai": "AI apps",
+      "full": "Full-stack",
+      "web": "web",
+      "motion": "Motion & UI"
+    }
   },
   "experience": {
+    "display": "Experience",
     "heading": "经历",
-    "aside": "按时间排列的职位，写清楚我负责什么、交付了什么。点开查看详情。",
+    "aside": "从最近一份工作开始。点开每段经历，可以看到我具体做过什么。",
     "resume": "简历 PDF",
     "lead": "工作与教育经历",
     "used": "技术",
@@ -79,8 +94,12 @@
     "current": "{start} 至今"
   },
   "contact": {
+    "display": {
+      "first": "Hiring an AI",
+      "second": "& web engineer?"
+    },
     "heading": "需要一位 AI 与前端开发工程师？",
-    "text": "全职，远程或驻场皆可。发邮件最快，AI 分身也随时可以回答基本问题。",
+    "text": "我在找全职工作，远程或到岗都可以。发邮件最容易联系到我，也可以先问问我的 AI 分身。",
     "email": "发邮件",
     "copy": "复制微信号",
     "copied": "已复制微信号"

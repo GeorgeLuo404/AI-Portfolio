@@ -24,7 +24,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T10b | GitHub link and chat links | Merged | `feat/t10b-github-links` | `checkpoint/t10b` |
 | T10c | Floating chat shortcut | Merged | `feat/t10c-chat-shortcut` | `checkpoint/t10c` |
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
-| T11 | Chinese translation | In progress | `fix/t11-chinese-name` | |
+| T11 | Chinese translation | Local copy review | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | |
 | T12 | Clean public history | Not started | | |
 | T13 | Production launch | Not started | | |
 
@@ -181,6 +181,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Make the Chinese fields required, and trim the Chinese display font to the characters used.
 - Have the chat answer in the visitor's language.
 - **Done when:** `/zh` shows no leftover English, apart from names, technical terms, and the English display words kept as graphics.
+- Chinese copy drafted on 2026-11-19 for local review. Both locales now require complete content and messages. The four Chinese section headings use a self-hosted 900-weight Noto Sans SC subset. The twin reads the public profile for the current locale and answers in the visitor’s language. Build, type check, lint, and all 56 chat cases passed. Both home pages and the language switch were verified in the browser.
 
 ### T12: Clean public history
 - Re-run the similarity scan against upstream, and confirm no upstream-derived code remains apart from shared open-source parts such as shadcn.
