@@ -45,7 +45,28 @@ If you can, repeat it on another day, once in the evening. Please screenshot any
 What you type in the chat isn't saved by the site, but it is sent to an AI service to write the reply. So please ask something harmless and don't type personal details. Thank you!
 ```
 
-## Results
+## T13 launch checks
+
+On 2026-12-08 GitHub reported a successful Vercel deployment for `38d6f54`. Checks from the development client against `georgeluo.dev` established the following baseline for the carrier tests.
+
+| Production check | Result |
+|---|---|
+| Language selection | Requests to `/` with English and Chinese language preferences returned 307 to `/en` and `/zh` respectively. |
+| Home and chat pages | All four localized routes returned 200 and declared the expected document language. |
+| Chinese chat | First text at 2.59 s, final text at 3.40 s. The reply to a project question arrived in 163 text deltas and finished normally. |
+| English chat | First text at 1.78 s, final text at 2.06 s. The reply about Meizu arrived in 79 text deltas and finished normally. |
+| API rate limiting | Following the two chat replies, 18 empty JSON objects reached request validation (400). The next received 429 and the check stopped. The validation requests made no model calls. |
+
+Chat was enabled during the test. The observed rate limit is consistent with the previously recorded 20 requests per minute per IP. The private Vercel environment scopes and exact firewall configuration were unavailable for direct inspection.
+
+### T13 carrier observations
+
+Awaiting fresh reports from China Telecom, China Unicom, and China Mobile. Collect observations across at least three China-local dates, including an evening session. Send the [tester message](#message-for-the-tester) and record the first visible chat text separately from whether it streamed gradually.
+
+| China date and time | Carrier and connection | Province | Locale | Seconds to headline | Fonts and photo visible | Seconds to first chat text | Gradual, buffered, or failed |
+|---|---|---|---|---|---|---|---|
+
+## T2b results
 
 Record the province, not a name or an address, because this repo is public.
 
