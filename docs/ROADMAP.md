@@ -25,7 +25,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T10c | Floating chat shortcut | Merged | `feat/t10c-chat-shortcut` | `checkpoint/t10c` |
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
 | T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
-| T12 | Audit the current source | Ready for review | `chore/t12-history-audit` | |
+| T12 | Audit the current source | Complete | `chore/t12-history-audit` | `checkpoint/t12` |
 | T13 | Production launch | Not started | | |
 
 Optional work after launch is listed under [Later](#later).
@@ -189,7 +189,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 ### T12: Audit the current source
 - Audited on 2026-12-08 at `977251e`, against the 48 commits reachable in the upstream clone (default branch tip `9333cbd`). None of the 107 tracked files matched an upstream Git blob exactly. Across source and text files scanned, the only matches of 32 consecutive tokens were in `biome.json`, `package.json`, and `tsconfig.json`, covering tooling configuration and dependencies. The token scan ignored whitespace and excluded lockfiles, generated Sanity data and types, and files over 1 MB. It cannot detect every rewrite or visually similar asset.
 - The baseline commit `9a10424` is still an ancestor of public `main`. At that baseline 29 files matched upstream blobs exactly, including the profile and project schemas. The old hero and profile components also shared substantial text with upstream.
-- George chose to retain the repository and its existing commit history. The README describes the current portfolio. The audit and documentation update complete the revised scope for local review.
+- George chose to retain the repository and its existing commit history. The README describes the current portfolio.
 
 ### T13: Production launch
 - Set the production environment variables and the firewall rule, and rewrite `README.md`.
