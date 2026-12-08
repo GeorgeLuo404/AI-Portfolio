@@ -24,7 +24,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T10b | GitHub link and chat links | Merged | `feat/t10b-github-links` | `checkpoint/t10b` |
 | T10c | Floating chat shortcut | Merged | `feat/t10c-chat-shortcut` | `checkpoint/t10c` |
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
-| T11 | Chinese translation | Local copy review | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | |
+| T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
 | T12 | Clean public history | Not started | | |
 | T13 | Production launch | Not started | | |
 
@@ -184,6 +184,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Chinese copy drafted on 2026-11-19 for local review. Both locales now require complete content and messages. The four Chinese section headings use a self-hosted 900-weight Noto Sans SC subset. The twin reads the public profile for the current locale and answers in the visitor’s language. Build, type check, lint, and all 56 chat cases passed. Both home pages and the language switch were verified in the browser.
 - On 2026-12-08 George chose “AI 应用开发工程师（全栈）” for the Chinese headline, first-person introductions and verb-led experience bullets, and WeChat for domestic enquiries and email for overseas enquiries. He confirmed the public Chinese company name and job titles, the engineering degree, and CodeArmour’s university–industry collaboration. The revised copy and heading font are in local review. The production build, type check, and lint passed. At 375, 768, and 1440 px the Chinese headings, highlighted role, and project title fit. Two live chat runs passed 55 of 56 cases. In both, the twin correctly said the Meizu profile has no measured page-load improvement, but marked that on-topic answer as a decline. Focused Chinese checks passed for recent work, AI identity, the registered company name, and contact preferences.
 - Clarified how the twin answers on-topic questions about a missing measurement. All 56 live chat cases passed after the change. The Meizu question also returned a normal answer in two additional English checks and one Chinese check.
+- [PR #6](https://github.com/GeorgeLuo404/AI-Portfolio/pull/6) merged on 2026-12-08 at `1924104`. Vercel reported success. Both production home pages and both chat pages returned HTTP 200. The Chinese homepage showed the reviewed headline and updated LinkedIn URL.
 
 ### T12: Clean public history
 - Re-run the similarity scan against upstream, and confirm no upstream-derived code remains apart from shared open-source parts such as shadcn.
