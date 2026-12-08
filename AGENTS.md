@@ -77,10 +77,8 @@ There is no `app/layout.tsx`. Every page must sit inside a route group that has 
 - Tailwind's `text-xs` and `text-sm` set their own line height. For body text, write the size, such as `text-[14px]`, so the design's 1.55 line height carries through.
 - On the Chinese page, an English display heading is a graphic (`aria-hidden`, `lang="en"`), and a Chinese `h2` beside it carries the section's name.
 
-**Upstream**
-- This project started from [an upstream repo](https://github.com/sonnysangha/next-gen-ai-portfolio-openai-agentkit-sanity-clerk-nextjs-16) whose README limits use of its code. T4 removed the upstream-derived code, and T12 cleans the public history.
-- Don't copy, paraphrase, or port code, schemas, prompts, or sample content from upstream. Build from `docs/DESIGN.md` and the project's own requirements instead.
-- Keep the upstream credit in `README.md` until T12 confirms no derived code remains.
+**Implementation**
+- Build from `docs/DESIGN.md` and the project's own requirements. Don't copy, paraphrase, or port tutorial code, schemas, prompts, or sample content.
 
 ## Workflow
 
