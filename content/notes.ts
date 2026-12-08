@@ -5,10 +5,10 @@ import type { Localized } from "./types";
 export const notes: readonly Localized[] = [
   {
     en: "Starose AI is my own small company. Its AI support work ran from February to August 2026, and it's paused now.",
-    zh: "Starose AI 是我自己的小公司。AI 技术支持业务从 2026 年 2 月做到 8 月，目前已暂停。",
+    zh: "星罗雾散科技（Starose AI）是我的自营公司，工商全称为深圳星罗雾散科技有限公司，AI 解决方案业务在 2026 年 2–8 月开展，目前暂停。",
   },
   {
     en: "My early web work, at Meizu and Seasun Games, was in Zhuhai.",
-    zh: "我早期在魅族和西山居做 Web 开发时都在珠海。",
+    zh: "早期在魅族、西山居做 Web 开发，工作地点都在珠海。",
   },
 ];

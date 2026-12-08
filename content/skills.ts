@@ -6,10 +6,10 @@ import type { SkillArea } from "./types";
 export const skills: readonly SkillArea[] = [
   {
     id: "ai",
-    name: { en: "AI apps", zh: "AI 应用" },
+    name: { en: "AI apps", zh: "AI 应用开发" },
     summary: {
       en: "Streaming chat grounded in my own content, test sets for it, and an editor panel for local models",
-      zh: "我为这个作品集做了根据公开资料回答问题的流式对话，也编写了测试题；还做过在编辑器里调用本地模型的侧栏。",
+      zh: "LLM 流式对话（公开资料注入 Prompt、评测集、限流）与 VS Code 本地模型侧栏。",
     },
     tools: ["AI SDK", "DeepSeek", "OpenAI API", "LangChain", "PyTorch"],
   },
@@ -18,7 +18,7 @@ export const skills: readonly SkillArea[] = [
     name: { en: "Full-stack web", zh: "全栈开发" },
     summary: {
       en: "React and Next.js in front, Node, Prisma, PostgreSQL, and Redis behind",
-      zh: "我用 React 和 Next.js 做前端，用 Node.js 写后端，通过 Prisma 读写 PostgreSQL，也用 Redis 处理队列。",
+      zh: "React / Next.js / TypeScript 前端；Node.js、Prisma、PostgreSQL、Redis 后端；微信小程序与 B 端后台。",
     },
     tools: [
       "TypeScript",
@@ -32,10 +32,10 @@ export const skills: readonly SkillArea[] = [
   },
   {
     id: "motion",
-    name: { en: "Motion & UI", zh: "动效与界面" },
+    name: { en: "Motion & UI", zh: "动效与 UI" },
     summary: {
       en: "Scroll-driven product pages, responsive layouts, and art drawn in characters",
-      zh: "我做过随滚动播放动画的产品页、适配不同屏幕的布局，也用字符画过会游动的锦鲤。",
+      zh: "GSAP / ScrollMagic 滚动动效、响应式布局、自研字符动画（锦鲤、图片转字符）。",
     },
     tools: ["GSAP", "ScrollMagic", "Tailwind CSS", "Ant Design"],
   },
