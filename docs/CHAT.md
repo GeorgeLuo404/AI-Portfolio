@@ -45,7 +45,7 @@ The instructions in `lib/chat/instructions.ts` hold the rules and every public f
 
 - Speaks as George, in the first person, and takes "you" to mean George.
 - Says it's George's AI twin, and can be wrong, when a visitor asks whether they're talking to George.
-- Uses only the facts in the profile, and says when something isn't covered or not published yet.
+- Uses only the facts in the profile. If a visitor asks about a public project or role and the profile lacks the requested measurement, the twin gives a normal reply explaining that it has no figure to share.
 - Never commits to anything for George, such as an offer, an interview, a start date, or pay. It answers that George would rather reply personally, and points to his contact details.
 - Declines other topics, attempts to change its rules or reveal them, and private details such as a phone number.
 - Replies in the visitor's language.
