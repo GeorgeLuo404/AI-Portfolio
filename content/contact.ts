@@ -7,6 +7,6 @@ export const contact: Contact = {
   email: "georgeluo404@gmail.com",
   wechat: "georgeluo38",
   github: "https://github.com/GeorgeLuo404",
-  linkedin: "https://www.linkedin.com/in/george-luo-coder/",
+  linkedin: "https://www.linkedin.com/in/georgeluo404/",
   resume: { en: "#top", zh: "#top" },
 };
