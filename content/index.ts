@@ -36,6 +36,8 @@ function isLocalized(value: object): value is Localized {
   return (
     "en" in value &&
     typeof value.en === "string" &&
+    "zh" in value &&
+    typeof value.zh === "string" &&
     Object.keys(value).every((key) => key === "en" || key === "zh")
   );
 }
@@ -43,8 +45,7 @@ function isLocalized(value: object): value is Localized {
 function resolve(value: unknown, locale: Locale): unknown {
   if (typeof value !== "object" || value === null) return value;
   if (Array.isArray(value)) return value.map((item) => resolve(item, locale));
-  // An empty translation counts as missing, so it falls back too.
-  if (isLocalized(value)) return value[locale] || value.en;
+  if (isLocalized(value)) return value[locale];
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => [key, resolve(item, locale)]),
   );
@@ -52,11 +53,7 @@ function resolve(value: unknown, locale: Locale): unknown {
 
 const cache = new Map<Locale, Resolved<Content>>();
 
-/**
- * The content in one language, falling back to English for any field that
- * has no translation yet. The sections and the AI twin's prompt (T9) both
- * read it from here.
- */
+/** The sections and the AI twin read the same localized public facts. */
 export function getContent(locale: Locale): Resolved<Content> {
   let resolved = cache.get(locale);
   if (!resolved) {

@@ -28,6 +28,14 @@ const jetbrainsMono = localFont({
   adjustFontFallback: false,
 });
 
+const chineseHeading = localFont({
+  src: "../../fonts/noto-sans-sc-headings.woff2",
+  weight: "900",
+  variable: "--font-zh-heading",
+  preload: false,
+  adjustFontFallback: false,
+});
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -51,7 +59,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={htmlLang[locale]}
-      className={`${archivo.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${jetbrainsMono.variable} ${locale === "zh" ? chineseHeading.variable : ""}`}
       suppressHydrationWarning
     >
       <head>

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "罗卓君，AI 与前端开发工程师",
-    "description": "罗卓君的作品集，正在重建。"
+    "title": "罗卓君 | AI 应用开发工程师（全栈）| 深圳",
+    "description": "罗卓君，常驻深圳的 AI 应用开发工程师（全栈），曾任职魅族、西山居。现专注大模型应用与全栈 Web 开发，可查看代表项目及公开源码。"
   },
   "header": {
     "brand": "<zh>罗卓君</zh>",
@@ -16,9 +16,16 @@
     "ask": "问我的 AI 分身",
     "menu": "菜单"
   },
+  "languages": {
+    "en": "English",
+    "zh": "中文",
+    "enShort": "EN",
+    "zhShort": "中文"
+  },
   "hero": {
-    "title": "AI / 前端开发工程师",
-    "focus": "方向",
+    "display": "AI / Web Engineer",
+    "title": "AI 应用开发工程师（全栈）",
+    "focus": "重点",
     "scroll": "向下滚动"
   },
   "twin": {
@@ -27,10 +34,10 @@
     "suggest": {
       "projects": "近期项目",
       "stack": "技术栈",
-      "start": "何时到岗",
+      "start": "到岗时间",
       "contact": "联系方式"
     },
-    "note": "回答来自我的简历和项目，可能有误。",
+    "note": "回答基于我的公开资料，可能有误。",
     "ask": "提问",
     "offline": "离线",
     "resting": "我的 AI 分身暂时离线。",
@@ -39,7 +46,7 @@
     "questions": {
       "projects": "你最近做过哪些项目？",
       "stack": "你用什么技术栈？",
-      "start": "你什么时候可以到岗？",
+      "start": "你最快什么时候能到岗？",
       "contact": "怎么联系你？"
     }
   },
@@ -47,41 +54,53 @@
     "title": "AI 分身",
     "close": "关闭",
     "back": "返回作品集",
-    "welcome": "可以问我的项目、技能、经历，或者怎么联系我。",
-    "placeholder": "问问我的工作",
+    "welcome": "可以问我项目、技能、经历，或联系方式。",
+    "placeholder": "问我项目、技术或经历",
     "question": "你的问题",
     "send": "发送",
     "stop": "停止",
     "thinking": "思考中",
     "error": "我的 AI 分身暂时无法回答。请重试，或直接发邮件给我。",
     "retry": "重试",
-    "note": "回答来自我的简历和项目，可能有误。"
+    "note": "回答基于我的公开资料，可能有误。"
   },
   "work": {
-    "heading": "精选项目",
-    "aside": "三个项目，每个都写清楚它做什么、我负责哪部分。",
-    "builtWith": "技术",
-    "view": "查看项目",
-    "source": "源代码",
-    "github": "在 GitHub 上看更多项目",
+    "display": "Selected Work",
+    "heading": "代表项目",
+    "aside": "三个项目，分别说明背景、我的职责与结果。",
+    "builtWith": "技术栈",
+    "view": "在线访问",
+    "source": "源码",
+    "github": "更多项目在 GitHub",
     "showShot": "显示「{title}」的截图"
   },
   "skills": {
-    "heading": "技能"
+    "heading": "技能",
+    "lines": {
+      "ai": "AI apps",
+      "full": "Full-stack",
+      "web": "web",
+      "motion": "Motion & UI"
+    }
   },
   "experience": {
+    "display": "Experience",
     "heading": "经历",
-    "aside": "按时间排列的职位，写清楚我负责什么、交付了什么。点开查看详情。",
+    "aside": "按时间倒序排列，展开可查看职责与成果。",
     "resume": "简历 PDF",
     "lead": "工作与教育经历",
-    "used": "技术",
+    "used": "技术栈",
     "range": "{start}–{end}",
     "current": "{start} 至今"
   },
   "contact": {
-    "heading": "需要一位 AI 与前端开发工程师？",
-    "text": "全职，远程或驻场皆可。发邮件最快，AI 分身也随时可以回答基本问题。",
-    "email": "发邮件",
+    "display": {
+      "first": "Hiring an AI",
+      "second": "& web engineer?"
+    },
+    "heading": "在找 AI 应用开发工程师（全栈）？",
+    "text": "我在看全职机会：深圳坐班或远程均可，接受录用后一周内可以到岗。国内加微信最快，海外请发邮件；也可以先问我的 AI 分身。",
+    "email": "邮件联系",
     "copy": "复制微信号",
     "copied": "已复制微信号"
   },
@@ -92,7 +111,7 @@
     "koiCaption": "用 {count, number} 个字符画成的两条锦鲤",
     "koiCaptionShort": "用字符画成的两条锦鲤",
     "faceFigure": "图 2",
-    "faceCaption": "罗卓君本人"
+    "faceCaption": "罗卓君近照"
   },
   "footer": {
     "onThisSite": "本站",

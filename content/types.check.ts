@@ -5,8 +5,11 @@ import type { Localized, Profile } from "./types";
 // @ts-expect-error English is required.
 export const missingEnglish: Localized = { zh: "只有中文" };
 
-// Chinese is optional until T11.
+// @ts-expect-error Chinese is required.
 export const englishOnly: Localized = { en: "English only" };
 
-// @ts-expect-error The intro must place the role.
-export const introWithoutRole: Profile["intro"] = { en: "I build things." };
+export const introWithoutRole: Profile["intro"] = {
+  // @ts-expect-error The intro must place the role.
+  en: "I build things.",
+  zh: "我是{role}。",
+};
