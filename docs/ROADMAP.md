@@ -25,7 +25,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T10c | Floating chat shortcut | Merged | `feat/t10c-chat-shortcut` | `checkpoint/t10c` |
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
 | T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
-| T12 | Clean public history | Not started | | |
+| T12 | Audit the current source | Ready for review | `chore/t12-history-audit` | |
 | T13 | Production launch | Not started | | |
 
 Optional work after launch is listed under [Later](#later).
@@ -186,11 +186,10 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Clarified how the twin answers on-topic questions about a missing measurement. All 56 live chat cases passed after the change. The Meizu question also returned a normal answer in two additional English checks and one Chinese check.
 - [PR #6](https://github.com/GeorgeLuo404/AI-Portfolio/pull/6) merged on 2026-12-08 at `1924104`. Vercel reported success. Both production home pages and both chat pages returned HTTP 200. The Chinese homepage showed the reviewed headline and updated LinkedIn URL.
 
-### T12: Clean public history
-- Re-run the similarity scan against upstream, and confirm no upstream-derived code remains apart from shared open-source parts such as shadcn.
-- Publish the clean tree as a fresh history, either a new repo or a reset of this one, and make the old history private. George decides which, because both are hard to undo.
-- Remove the upstream credit from `README.md` only after both steps, or keep a voluntary "inspired by" note. Credit the Dribbble designer, Faza Dzikrulloh, there too.
-- **Done when:** the public repo has no upstream-derived code anywhere in its history.
+### T12: Audit the current source
+- Audited on 2026-12-08 at `977251e`, against the 48 commits reachable in the upstream clone (default branch tip `9333cbd`). None of the 107 tracked files matched an upstream Git blob exactly. Across source and text files scanned, the only matches of 32 consecutive tokens were in `biome.json`, `package.json`, and `tsconfig.json`, covering tooling configuration and dependencies. The token scan ignored whitespace and excluded lockfiles, generated Sanity data and types, and files over 1 MB. It cannot detect every rewrite or visually similar asset.
+- The baseline commit `9a10424` is still an ancestor of public `main`. At that baseline 29 files matched upstream blobs exactly, including the profile and project schemas. The old hero and profile components also shared substantial text with upstream.
+- George chose to retain the repository and its existing commit history. The README describes the current portfolio. The audit and documentation update complete the revised scope for local review.
 
 ### T13: Production launch
 - Set the production environment variables and the firewall rule, and rewrite `README.md`.
@@ -260,7 +259,6 @@ Decided on 2026-11-03 unless marked otherwise. Where a decision replaces an earl
 |---|---|---|
 | Find testers on China Telecom and Unicom, without a VPN | T13 | George |
 | Provide an English and a Chinese résumé PDF for the download chip | Later | George |
-| Keep the upstream credit in `README.md` while upstream-derived code remains | Until T12 | Everyone |
 | Decide whether the chat stays on for mainland visitors, given China's rules on public AI services | T13 | George |
 | Delete the Clerk app and remove its keys from `.env.local` | Now | George |
 | Delete the Sanity project and remove its values from `.env.local` | Now that T4 is done | George |
