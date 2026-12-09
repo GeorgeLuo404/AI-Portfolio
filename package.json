@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "biome check",
     "format": "biome format --write",
+    "chat:test:offline": "node --experimental-strip-types --test scripts/chat/reliability.test.mjs",
     "chat:test": "node scripts/chat/run-tests.mjs"
   },
   "dependencies": {

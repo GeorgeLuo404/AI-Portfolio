@@ -11,7 +11,12 @@ import {
   useState,
 } from "react";
 import { Link } from "@/i18n/navigation";
-import { MAX_QUESTION, type TwinMessage } from "@/lib/chat/shared";
+import { KEEP_MESSAGES, restoreChat } from "@/lib/chat/session";
+import {
+  MAX_QUESTION,
+  recentMessages,
+  type TwinMessage,
+} from "@/lib/chat/shared";
 import { PixelIcon } from "../pixel-icon";
 import { PENDING_KEY } from "./chat-provider";
 import { ReplyText } from "./reply-text";
@@ -24,7 +29,6 @@ import { ReplyText } from "./reply-text";
 // since their background would hide them.
 
 const STORAGE_KEY = "twin-chat";
-const KEEP = 40;
 
 const textOf = (message: TwinMessage) =>
   message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
@@ -44,7 +48,9 @@ export function ChatView({
     () =>
       new DefaultChatTransport<TwinMessage>({
         api: "/api/chat",
-        body: { locale },
+        prepareSendMessagesRequest: ({ messages }) => ({
+          body: { locale, messages: recentMessages(messages) },
+        }),
       }),
   );
   const {
@@ -60,7 +66,7 @@ export function ChatView({
   // Waiting for the first words of a reply, which can take a moment.
   const last = messages.at(-1);
   const waiting = busy && !(last?.role === "assistant" && textOf(last));
-  const loaded = useRef(false);
+  const [loaded, setLoaded] = useState(false);
   /** A question asked on another page, until it's sent here. */
   const pending = useRef<string | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -76,10 +82,10 @@ export function ChatView({
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page opens.
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
-      if (Array.isArray(saved) && saved.length) setMessages(saved);
+      const saved = restoreChat(sessionStorage.getItem(STORAGE_KEY));
+      if (saved.length) setMessages(saved);
     } catch {}
-    loaded.current = true;
+    setLoaded(true);
     if (pending.current === null) {
       try {
         pending.current = sessionStorage.getItem(PENDING_KEY) ?? "";
@@ -104,14 +110,14 @@ export function ChatView({
   }, []);
 
   useEffect(() => {
-    if (!loaded.current || busy) return;
+    if (!loaded || busy) return;
     try {
       sessionStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify(messages.slice(-KEEP)),
+        JSON.stringify(messages.slice(-KEEP_MESSAGES)),
       );
     } catch {}
-  }, [messages, busy]);
+  }, [loaded, messages, busy]);
 
   // Follow a reply as it streams in, unless the visitor has scrolled up to
   // read: then stay put until they come back down or ask something new.
