@@ -26,7 +26,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
 | T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
 | T12 | Audit the current source | Complete | `chore/t12-history-audit` | `checkpoint/t12` |
-| T13 | Production launch | Complete, pending merge | `chore/t13-production-launch` | |
+| T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
 
 Optional work after launch is listed under [Later](#later).
 
