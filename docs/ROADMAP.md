@@ -27,6 +27,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
 | T12 | Audit the current source | Complete | `chore/t12-history-audit` | `checkpoint/t12` |
 | T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
+| T14 | Patch cross-spawn | Complete | `fix/t14-cross-spawn` | `checkpoint/t14` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -197,6 +198,9 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Set the production environment variables and the firewall rule, and rewrite `README.md`.
 - For launch, check all three carriers during the day and repeat the page, photo and streaming chat checks on one connection during a mainland evening. Both sessions can be on the same date.
 - **Done when:** the production site passes the mainland test, and the T9 switch has a settled state.
+
+### T14: Patch cross-spawn
+- Updated the transitive dependency from 7.0.6 to 7.1.2 within the AI SDK's existing version range. The production and full dependency audits both reported zero known vulnerabilities.
 
 ### Later
 Optional, after launch:
