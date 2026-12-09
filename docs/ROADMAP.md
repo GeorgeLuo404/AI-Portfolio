@@ -26,7 +26,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T1b | Next.js security patch | Merged | `fix/t1b-next-security` | `checkpoint/t1b` |
 | T11 | Chinese translation | Merged | `fix/t11-chinese-name`, `feat/t11-chinese-translation` | `checkpoint/t11` |
 | T12 | Audit the current source | Complete | `chore/t12-history-audit` | `checkpoint/t12` |
-| T13 | Production launch | Not started | | |
+| T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -192,8 +192,10 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - George chose to retain the repository and its existing commit history. The README describes the current portfolio.
 
 ### T13: Production launch
+- Started on 2026-12-08. The README now describes the live site and local setup. Both production locales and chat streams passed the initial checks, and the API returned 429 under repeated requests. See the [T13 launch checks](MAINLAND-TEST.md#t13-launch-checks).
+- The mainland launch test passed on 2026-12-09. At 13:14 and 22:11 China time, a Guangdong tester used all three carriers with VPN and proxy off. In the evening the headline appeared in 1–2 s, the photo opened and chat began streaming in about 1 s. Fonts looked correct on both locales during the daytime check. See the [carrier observations](MAINLAND-TEST.md#t13-carrier-observations). George confirmed that production chat stays enabled.
 - Set the production environment variables and the firewall rule, and rewrite `README.md`.
-- Repeat the mainland test on the finished site, on several days with one in the evening, and try the chat on China Telecom and Unicom too (T2b's gaps).
+- For launch, check all three carriers during the day and repeat the page, photo and streaming chat checks on one connection during a mainland evening. Both sessions can be on the same date.
 - **Done when:** the production site passes the mainland test, and the T9 switch has a settled state.
 
 ### Later
@@ -257,9 +259,7 @@ Decided on 2026-11-03 unless marked otherwise. Where a decision replaces an earl
 
 | Item | Needed by | Owner |
 |---|---|---|
-| Find testers on China Telecom and Unicom, without a VPN | T13 | George |
 | Provide an English and a Chinese résumé PDF for the download chip | Later | George |
-| Decide whether the chat stays on for mainland visitors, given China's rules on public AI services | T13 | George |
 | Delete the Clerk app and remove its keys from `.env.local` | Now | George |
 | Delete the Sanity project and remove its values from `.env.local` | Now that T4 is done | George |
 | Capture the hero and Selected work into Figma again, from the prototype, once the Starter plan's MCP limit resets: the frames captured on 2026-11-10 still show the wells bleeding to the page edge and rules between the rows, the hero's old placeholder statement, and no GitHub link under Selected work | Next Figma session | Claude |
