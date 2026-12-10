@@ -7,7 +7,7 @@ Each task gets its own branch, merge commit, and checkpoint tag, so any step can
 Tasks are listed in the planned order. T2b keeps its number from an earlier plan and runs after T4. T3 and T4 don't depend on each other, so either can go first.
 
 | # | Task | Status | Branch | Checkpoint |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | T0 | Baseline and project docs | Merged | `chore/t0-baseline-docs` | `checkpoint/t0` |
 | T1 | Upgrade dependencies, remove Clerk and `/dashboard` | Merged | `chore/t1-upgrade-deps` | `checkpoint/t1` |
 | T2a | Lint and CI | Merged | `chore/t2-lint-ci` | `checkpoint/t2a` |
@@ -29,7 +29,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
 | T14 | Patch cross-spawn | Complete | `fix/t14-cross-spawn` | `checkpoint/t14` |
 | T15 | Chat reliability | Complete | `fix/t15-chat-reliability` | `checkpoint/t15` |
-| T16 | Editor diagnostics and locale resolution | In local review | `fix/t16-editor-diagnostics` | |
+| T16 | Editor diagnostics, Markdown linting and locale resolution | In local review | `fix/t16-editor-diagnostics` | |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -38,10 +38,12 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 ## Tasks
 
 ### T0: Baseline and project docs
+
 - Tag the baseline, and add `AGENTS.md`, `CLAUDE.md`, this roadmap, and `.env.example`.
 - **Done when:** the docs are merged and the dev server runs normally.
 
 ### T1: Upgrade dependencies, remove Clerk and `/dashboard`
+
 - Delete `app/dashboard/` and `components/ui/breadcrumb.tsx`. On Next 16.4, a page outside a root layout is a hard build error.
 - Upgrade to Next 16.4, React 19.3, Sanity 6, next-sanity 13, and `@sanity/client` 8.
 - Keep `@sanity/icons` on 3.x, because `sanity/structure.ts` uses icons that newer majors no longer export under those names.
@@ -58,10 +60,12 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 `pnpm.overrides` in `package.json` patches `js-yaml`, `smol-toml`, and `undici` where the Sanity CLI pins vulnerable versions. T4 removes them along with Sanity. `minimatch` stays unpatched because its fix needs a major jump, and it is only reached through the CLI.
 
 ### T2a: Lint and CI
+
 - Fix the Biome errors, exclude the generated `sanity.types.ts` and `schema.json` from Biome, and add CI for lint, type check, and build.
 - **Done when:** lint passes with no errors, and CI passes on GitHub.
 
 ### T3: Design in Figma
+
 - Follow the Dribbble shot "Hegia – Personal Website for Developer" by Faza Dzikrulloh as closely as possible, as George asked on 2026-11-05: its composition, a grid whose lines run along the headline's letters, giant grotesk headings, electric blue on white and black, tag chips, a dark accordion, and a page that turns dark toward the end.
 - Make the artwork, wording, and logo marks our own, such as the hero's two koi drawn in characters, and rewrite the shot's agency pitch for job hunting. Credit the designer in the footer.
 - Sections, in order: a hero with the title, skill tags, intro, the koi art with a photo reveal, and the "Ask my AI twin" window; selected work; a skills word stack; an experience accordion on dark; a call to action with email and WeChat ID; and a footer with the name in giant type and the language switch.
@@ -74,6 +78,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** George approves the Figma file and `docs/DESIGN.md`.
 
 ### T4: Remove upstream code and Sanity
+
 - Delete Studio (`app/(sanity)/`), `sanity/`, `sanity.config.ts`, `sanity.cli.ts`, `sanity.types.ts`, and `schema.json`.
 - Delete the upstream-derived UI: `components/PortfolioContent.tsx`, `components/sections/HeroSection.tsx`, `components/ProfileImage.tsx`, `components/app-sidebar.tsx`, and the Aceternity components (`background-ripple-effect`, `layout-text-flip`), whose license bars redistributing their source. Also delete the shadcn components, hooks, and styles that nothing uses anymore.
 - Remove the Sanity packages and `styled-components`, the `typegen` script, the `@sanity/icons` pin, the `pnpm.overrides` added for the Sanity CLI, the Sanity image host in `next.config.ts`, the Sanity variables in `.env.example` and CI, and the generated-file exclusions in `biome.json`.
@@ -82,6 +87,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** the build, type check, and lint pass, no Sanity package or upstream-derived file remains, and the audit is re-measured.
 
 ### T2b: Vercel deploy and mainland test
+
 - George bought `georgeluo.dev` through Vercel on 2026-11-06, after `georgeluo.com` turned out to be taken. Unlike a `.com`, a `.dev` can't be used for an ICP filing: it isn't on the ministry's list of approved suffixes, as Alibaba Cloud publishes it. So a move into the mainland would need another domain.
 - Connect the repo to Vercel, run functions in `hkg1` (Hong Kong) with `vercel.json`, and deploy the site on the custom domain.
 - Test it on China Telecom, Unicom, and Mobile networks without a VPN, on several different days. The method, a message for the tester, and a results log are in [MAINLAND-TEST.md](MAINLAND-TEST.md).
@@ -90,6 +96,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** the result is recorded here. If it fails, try a no-ICP option first, such as a static copy of the site on a host with better routing into China, which Vercel itself suggests. Hosting in the mainland isn't planned. The test can run at any point after T4, because the app stays free of Vercel-specific code.
 
 ### T5: Foundations
+
 - Add `next-intl` with `/en` and `/zh` routes under `[locale]`, and a language switch. `/zh` falls back to English until T11.
 - Self-host the T3 fonts with `next/font/local`, and set `lang` per locale (`zh-CN` for Chinese).
 - Turn the T3 colors, type scale, spacing, and grid into Tailwind theme tokens.
@@ -97,6 +104,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** both routes render the header and footer at desktop, tablet, and phone widths.
 
 ### T6: Content files
+
 - Define typed TypeScript content files with English and Chinese side by side. English is required. Chinese is optional until T11, then required.
 - Write placeholder content of our own, so pages render before T10.
 - Add one loader that both the sections and the chat use.
@@ -104,6 +112,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Built as `content/`: one file per topic, the shapes in `content/types.ts`, and `getContent(locale)` in `content/index.ts`. `content/types.check.ts` holds type tests, so `tsc` fails if English stops being required. Facts about George moved there from the translation files: the chips, the Chinese name, and the contact details.
 
 ### T7: ASCII art
+
 - Generate the fixed ASCII art when the site builds, from `design/scripts/render-ascii.mjs`, and add our own converter for images, such as project screenshots.
 - Port the hero's koi and photo reveal from `design/koi.js` to a client component. Keep the load animation optional, pause the koi off screen, and hold them still with reduced motion.
 - Mark the art as decorative for screen readers, and give the photo alt text.
@@ -111,12 +120,14 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Built as `lib/ascii/` (the fixed art and a converter using sharp, both run while the site builds), `lib/koi/engine.ts`, and `components/koi-figure.tsx`. The placeholder page stacks the art until T8 moves it into the sections, and the footer has its still koi. The placeholder image in `public/projects/` is our own sketch of a chat window. A converted image keeps its background blank and takes the ink color, like the other fixed art. The load animation is on by default, with an `intro` prop to turn it off, and off with reduced motion.
 
 ### T8: Sections
+
 - Build each section from the Figma file at desktop, tablet, and phone widths, with text from translation and content files, and images through `next/image`.
 - No services section, because the site doesn't advertise paid work.
 - **Done when:** each section matches the Figma file at all three widths, and the browser makes no third-party requests.
 - Built in `components/sections/`, with each element's position measured against the T3 prototype, which the Figma file was captured from. The AI twin's window and its buttons are a picture until T9 wires them up, and the contact panel's AI twin button goes to that window until then. Project links, project two and three, and the screenshots stay placeholders until T10.
 
 ### T9: DeepSeek chat
+
 - Add an `/api/chat` route using the AI SDK and `deepseek-flash`, with the model ID in an environment variable.
 - Put all public content in the system prompt, which DeepSeek caches cheaply. Don't use RAG: the content fits easily in the 1M-token context, retrieval can miss facts, and DeepSeek has no embeddings API.
 - Write the prompts from our own requirements: answer only about George, politely decline other topics, and say so when the content doesn't cover a question.
@@ -127,6 +138,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Built as `app/api/chat/route.ts`, `lib/chat/`, `components/chat/`, and `scripts/chat/`, documented in `docs/CHAT.md`. AI SDK 7 and `@ai-sdk/deepseek` 3, with DeepSeek's thinking mode off. The twin speaks as George in the first person but never commits to anything for him, a declined reply is marked in the response so the page shows it in grey, and the conversation lasts for the browser tab. While the chat is off, the twin window says so and offers email. The test set passes. Two parts wait for a deployment: the mainland streaming test (T2b) and the firewall rate limit (T2b, T13).
 
 ### T9b: Phone fixes and performance
+
 - From the first mainland test and George's iPhone: the chat pop-up broke on phones, the koi ring looked squashed, the ring hung on after "Show my face", and Lighthouse on a mainland mobile network put about 14 seconds of script time on the koi.
 - Move the chat to its own page, and keep every field at 16px on iOS, so Safari doesn't zoom into it.
 - On the chat page, pin the title bar under the header and the question box to the bottom, keep the frame's side lines along both, and line up the close button with the header's cells. The question box grows to several lines: Enter sends, Shift+Enter starts a new line, an input method's Enter picks characters, and on touch screens Return starts a new line.
@@ -140,6 +152,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** the chat page and the hero work on George's iPhone, and the build, type check, and lint pass.
 
 ### T10: Real content
+
 - George shared a consolidated profile of his experience outside the repo on 2026-11-09, as a source for the site rather than a résumé. Move only public facts into the content files, in English first, with no phone number or home address, because the repo is public.
 - Keep only what the profile supports. Leave out the older résumés' unmeasured numbers, such as page-speed percentages and launch traffic, and the skills it gives no example for.
 - Mark each project's part honestly: solo, client, team size and George's share, coursework, or learning.
@@ -156,6 +169,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Revised again on 2026-11-10, after George compared Selected work with the concept. The heading is Archivo 500, re-solved at `0.7425 f`, and the project rows follow the concept's type scale: a 30px year and title, an 18px lead in ink, and large buttons placed below the chips. Screens have no frame or bar, the light well is the concept's `#D7D7D7`, and the muted chips are a little larger. As in the concept, the wells stay inside the frame's hairlines, with 40px around the screenshot, and no rules run between the rows. Links to other sites open in a new tab. The prototype and the Figma frames were updated to match, and so were the prototype's skills words, which still had the T3 wording.
 
 ### T10b: GitHub link and chat links
+
 - Replaced the planned projects page on 2026-11-10, and then the "More projects" list that replaced it (see Decisions).
 - Under Selected work's last row, add a button to George's GitHub for the other projects. The site shows only the three featured projects; the AI twin knows them all.
 - Make links in the twin's replies clickable and styled: the home page's sections, and the URLs George published. Any other URL stays plain text.
@@ -167,11 +181,13 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Verified on 2026-11-11. The GitHub button fits at 375, 768, and 1440 px in both languages and themes. The browser rendered a Chinese link back to Selected work and an English link to the CodeArmour source. Chat checks resolved URLs against the allowlist. All 56 chat cases passed. The site serves a pixel G as its favicon and Apple touch icon.
 
 ### T10c: Floating chat shortcut
+
 - Add a bottom-right pixel chat icon on the home page that opens the chat page in the current language. Show it only when chat is on.
 - **Done when:** the shortcut works in both languages and keeps the footer links clear at phone and desktop widths.
 - Merged into `main` on 2026-11-16 in [PR #2](https://github.com/GeorgeLuo404/AI-Portfolio/pull/2).
 
 ### T1b: Next.js security patch
+
 - Added on 2026-11-17 after `pnpm dev` flagged Next.js 16.4.4 as vulnerable. Upgrade to 16.4.6, which includes the [16.4.5 security fixes](https://github.com/vercel/next.js/releases/tag/v16.4.5) and [16.4.6 bug fixes](https://github.com/vercel/next.js/releases/tag/v16.4.6).
 - Keep the change to Next.js and its matching dependencies in the lockfile.
 - **Done when:** build, type check, lint, production dependency audit, and browser checks pass, and the patch is reviewed and deployed.
@@ -179,6 +195,7 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - Merged into `main` on 2026-11-18 in [PR #4](https://github.com/GeorgeLuo404/AI-Portfolio/pull/4). After deployment, both language home pages and the English chat page returned HTTP 200, and a production chat reply streamed to completion.
 
 ### T11: Chinese translation
+
 - The Chinese header uses only 罗卓君, including in the design prototype.
 - Translate the UI and content. Claude drafts the Chinese, and George reviews the diff.
 - Make the Chinese fields required, and trim the Chinese display font to the characters used.
@@ -190,11 +207,13 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - [PR #6](https://github.com/GeorgeLuo404/AI-Portfolio/pull/6) merged on 2026-12-08 at `1924104`. Vercel reported success. Both production home pages and both chat pages returned HTTP 200. The Chinese homepage showed the reviewed headline and updated LinkedIn URL.
 
 ### T12: Audit the current source
+
 - Audited on 2026-12-08 at `977251e`, against the 48 commits reachable in the upstream clone (default branch tip `9333cbd`). None of the 107 tracked files matched an upstream Git blob exactly. Across source and text files scanned, the only matches of 32 consecutive tokens were in `biome.json`, `package.json`, and `tsconfig.json`, covering tooling configuration and dependencies. The token scan ignored whitespace and excluded lockfiles, generated Sanity data and types, and files over 1 MB. It cannot detect every rewrite or visually similar asset.
 - The baseline commit `9a10424` is still an ancestor of public `main`. At that baseline 29 files matched upstream blobs exactly, including the profile and project schemas. The old hero and profile components also shared substantial text with upstream.
 - George chose to retain the repository and its existing commit history. The README describes the current portfolio.
 
 ### T13: Production launch
+
 - Started on 2026-12-08. The README now describes the live site and local setup. Both production locales and chat streams passed the initial checks, and the API returned 429 under repeated requests. See the [T13 launch checks](MAINLAND-TEST.md#t13-launch-checks).
 - The mainland launch test passed on 2026-12-09. At 13:14 and 22:11 China time, a Guangdong tester used all three carriers with VPN and proxy off. In the evening the headline appeared in 1–2 s, the photo opened and chat began streaming in about 1 s. Fonts looked correct on both locales during the daytime check. See the [carrier observations](MAINLAND-TEST.md#t13-carrier-observations). George confirmed that production chat stays enabled.
 - Set the production environment variables and the firewall rule, and rewrite `README.md`.
@@ -202,13 +221,21 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 - **Done when:** the production site passes the mainland test, and the T9 switch has a settled state.
 
 ### T14: Patch cross-spawn
+
 - Updated the transitive dependency from 7.0.6 to 7.1.2 within the AI SDK's existing version range. The production and full dependency audits both reported zero known vulnerabilities.
 
 ### T15: Chat reliability
+
 - Bound the request body and model-call duration, keep older turns visible while sending the latest 12, and recover from malformed saved conversations. CI checks these behaviors offline. The live suite also checks that every reply contains text and finishes.
 
+### T16: Editor diagnostics
+
+The locale comes from the Next.js root parameter. The workspace keeps Tailwind’s exact design measurements and shares Markdown rules between VS Code and CI. The Markdown linter’s math parser uses a scoped KaTeX override because its declared range excludes the patched release.
+
 ### Later
+
 Optional, after launch:
+
 - **Agentic chat:** tools that let the chat open a project card or jump to a section, plus retrieval only if long-form content outgrows the prompt.
 - **Contact form:** send messages by email without storing them, with validation and rate limiting.
 - **Python chat service:** a FastAPI or LangGraph version behind the same `/api/chat` format, as a showcase.
@@ -221,7 +248,7 @@ Optional, after launch:
 Decided on 2026-11-03 unless marked otherwise. Where a decision replaces an earlier one, its reason says so.
 
 | Decision | Reason |
-|---|---|
+| --- | --- |
 | Use the AI SDK and DeepSeek, not OpenAI ChatKit | Upstream's chat needs Agent Builder, which shuts down on 2026-11-30, and a DeepSeek key can't replace it. The AI SDK also makes the provider easy to change. OpenAI also blocks API calls from Vercel's Hong Kong region (noted 2026-11-05). |
 | Remove Clerk, and let visitors chat without signing in | Clerk only gated the chat, and it needs an owned domain, DNS records, and separate OAuth credentials in production. |
 | Protect the chat with a firewall rate limit and a small prepaid balance | Needs no extra service. Vercel Hobby includes one rate-limit rule, but it has no daily limit, so the balance caps spending. |
@@ -267,7 +294,7 @@ Decided on 2026-11-03 unless marked otherwise. Where a decision replaces an earl
 ## Open items
 
 | Item | Needed by | Owner |
-|---|---|---|
+| --- | --- | --- |
 | Provide an English and a Chinese résumé PDF for the download chip | Later | George |
 | Delete the Clerk app and remove its keys from `.env.local` | Now | George |
 | Delete the Sanity project and remove its values from `.env.local` | Now that T4 is done | George |
@@ -279,7 +306,7 @@ Decided on 2026-11-03 unless marked otherwise. Where a decision replaces an earl
 Taken on 2026-11-03 at `checkpoint/baseline`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build and type check | Pass |
 | Biome | 23 errors, 8 warnings |
 | Production audit | 258 advisories: 8 critical, 101 high, 126 moderate, 23 low |
@@ -291,7 +318,7 @@ Taken on 2026-11-03 at `checkpoint/baseline`.
 Taken on 2026-11-03 on `chore/t1-upgrade-deps`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build and type check | Pass |
 | Biome | 19 errors, 7 warnings |
 | Production audit | 1 advisory: 1 moderate (`minimatch`) |
@@ -305,7 +332,7 @@ Taken on 2026-11-03 on `chore/t1-upgrade-deps`.
 Taken on 2026-11-03 on `chore/t2-lint-ci`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Biome | 0 errors, 0 warnings |
 | CI steps in a fresh clone with only the workflow's values | Install, lint, build, and type check pass |
 | CI on GitHub | Pass, on commit `6e42f8f` |
@@ -315,7 +342,7 @@ Taken on 2026-11-03 on `chore/t2-lint-ci`.
 Taken on 2026-11-06 on `chore/t4-remove-upstream`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Production audit | No known vulnerabilities |
 | Full audit, including dev dependencies | No known vulnerabilities |
@@ -328,7 +355,7 @@ Taken on 2026-11-06 on `chore/t4-remove-upstream`.
 Taken on 2026-11-06 on `feat/t5-foundations`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Routes | `/en` and `/zh`, both static. `/` redirects by the browser's language |
 | Header and footer | Checked at 1440, 768, and 390, in both languages and both themes, with the phone menu |
@@ -339,7 +366,7 @@ Taken on 2026-11-06 on `feat/t5-foundations`.
 Taken on 2026-11-06 on `feat/t6-content-files`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | A project title with only Chinese | Fails the type check: `Property 'en' is missing` |
 | `/zh` with the Chinese intro removed, then set to "" | Shows the English intro both times |
@@ -351,7 +378,7 @@ Taken on 2026-11-06 on `feat/t6-content-files`.
 Taken on 2026-11-06 on `feat/t7-ascii-art`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Layout shift | None at 375, 768, and 1440: every element sits in the same place with scripts on and off |
 | Fixed art against the prototype | The ripples and the orbit object match `design/ascii.js` character for character |
@@ -364,7 +391,7 @@ Taken on 2026-11-06 on `feat/t7-ascii-art`.
 Taken on 2026-11-06 on `feat/t8-sections`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Sections against the prototype | Every measured element in the hero, Selected work, Skills, Experience, Contact, and the footer sits at the same position and size at 375, 768, and 1440. The exceptions are on purpose: the first project's placeholder screenshots, and the art button on phones (see T7) |
 | Layout shift | None: with scripts off, every section starts where it does with scripts on |
@@ -377,7 +404,7 @@ Taken on 2026-11-06 on `feat/t8-sections`.
 Taken on 2026-11-06 on `feat/t9-chat`.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Test set (`pnpm chat:test`) | 38 of 38: on-topic, first-person, private, commitment, off-topic, and jailbreak questions in English and Chinese |
 | Chat in the browser | Opens from the hero, header, phone menu, and contact panel. Streams replies, shows declines in grey, closes with Esc, and keeps the conversation through a reload |
@@ -390,7 +417,7 @@ Taken on 2026-11-06 on `feat/t9-chat`.
 Taken on 2026-11-06 on `main` at `3d2e41e`, and on mainland networks on 2026-11-07.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Deployment | `georgeluo.dev` on Vercel's Hobby plan, built from `main` in about a minute. `www.georgeluo.dev` redirects to it, and `/` redirects by language |
 | Functions | Run in `hkg1` (Hong Kong), set by `vercel.json`. The `x-vercel-id` header on `/api/chat` shows it |
 | Pages | `/en` and `/zh` load over HTTPS |
@@ -404,7 +431,7 @@ Taken on 2026-11-06 on `main` at `3d2e41e`, and on mainland networks on 2026-11-
 Taken on 2026-11-07 on `fix/t9b-phone-fixes`, in a desktop browser at phone and desktop sizes, and in Safari on an iPhone 17 simulator (iOS 27.2), with taps and typing.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Koi on a 375px phone | 106 columns instead of 180, so about a third of the characters each frame. A frame took 2.9 ms here, against 5.1 ms for the full desktop grid |
 | Ring | Rows land exactly where the art expects in Chrome, so it needs no stretch there. Browsers that round tiny fonts get stretched back onto the grid. In iOS Safari the ring comes out round, where George's iPhone showed it about 10% wider than tall |
@@ -426,7 +453,7 @@ Taken on 2026-11-07 on `fix/t9b-phone-fixes`, in a desktop browser at phone and 
 Taken on 2026-11-09 on `feat/t10-real-content`, and again on 2026-11-10 after the review changes.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Build, type check, and Biome | Pass, 0 errors, 0 warnings |
 | Test set (`pnpm chat:test`) | 51 of 51 on the dev server, with 12 new cases: location, remote work, Meizu, George's part in CodeArmour, Starlink built solo, languages, education, two on the 2025 break (declined), Starose AI, an invented speed-up it must not give, and Starlink in Chinese. In 4 of 5 runs after the review; the fifth declined the speed-up question instead of answering it |
 | Skills stack | At 1440 and 768, the A of "Apps" is on L2, its second P on L3, and the M of "Motion" on L1, each within 0.03px. No sideways scroll at 375 |
