@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { ChatView } from "@/components/chat/chat-view";
 import { getContent } from "@/content";
 import { Link } from "@/i18n/navigation";
@@ -30,7 +30,6 @@ export default async function ChatPage({
 }: PageProps<"/[locale]/chat">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale);
   const twin = await getTranslations("twin");
   const t = await getTranslations("chat");
   const { contact, projects } = getContent(locale);

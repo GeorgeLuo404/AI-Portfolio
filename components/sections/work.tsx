@@ -121,7 +121,7 @@ export function Work() {
                 <p className="max-w-[26em] text-[17px] leading-[1.45] lg:text-[18px]">
                   {project.summary}
                 </p>
-                <p className="max-w-[28em] text-[15px] leading-[1.5] text-signal-text lg:text-[16px]">
+                <p className="max-w-[28em] text-[15px] leading-normal text-signal-text lg:text-[16px]">
                   {project.part}
                 </p>
                 <ul
@@ -157,7 +157,7 @@ export function Work() {
                 )}
               </div>
               <div
-                className={`col-span-full row-start-2 grid place-items-center self-start bg-well p-4 sm:p-10 lg:row-start-1 ${flip ? "lg:col-[1]" : "lg:col-[3]"}`}
+                className={`col-span-full row-start-2 grid place-items-center self-start bg-well p-4 sm:p-10 lg:row-start-1 ${flip ? "lg:col-1" : "lg:col-3"}`}
               >
                 <Screen object={!project.image}>
                   {project.image ? (

@@ -97,7 +97,7 @@ export function Skills() {
           {skills.map((area) => (
             <li
               key={area.id}
-              className="pt-3 pr-6 pl-3 text-sm leading-[1.5] text-muted lg:pt-4"
+              className="pt-3 pr-6 pl-3 text-sm leading-normal text-muted lg:pt-4"
             >
               <b className="block font-semibold text-fg">{area.name}</b>
               {area.summary}

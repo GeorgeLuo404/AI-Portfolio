@@ -66,7 +66,7 @@ export function RoleList({
               className="grid gap-4 pr-4 pb-5 pl-3 sm:pr-8 sm:pb-6 sm:pl-[148px] lg:pl-[164px]"
             >
               {row.results.length > 0 && (
-                <ul className="grid gap-1.5 text-[15px] leading-[1.5] text-muted">
+                <ul className="grid gap-1.5 text-[15px] leading-normal text-muted">
                   {row.results.map((result) => (
                     <li
                       key={result}

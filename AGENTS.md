@@ -74,7 +74,7 @@ There is no `app/layout.tsx`. Every page must sit inside a route group that has 
 - The grid lines are measured from the hero headline's letters, and display heading sizes are solved against them. If a display heading's words change, solve its size again (see `docs/DESIGN.md`).
 - Once T3 is approved, build UI from `docs/DESIGN.md` and its Figma file, including its rules for Chinese text and both themes.
 - iOS Safari zooms the whole page into a field whose text is under 16px. `app/globals.css` raises fields to 16px on iOS only, so don't override a field's font size there.
-- Tailwind's `text-xs` and `text-sm` set their own line height. For body text, write the size, such as `text-[14px]`, so the design's 1.55 line height carries through.
+- Use standard Tailwind utilities for equivalent styles and named theme tokens when their role fits the element (for example, `text-statement` for the hero statement). Keep literal pixels for measured grid and header dimensions. For body text without a matching design token, a size such as `text-[14px]` inherits the locale’s line height. Tailwind’s `text-xs` and `text-sm` set their own. The workspace disables only Tailwind IntelliSense’s canonical-class suggestions because some convert pixels to rem or suggest an unrelated typography token.
 - On the Chinese page, an English display heading is a graphic (`aria-hidden`, `lang="en"`), and a Chinese `h2` beside it carries the section's name.
 
 **Implementation**

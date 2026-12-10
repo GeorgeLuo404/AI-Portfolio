@@ -29,6 +29,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
 | T14 | Patch cross-spawn | Complete | `fix/t14-cross-spawn` | `checkpoint/t14` |
 | T15 | Chat reliability | Complete | `fix/t15-chat-reliability` | `checkpoint/t15` |
+| T16 | Editor diagnostics and locale resolution | In local review | `fix/t16-editor-diagnostics` | |
 
 Optional work after launch is listed under [Later](#later).
 

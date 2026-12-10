@@ -88,7 +88,7 @@ export function Hero() {
         </div>
 
         <div className="relative border-y border-rule bg-panel [grid-area:state] py-8 pr-4 pl-3 before:absolute before:-top-px before:left-0 before:size-[18px] before:bg-signal sm:pt-8 sm:pr-6 sm:pb-9 sm:pl-5 lg:pt-11 lg:pr-10 lg:pb-12 lg:pl-7">
-          <p className="max-w-[21em] text-[20px] leading-[1.3] font-medium tracking-[-0.015em] sm:text-[21px] lg:text-[26px] [&:lang(zh)]:text-[18px] [&:lang(zh)]:leading-[1.6] [&:lang(zh)]:tracking-[0.02em] sm:[&:lang(zh)]:text-[19px] lg:[&:lang(zh)]:text-[24px]">
+          <p className="max-w-[21em] text-[20px] leading-[1.3] font-medium tracking-[-0.015em] sm:text-[21px] lg:text-statement [&:lang(zh)]:text-[18px] [&:lang(zh)]:leading-[1.6] [&:lang(zh)]:tracking-[0.02em] sm:[&:lang(zh)]:text-[19px] lg:[&:lang(zh)]:text-[24px]">
             {profile.statement}
           </p>
         </div>
