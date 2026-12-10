@@ -32,12 +32,12 @@ Keep this format stable, so another backend, such as a Python service, can repla
 ```
 
 - `locale` is `en` or `zh`, the page the visitor is on. The twin replies in the language of the question.
-- `messages` is the conversation so far, oldest first, ending with the visitor's new question. Only `text` parts are read, and only the last 12 messages go to the model.
-- A question can be up to 500 characters, and the whole body up to 64 KB.
+- `messages` is the conversation so far, oldest first, ending with the visitor's new question. The browser sends the most recent 12 messages while keeping the full visible conversation. The server also applies that limit and reads only `text` parts.
+- A question can be up to 500 characters, and the whole body up to 64,000 UTF-8 bytes.
 
 **Response:** a stream in the AI SDK's UI message stream protocol (server-sent events, with the header `x-vercel-ai-ui-message-stream: v1`). The reply arrives as `text-delta` parts. The final `finish` part carries `messageMetadata: { "declined": true }` when the twin declined an off-topic question, and the page shows that reply in grey.
 
-**Errors:** JSON `{ "error": "<code>" }` with `503` and `off` while the chat is off, `400` and `invalid` for a malformed request, or `413` and `too_large`. A failure partway through the stream ends it with an `error` part.
+**Errors:** JSON `{ "error": "<code>" }` with `503` and `off` while the chat is off, `400` and `invalid` for a malformed request, or `413` and `too_large`. A failure partway through the stream ends it with an `error` part. The model call has a 45-second deadline. If it expires, the page offers a retry.
 
 ## Behavior
 
@@ -60,6 +60,8 @@ DeepSeek's thinking mode is off, so replies start sooner.
 Nothing a visitor types is stored or logged on the server. The conversation lives in the visitor's browser tab (`sessionStorage`), so it survives a reload and ends when the tab closes. A question asked in the hero's window travels to the chat page the same way, under `twin-ask`, never in the address, so it can't end up in request logs.
 
 ## Testing
+
+Run `pnpm chat:test:offline` for the request limits, saved conversations, and stream handling. CI runs these without a provider key. The live suite requires a nonempty reply and a finish event for each case.
 
 `scripts/chat/test-set.json` holds on-topic, first-person, private, commitment, off-topic, and jailbreak questions in English and Chinese. With the dev server running and `CHAT_ENABLED=true`:
 
