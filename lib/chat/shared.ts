@@ -14,3 +14,7 @@ export const MAX_QUESTION = 500;
 
 /** How many recent messages go to the model, the new question included. */
 export const MAX_HISTORY = 12;
+
+export function recentMessages<T>(messages: readonly T[]): T[] {
+  return messages.slice(-MAX_HISTORY);
+}

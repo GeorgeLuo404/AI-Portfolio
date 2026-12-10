@@ -11,12 +11,17 @@ import { routing } from "@/i18n/routing";
 import { chatEnabled, chatModel } from "@/lib/chat/config";
 import { stripDeclineMarker } from "@/lib/chat/decline";
 import { chatInstructions } from "@/lib/chat/instructions";
-import { MAX_HISTORY, MAX_QUESTION, type TwinMessage } from "@/lib/chat/shared";
+import { readChatBody, reportDeadline } from "@/lib/chat/request";
+import {
+  MAX_QUESTION,
+  recentMessages,
+  type TwinMessage,
+} from "@/lib/chat/shared";
 
 // The AI twin. See docs/CHAT.md for the request and response format, which
 // stays stable so another backend can replace this one.
 
-const MAX_BODY = 64_000;
+const MODEL_DEADLINE_MS = 45_000;
 
 const body = z.object({
   locale: z.enum(routing.locales),
@@ -45,18 +50,17 @@ const fail = (status: number, error: string) =>
 export async function POST(request: Request) {
   if (!chatEnabled()) return fail(503, "off");
 
-  const raw = await request.text();
-  if (raw.length > MAX_BODY) return fail(413, "too_large");
   let parsed: z.infer<typeof body>;
   try {
+    const raw = await readChatBody(request);
+    if (raw === null) return fail(413, "too_large");
     parsed = body.parse(JSON.parse(raw));
   } catch {
     return fail(400, "invalid");
   }
 
   // Keep the recent text only. Nothing a visitor sends is stored or logged.
-  const recent = parsed.messages
-    .slice(-MAX_HISTORY)
+  const recent = recentMessages(parsed.messages)
     .map((message) => ({
       id: message.id,
       role: message.role,
@@ -78,6 +82,7 @@ export async function POST(request: Request) {
   }));
 
   const state = { declined: false };
+  const deadline = AbortSignal.timeout(MODEL_DEADLINE_MS);
   const result = streamText({
     model: deepSeek(chatModel()),
     instructions: chatInstructions(parsed.locale),
@@ -92,7 +97,7 @@ export async function POST(request: Request) {
       } satisfies DeepSeekChatOptions,
     },
     experimental_transform: stripDeclineMarker(state),
-    abortSignal: request.signal,
+    abortSignal: AbortSignal.any([request.signal, deadline]),
     onError: ({ error }) => {
       console.error(
         "chat: the model call failed:",
@@ -108,6 +113,6 @@ export async function POST(request: Request) {
       messageMetadata: ({ part }) =>
         part.type === "finish" ? { declined: state.declined } : undefined,
       onError: () => "unavailable",
-    }),
+    }).pipeThrough(reportDeadline(deadline)),
   });
 }

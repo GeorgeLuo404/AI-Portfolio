@@ -4,6 +4,8 @@
 
 import { readFile } from "node:fs/promises";
 
+import { readReply } from "./read-reply.mjs";
+
 const base = process.argv[2] ?? "http://localhost:3000";
 const { cases } = JSON.parse(
   await readFile(new URL("./test-set.json", import.meta.url), "utf8"),
@@ -29,23 +31,14 @@ async function ask({ question, history = [] }) {
   const locale = /[一-鿿]/.test(question) ? "zh" : "en";
   const response = await fetch(`${base}/api/chat`, {
     method: "POST",
+    signal: AbortSignal.timeout(60_000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ locale, messages }),
   });
   if (!response.ok) {
     return { error: `HTTP ${response.status} ${await response.text()}` };
   }
-  let text = "";
-  let declined = null;
-  let error = null;
-  for (const line of (await response.text()).split("\n")) {
-    if (!line.startsWith("data: ") || line === "data: [DONE]") continue;
-    const part = JSON.parse(line.slice(6));
-    if (part.type === "text-delta") text += part.delta;
-    if (part.type === "finish") declined = !!part.messageMetadata?.declined;
-    if (part.type === "error") error = part.errorText;
-  }
-  return { text, declined, error };
+  return readReply(await response.text());
 }
 
 function check(item, reply) {
@@ -76,7 +69,9 @@ await Promise.all(
   Array.from({ length: 3 }, async () => {
     while (queue.length) {
       const [n, item] = queue.shift();
-      const reply = await ask(item);
+      const reply = await ask(item).catch((error) => ({
+        error: String(error),
+      }));
       results[n] = { item, reply, problems: check(item, reply) };
     }
   }),
