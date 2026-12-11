@@ -4,7 +4,7 @@ Explore my projects and engineering experience in [English](https://georgeluo.de
 
 ## Run locally
 
-Use Node.js 22.12 or newer and pnpm 10.31.0.
+Use Node.js 26 and pnpm 10.31.0. With nvm, run `nvm install` from the repository root on first setup, then `nvm use` in each new shell. If pnpm is missing under Node 26, run `npm install --global pnpm@10.31.0` once.
 
 ```bash
 pnpm install --frozen-lockfile
