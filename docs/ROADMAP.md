@@ -29,7 +29,8 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T13 | Production launch | Complete | `chore/t13-production-launch` | `checkpoint/t13` |
 | T14 | Patch cross-spawn | Complete | `fix/t14-cross-spawn` | `checkpoint/t14` |
 | T15 | Chat reliability | Complete | `fix/t15-chat-reliability` | `checkpoint/t15` |
-| T16 | Editor diagnostics, Markdown linting and locale resolution | In review | `fix/t16-editor-diagnostics` | |
+| T16 | Editor diagnostics, Markdown linting and locale resolution | Complete | `fix/t16-editor-diagnostics` | `checkpoint/t16` |
+| T17 | Align local, CI and Vercel on Node.js 26 | In review | `chore/t17-node-26` | |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -231,6 +232,10 @@ The `checkpoint/baseline` tag marks the project as it was before this work start
 ### T16: Editor diagnostics
 
 The locale comes from the Next.js root parameter. The workspace keeps Tailwind’s exact design measurements and shares Markdown rules between VS Code and CI. The Markdown linter’s math parser uses a scoped KaTeX override because its declared range excludes the patched release.
+
+### T17: Align project runtimes
+
+nvm and GitHub Actions read the Node.js major from `.nvmrc`. Vercel reads the matching `26.x` range from `package.json`. Update both together when upgrading to a new major.
 
 ### Later
 
