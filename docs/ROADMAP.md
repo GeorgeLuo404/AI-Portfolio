@@ -30,7 +30,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T14 | Patch cross-spawn | Complete | `fix/t14-cross-spawn` | `checkpoint/t14` |
 | T15 | Chat reliability | Complete | `fix/t15-chat-reliability` | `checkpoint/t15` |
 | T16 | Editor diagnostics, Markdown linting and locale resolution | Complete | `fix/t16-editor-diagnostics` | `checkpoint/t16` |
-| T17 | Align local, CI and Vercel on Node.js 26 | In review | `chore/t17-node-26` | |
+| T17 | Align local, CI and Vercel on Node.js 26 | Complete | `chore/t17-node-26` | `checkpoint/t17` |
 
 Optional work after launch is listed under [Later](#later).
 
