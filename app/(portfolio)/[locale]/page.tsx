@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { Footer } from "@/components/footer";
 import { PixelIcon } from "@/components/pixel-icon";
 import { Contact } from "@/components/sections/contact";
@@ -17,7 +17,6 @@ import { chatEnabled } from "@/lib/chat/config";
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  setRequestLocale(locale);
   const showChatShortcut = chatEnabled();
   const t = await getTranslations("header");
   return (

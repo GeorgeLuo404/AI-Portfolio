@@ -50,7 +50,7 @@ What you type in the chat isn't saved by the site, but it is sent to an AI servi
 On 2026-12-08 GitHub reported a successful Vercel deployment for `38d6f54`. Checks from the development client against `georgeluo.dev` established the following baseline for the carrier tests.
 
 | Production check | Result |
-|---|---|
+| --- | --- |
 | Language selection | Requests to `/` with English and Chinese language preferences returned 307 to `/en` and `/zh` respectively. |
 | Home and chat pages | All four localized routes returned 200 and declared the expected document language. |
 | Chinese chat | First text at 2.59 s, final text at 3.40 s. The reply to a project question arrived in 163 text deltas and finished normally. |
@@ -62,7 +62,7 @@ Chat was enabled during the test. The observed rate limit is consistent with the
 ### T13 carrier observations
 
 | China date and time | Carrier and connection | Province | Locale | Seconds to headline | Fonts and photo visible | Seconds to first chat text | Gradual, buffered, or failed |
-|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 13:14 | China Mobile, Unicom and Telecom. Mobile data and home broadband. | Guangdong | Chinese interface via `/`, plus a font check on `/en` | About 1 s for both headline and dotted background | Fonts looked correct on `/en` and `/zh`. The black-and-white photo opened smoothly on the Chinese page. | 1–2 s, depending on the question | Text appeared character by character. |
 | 2026-12-09 22:11 | China Mobile, Unicom and Telecom. Mobile data and home broadband. | Guangdong | Locale unreported | 1–2 s to headline | Photo opened. | About 1 s | Text appeared character by character. |
 
@@ -79,7 +79,7 @@ At 22:11 the tester ran itdog against the root domain, `georgeluo.dev`. All 333 
 Record the province, not a name or an address, because this repo is public.
 
 | Date and time (China) | Carrier | Connection | Province | Page opens | Photo shows | Chat answers | Chat streams | Notes |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-07 00:01 | China Mobile | Mobile data | Guangdong | About 3 s | Yes, but slow to load | Within 1 s | Not reported | |
 | 2026-11-07 00:01 | Not recorded | Home broadband, 100 Mbps | Guangdong | About 1 s | Yes | Not reported | Not reported | Same tester |
 | 2026-11-07 07:00 | China Mobile | Mobile data | Guangdong | Works well | Not reported | About 1 s | Not reported | Same tester, in the morning |
@@ -91,7 +91,7 @@ The first tester also ran itdog (see below), and Chrome Lighthouse on a mainland
 [itdog](https://www.itdog.cn) fetched `https://georgeluo.dev` from 324 probes on China Telecom, Unicom, and Mobile, plus Hong Kong, Macau, and Taiwan. It times the HTML document only, after the redirect to a language, not the fonts, scripts, photo, or chat.
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | Reached the site | 316 of 324 (97.5%), with every province green on the map |
 | Average time | 0.73 s overall: Telecom 0.84 s, Unicom 0.71 s, Mobile 0.71 s, Hong Kong, Macau, and Taiwan 0.39 s |
 | Slowest | 4.85 s, Qinghai Telecom |

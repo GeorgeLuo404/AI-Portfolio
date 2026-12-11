@@ -12,7 +12,7 @@ The Figma frames are captured from the HTML, so they're editable layers but not 
 The layout follows "Hegia – Personal Website for Developer", a Dribbble concept by Faza Dzikrulloh, as closely as George asked on 2026-11-05. Its designer describes it as a portfolio for developers "who see code as a form of architecture": a minimal grid, oversized type, monochrome surfaces with electric blue, and a tree as a metaphor for deep foundations.
 
 | We follow | We make our own |
-|---|---|
+| --- | --- |
 | The composition of every section, from the hero grid to the footer | All artwork: two koi drawn in characters in place of the shot's tree, pond ripples, ASCII objects for projects |
 | Giant uppercase headings in a staircase, letters on the grid lines | All wording, written for job hunting rather than selling services |
 | Electric blue on white and black, hairline cells, tag chips | The logo mark and pixel icons |
@@ -33,7 +33,7 @@ Principles:
 In page order:
 
 | Section | Content |
-|---|---|
+| --- | --- |
 | Navigation | Logo mark and name, section links, EN/中文 switch, theme switch, "Ask my AI twin". Sticky. A menu on phones. |
 | Hero | "AI / Web Engineer" in giant type on the grid, three chips in a staircase, a short intro that highlights the role, the logo mark in the intro's bottom-right corner, two koi circling in a brushed ring on a dotted field with a button that trades them for George's photo, a statement box, and the AI twin window standing in a small room drawn in perspective |
 | Selected work | "Selected work" heading, an aside, and three project rows that alternate sides: year, title, a lead and George's part, stack chips, links, and an image well inside the frame's hairlines, holding the screenshot as pixel art. Below them, a link to George's GitHub for the other projects |
@@ -59,7 +59,7 @@ Two koi circle each other clockwise inside a brushed ring, drawn in characters: 
 The hero headline sets the grid. Its size `f` is a share of the content width, and every vertical line is a letter edge measured in em of `f`. The letters were measured in Archivo 800 at −6% tracking, with the slash in Archivo 200.
 
 | Line | Desktop and tablet | What lands on it |
-|---|---|---|
+| --- | --- | --- |
 | L0 | 0 | The A of "AI" |
 | L1 | 1.444em | The top corner of the W |
 | L2 | 2.432em | The stems of the E in "Web" and the E that starts "Engineer", which stack exactly |
@@ -72,7 +72,7 @@ Phones set the headline on three lines, "AI /", "Web", and "Engineer", at the fu
 Other display headings are solved against these lines:
 
 | Heading | Size | Letters on the lines |
-|---|---|---|
+| --- | --- | --- |
 | Selected work | `0.7425 f`, Archivo 500 | The D ends on L3 and "Work" hangs from the stem of the T. Phones: `C / 4.986`, full width, and "Work" hangs from the second E. Re-solved on 2026-11-10 from Archivo 800 (`0.7302 f`) |
 | Skills stack | `0.5268 f`, Archivo 500 | "AI apps" starts on L2 and its second P stands on L3, "Full-stack" starts on L0, "Motion & UI" on L1. Phones: `C / 8`, with L3 hidden. Re-solved in T10 from "AI agents" and "Data & cloud" (`0.5029 f`) |
 | Experience | `1.4288 f` | The R stands on L3. Tablets: `1.2446 f`, with the second E on L2. Phones: full width. |
@@ -85,7 +85,7 @@ If a heading's words change, measure the new letters and solve its size again. T
 ### Color
 
 | Name | Light | Dark | Use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Signal | `#1B2BFF` | `#4352FF` | Display type, fills, chips. Dark is 3.9:1 on black, so large text only. |
 | Signal text | `#1B2BFF` | `#6874FF` | Small blue text. 7.4:1 on white, 5.5:1 on black. |
 | Ink and paper | `#000000` on `#FFFFFF` | `#FFFFFF` on `#000000` | Text and background |
@@ -102,7 +102,7 @@ The page follows the visitor's system setting, and the header switch saves a cho
 All fonts are OFL. Production self-hosts them with `next/font/local` from `app/fonts/`, because remote fonts break the mainland reachability rule. The files are Fontsource's builds of the Google Fonts versions (Archivo variable, latin subset). The grid depends on Archivo's exact metrics, so check the letter edges against the grid lines when the hero is built (T8), and re-measure if the font changes.
 
 | Style | Font | Size | Line height | Tracking | Notes |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | Display | Archivo 800 | From the grid table | 0.73 | −6% | Uppercase |
 | Section heading | Archivo 500 | From the grid table | 1 | −3% | Uppercase, "Selected work", as in the concept |
 | Slash | Archivo 200 | Same as its headline | | | Joins the halves of the hero headline |
@@ -125,7 +125,7 @@ All fonts are OFL. Production self-hosts them with `next/font/local` from `app/f
 ### Layout
 
 | Width | Range | Designed at | Margin | Headline `f` |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Desktop | 1024px and up | 1440 | 40px | 10.3% of the content width |
 | Tablet | 640–1023px | 768 | 24px | 12.7% of the content width |
 | Phone | Below 640px | 390 | 16px | Content width ÷ 6.034 |

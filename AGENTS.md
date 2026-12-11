@@ -8,14 +8,14 @@ Content lives in typed content files in `content/`. Don't add a CMS or a databas
 
 ## Commands
 
-Use pnpm.
+Use pnpm. VS Code’s markdownlint extension and CI share `.markdownlint-cli2.jsonc`. Run `pnpm exec markdownlint-cli2 --fix` to fix Markdown spacing locally, then review the diff.
 
 | Command | Purpose |
-|---|---|
+| --- | --- |
 | `pnpm dev` | Start the dev server |
 | `pnpm build` | Production build |
 | `pnpm exec tsc --noEmit` | Type check |
-| `pnpm lint` | Biome check |
+| `pnpm lint` | Check code with Biome and Markdown with markdownlint |
 | `pnpm format` | Biome format |
 | `pnpm chat:test` | Run the AI twin's test set against the dev server (needs `CHAT_ENABLED=true`) |
 
@@ -37,47 +37,54 @@ Use pnpm.
 - `vercel.json`: runs the functions in Hong Kong (`hkg1`). It's the only Vercel-specific file.
 - `design/`: the T3 HTML prototype that the Figma file is captured from. App code doesn't import from it. See `docs/DESIGN.md`.
 
-There is no `app/layout.tsx`. Every page must sit inside a route group that has a root layout, because Next 16.4 fails the build otherwise.
+Every App Router page needs a root layout. Route groups are optional. This project uses `(portfolio)` to organize the public pages, which share `app/(portfolio)/[locale]/layout.tsx` as their root layout.
 
 ## Rules
 
-**Mainland China reachability**
+### Mainland China reachability
+
 - Pages must not depend on third-party hosts in visitors' browsers. That means no external scripts, analytics, remote fonts, or images served from other hosts.
 - Render images with `next/image`, which serves them from our own domain.
 - Check that any new script, font, image host, or API is reachable from the mainland before adding it.
 
-**Hosting**
+### Hosting
+
 - Keep Vercel-specific APIs out of app code, so hosting can still move. The T2b mainland test passed, so the site stays on Vercel for now.
 - Hosting stays outside mainland China for now, so no ICP filing is needed. The domain is `georgeluo.dev`, bought through Vercel. A `.dev` can't be used for an ICP filing, so a move into the mainland would need another domain.
 - Check mainland reachability with `docs/MAINLAND-TEST.md`, at T2b and again at T13.
 - Keep the site non-commercial: no paid services, ads, affiliate links, or payment flows. The Vercel Hobby plan doesn't allow them.
 
-**Data and secrets**
+### Data and secrets
+
 - The repo is public. Never put visitor data or private details, such as a phone number or home address, in content, prompts, or commits.
 - Server-only values must not use the `NEXT_PUBLIC_` prefix.
 - Add every new environment variable to `.env.example` in the same change.
 
-**Chat**
+### Chat
+
 - Use the AI SDK with `@ai-sdk/deepseek`. Don't use OpenAI ChatKit or Agent Builder, which shuts down on November 30, 2026.
 - Give the model public portfolio content only, in full in the system prompt rather than through RAG.
 - Keep the `/api/chat` request and response format stable, so a different backend could replace it later. `docs/CHAT.md` documents it.
 - Run `pnpm chat:test` after changing the instructions or the content, and before turning the chat on in production. Run it against the dev server: the live site's rate limit (20 requests a minute per IP) blocks a full run.
 - Don't store or log what visitors type.
 
-**Translations**
+### Translations
+
 - From T5 onward, put user-facing text in translation files, not in components.
 - From T6 onward, facts about George go in `content/`, with English and Chinese side by side. Interface wording goes in `messages/`.
 - Never put a phone number, home address, or anything else private in `content/`, because the chat repeats it to anyone.
 
-**Design**
+### Design
+
 - The layout closely follows a Dribbble concept by Faza Dzikrulloh, by George's choice (see T3 in `docs/ROADMAP.md`). Never reproduce its artwork, wording, or logo marks, and keep the credit to its designer.
 - The grid lines are measured from the hero headline's letters, and display heading sizes are solved against them. If a display heading's words change, solve its size again (see `docs/DESIGN.md`).
 - Once T3 is approved, build UI from `docs/DESIGN.md` and its Figma file, including its rules for Chinese text and both themes.
 - iOS Safari zooms the whole page into a field whose text is under 16px. `app/globals.css` raises fields to 16px on iOS only, so don't override a field's font size there.
-- Tailwind's `text-xs` and `text-sm` set their own line height. For body text, write the size, such as `text-[14px]`, so the design's 1.55 line height carries through.
+- Use standard Tailwind utilities for equivalent styles and named theme tokens when their role fits the element (for example, `text-statement` for the hero statement). Keep literal pixels for measured grid and header dimensions. For body text without a matching design token, a size such as `text-[14px]` inherits the locale’s line height. Tailwind’s `text-xs` and `text-sm` set their own. The workspace disables only Tailwind IntelliSense’s canonical-class suggestions because some convert pixels to rem or suggest an unrelated typography token.
 - On the Chinese page, an English display heading is a graphic (`aria-hidden`, `lang="en"`), and a Chinese `h2` beside it carries the section's name.
 
-**Implementation**
+### Implementation
+
 - Build from `docs/DESIGN.md` and the project's own requirements. Don't copy, paraphrase, or port tutorial code, schemas, prompts, or sample content.
 
 ## Workflow

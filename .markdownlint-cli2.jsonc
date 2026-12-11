@@ -1,0 +1,17 @@
+{
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "config": {
+    // Match VS Code's default for prose and wide tables.
+    "MD013": false,
+    "MD060": { "style": "compact" }
+  },
+  "overrides": [
+    {
+      // This file only imports the shared project instructions.
+      "filter": ["CLAUDE.md"],
+      "combine": "merge",
+      "config": { "MD041": false }
+    }
+  ]
+}

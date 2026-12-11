@@ -195,7 +195,7 @@ export function ChatView({
       <div
         role="log"
         aria-busy={busy}
-        className="flex flex-1 flex-col gap-4 px-4 py-5 text-[15px] leading-[1.5]"
+        className="flex flex-1 flex-col gap-4 px-4 py-5 text-[15px] leading-normal"
       >
         <p className="max-w-[88%] border-l-2 border-fg pl-3">{t("welcome")}</p>
         {messages.map((message) => {
@@ -204,7 +204,7 @@ export function ChatView({
             return (
               <p
                 key={message.id}
-                className="max-w-[88%] self-end bg-signal px-3 py-2.5 break-words whitespace-pre-wrap text-white"
+                className="max-w-[88%] self-end bg-signal px-3 py-2.5 wrap-break-word whitespace-pre-wrap text-white"
               >
                 {text}
               </p>
@@ -215,7 +215,7 @@ export function ChatView({
           return (
             <p
               key={message.id}
-              className={`max-w-[88%] border-l-2 pl-3 break-words whitespace-pre-wrap ${declined ? "border-rule text-muted" : "border-fg"}`}
+              className={`max-w-[88%] border-l-2 pl-3 wrap-break-word whitespace-pre-wrap ${declined ? "border-rule text-muted" : "border-fg"}`}
             >
               <ReplyText
                 text={text}

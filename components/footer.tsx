@@ -54,7 +54,7 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
             {open}
           </span>
           {locale === "zh" && (
-            <p className="relative mt-6 pl-(--L2) text-[clamp(26px,2.5vw,36px)] leading-[1.25] font-black tracking-[0.02em]">
+            <p className="relative mt-6 pl-(--L2) text-[clamp(26px,2.5vw,36px)] leading-tight font-black tracking-[0.02em]">
               {profile.chineseName}
             </p>
           )}

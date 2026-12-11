@@ -7,7 +7,7 @@ Visitors chat on the twin's own page, `/en/chat` or `/zh/chat`, in `components/c
 ## Switches
 
 | Variable | Purpose |
-|---|---|
+| --- | --- |
 | `DEEPSEEK_API_KEY` | DeepSeek API key. Server only. |
 | `DEEPSEEK_MODEL` | The model. Empty means `deepseek-flash`. |
 | `CHAT_ENABLED` | `true` turns the chat on. Anything else keeps it off. |
