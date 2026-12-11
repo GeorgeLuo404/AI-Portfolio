@@ -37,7 +37,7 @@ Use pnpm. VS Code’s markdownlint extension and CI share `.markdownlint-cli2.js
 - `vercel.json`: runs the functions in Hong Kong (`hkg1`). It's the only Vercel-specific file.
 - `design/`: the T3 HTML prototype that the Figma file is captured from. App code doesn't import from it. See `docs/DESIGN.md`.
 
-There is no `app/layout.tsx`. Every page must sit inside a route group that has a root layout, because Next 16.4 fails the build otherwise.
+Every App Router page needs a root layout. Route groups are optional. This project uses `(portfolio)` to organize the public pages, which share `app/(portfolio)/[locale]/layout.tsx` as their root layout.
 
 ## Rules
 
