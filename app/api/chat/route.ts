@@ -11,12 +11,13 @@ import { routing } from "@/i18n/routing";
 import { chatEnabled, chatModel } from "@/lib/chat/config";
 import { stripDeclineMarker } from "@/lib/chat/decline";
 import { chatInstructions } from "@/lib/chat/instructions";
-import { readChatBody, reportDeadline } from "@/lib/chat/request";
+import { reportDeadline } from "@/lib/chat/request";
 import {
   MAX_QUESTION,
   recentMessages,
   type TwinMessage,
 } from "@/lib/chat/shared";
+import { readBody as readChatBody } from "@/lib/read-body";
 
 // The AI twin. See docs/CHAT.md for the request and response format, which
 // stays stable so another backend can replace this one.

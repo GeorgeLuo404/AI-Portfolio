@@ -49,12 +49,12 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 async function convert(src: string, cols: number): Promise<PixelArt> {
   const file = path.join(process.cwd(), "public", src);
   const image = sharp(file).rotate().flatten({ background: "#fff" });
-  const { width = 1, height = 1 } = await image.metadata();
-  const rows = Math.max(1, Math.round((cols * height) / width));
+  // Match the centered 8:5 crop used by the gallery and hover image.
+  const rows = Math.max(1, Math.round((cols * 5) / 8));
   const w = cols * POOL;
   const h = rows * POOL;
   const rgb = await image
-    .resize(w, h, { fit: "fill" })
+    .resize(w, h, { fit: "cover" })
     .removeAlpha()
     .raw()
     .toBuffer();

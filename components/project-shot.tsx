@@ -8,13 +8,11 @@ import { ShotReveal } from "./shot-reveal";
 export async function ProjectShot({
   src,
   alt,
-  title,
   cols,
   sizes,
 }: {
   src: string;
   alt: string;
-  title: string;
   cols: number;
   sizes: string;
 }) {
@@ -23,7 +21,6 @@ export async function ProjectShot({
     <ShotReveal
       src={src}
       alt={alt}
-      title={title}
       ratio={art.cols / art.rows}
       sizes={sizes}
       light={art.light}

@@ -1,6 +1,6 @@
 # Design
 
-Status: approved by George on 2026-11-06 (T3). UI work from T5 on follows this file. Selected work was restyled closer to the concept on 2026-11-10, after George's T10 review, and the Figma frames were captured again.
+George approved the original design in T3. The [T18 prototype](../design/refactor/index.html) records the approved revisions to the bilingual site, including the Split case studies and chat and the Flight email form. The older Figma captures document the original typography and grid.
 
 - **Figma:** [George Luo portfolio design](https://www.figma.com/design/yOam3gCoyO0uew2262qVq9), with Foundations, English, and Chinese pages.
 - **Prototype:** `design/`, the source the Figma frames are captured from. Run it with the `design` entry in `.claude/launch.json`, or `python3 -m http.server 4321 --directory design`, then open `index.html`, `zh.html`, or `foundations.html`.
@@ -23,7 +23,7 @@ The footer credits the designer: "Layout after Hegia, a concept by Faza Dzikrull
 Principles:
 
 1. **Type is the structure.** The vertical grid lines are measured from the hero headline's letters, and every other display heading is sized so its letters land on them.
-2. **One living picture.** Two koi swim slowly in the hero, and they're the only thing that moves on its own. A button trades them for George's photo.
+2. **Motion.** The same two koi swim in the hero and the chat. Project pages use a pair of ASCII jellyfish. Respect reduced motion throughout.
 3. **Pictures made of characters.** ASCII and pixel art stay sharp, light, and the same in both languages and themes.
 4. **Lines carry meaning.** Hairlines mark the grid and the cells. Chips state facts. No shadows, gradients, or rounded cards.
 5. **Chinese is designed, not translated.** English display words stay as graphics, and a Chinese heading carries the meaning.
@@ -36,11 +36,12 @@ In page order:
 | --- | --- |
 | Navigation | Logo mark and name, section links, EN/中文 switch, theme switch, "Ask my AI twin". Sticky. A menu on phones. |
 | Hero | "AI / Web Engineer" in giant type on the grid, three chips in a staircase, a short intro that highlights the role, the logo mark in the intro's bottom-right corner, two koi circling in a brushed ring on a dotted field with a button that trades them for George's photo, a statement box, and the AI twin window standing in a small room drawn in perspective |
-| Selected work | "Selected work" heading, an aside, and three project rows that alternate sides: year, title, a lead and George's part, stack chips, links, and an image well inside the frame's hairlines, holding the screenshot as pixel art. Below them, a link to George's GitHub for the other projects |
-| Skills | A word stack in black: "AI apps", "Full-stack ( ▢ ) web", "Motion & UI", with blue pixel decorations, faint ASCII objects, and a legend of what each covers |
-| Experience (dark) | Giant "Experience" with résumé, LinkedIn, and GitHub chips over it, an aside, and roles in an accordion |
-| Contact (dark panel) | "Hiring an AI & web engineer?" in braces, with email, WeChat ID, and AI twin buttons, over faint pond ripples |
-| Footer (dark) | The name in giant type with the chips over it, a faint, still pair of koi, page links, other profiles, contact details, the credit, and the language switch |
+| Skills | Centered heading and word stack, pixel decorations, and a grid of 35 tools with Coding Agents on solid blue |
+| Selected work | Four alternating project rows, Details and available source links, and a centered GitHub link below |
+| Experience | Oversized heading with résumé, LinkedIn and GitHub chips, followed by a career timeline and expandable roles |
+| Education | Separate timeline and expandable entries including the Cracow exchange |
+| Contact | Two-line hiring question in braces over faint ripples, with email, WeChat dialog and AI twin buttons |
+| Footer | George Luo, the email form and ASCII paper plane, followed by site links, profiles, contact details, credit and language links. Without mail configuration, the still koi return and Contact links directly to email. |
 
 The hero headline reads "AI / Web Engineer" on both pages, with "AI / Web" over "Engineer" and a thin slash between AI and Web. On the Chinese page the English headline is a graphic. Screen readers get the Chinese heading “AI 应用开发工程师（全栈）”, which also appears highlighted in the introduction. The English introduction uses “AI and web engineer”. The second chip reads “Full-stack” in English and “全栈开发” in Chinese.
 
@@ -67,16 +68,17 @@ The hero headline sets the grid. Its size `f` is a share of the content width, a
 
 "Engineer" is indented 2.356em, and line 1 is pulled 0.008em left so the A sits on L0.
 
-Phones set the headline on three lines, "AI /", "Web", and "Engineer", at the full content width. There, L1 (0.989em) holds the right edge of the I and the stems of both Es, L2 (2.259em) the ends of the B and the N, and L3 (4.107em) the second E of "Engineer".
+Phones keep “AI / Web” on one line with the right edge of the B on L3 (4.107em). “Engineer” starts on the second line with its E on L1 (0.989em).
 
 Other display headings are solved against these lines:
 
 | Heading | Size | Letters on the lines |
 | --- | --- | --- |
-| Selected work | `0.7425 f`, Archivo 500 | The D ends on L3 and "Work" hangs from the stem of the T. Phones: `C / 4.986`, full width, and "Work" hangs from the second E. Re-solved on 2026-11-10 from Archivo 800 (`0.7302 f`) |
-| Skills stack | `0.5268 f`, Archivo 500 | "AI apps" starts on L2 and its second P stands on L3, "Full-stack" starts on L0, "Motion & UI" on L1. Phones: `C / 8`, with L3 hidden. Re-solved in T10 from "AI agents" and "Data & cloud" (`0.5029 f`) |
+| Selected work | `0.7425 f`, Archivo 500 | The D ends on L3 and “Work” hangs from the stem of the T. On phones use `C / 4.986` and hang “Work” from the second E. |
+| Skills stack | `0.5268 f`, Archivo 500 | Centered over the gallery. On phones use `C / 8` and wrap after Full-stack. |
 | Experience | `1.4288 f` | The R stands on L3. Tablets: `1.2446 f`, with the second E on L2. Phones: full width. |
-| Footer name | `1.1207 f` | "Luo" starts on the stem of the R in "George", on L2 |
+| Education | `L3 / 2.69` | The C ends on L3. Tablets use `L2 / 2.026` and phones use `C / 5.613`. |
+| Footer name | `1.1207 f` | “Luo” starts on the stem of the R in “George”, on L2 |
 
 If a heading's words change, measure the new letters and solve its size again. The prototype's `?grid` option draws the lines in red on top of everything, which makes a miss easy to see.
 
@@ -95,7 +97,7 @@ If a heading's words change, measure the new letters and solve its size again. T
 | Muted | `#6E6E6E` | `#8F8F8F` | Secondary text. 5.1:1 and 6.5:1. |
 | Dot | `#D2D2D2` | `#2E2E2E` | The dotted field behind the koi |
 
-The page follows the visitor's system setting, and the header switch saves a choice. In the light theme the page still turns dark from Experience down: those sections use the dark tokens in both themes.
+The page follows the system theme until the visitor chooses one in the header. Experience, Education, Contact and the footer all use the active theme.
 
 ### Type
 
@@ -142,22 +144,22 @@ The page is at most 1440px wide. Content sits between two hairlines inset by the
 
 ## Components
 
-All corners are square, borders are 1px, and nothing has a shadow. `design/foundations.html` shows each one.
+Keep square corners and 1px borders. Buttons can lift 2px and show a hard-edged shadow on hover when motion is enabled.
 
 - **Chips:** panel (blue text on panel), solid (white on signal), and muted (small grey, for a project's stack and a role's tools).
 - **Logo mark:** the pixel G on a signal square, 98px on desktop, 64px on tablets, and 52px on phones, on both pages. In the hero it sits in the intro's bottom-right corner, on the frame line and the art's top rule, however long the intro runs.
-- **Highlight:** a `mark` on the panel color with 0.1em padding. It reaches 0.1em into the space before it, so a phrase that starts a line keeps the line's edge. The role in the hero never breaks across lines.
-- **Art button:** a signal button, 30px tall, in the art's top-right corner, and on phones in its bottom-right corner, just above the caption. Beside the caption, as first drawn, it covered the caption's end on a 375px phone. It says what it will do: a smiling face with "Show my face" or 我长啥样, then a fish with "Bring the fish back" or 把鱼叫回来. Hover darkens it, because the pixel icons bake in their color.
+- The hero highlights the role with regular white text on blue `#1B2BFF`. Keep the phrase together. The intro spans up to 32em at 19px on desktop and 16px below 1024px.
+- Place the photo toggle on the left and the figure caption on the right of one row. The row sits above the koi on desktop and below them on phones. Hide the character count where space is tight.
 - **Buttons:** signal, line, light, and ghost, and a large size for a project's links. Pixel icons only where they add meaning: external link, download, copy, mail, chat.
 - **Links to other sites:** a project's links, the profile chips in Experience, and the footer's profiles open in a new tab, so visitors keep their place, and screen readers hear "opens in a new tab". Links within the site and email links open in place.
 - **AI twin window:** title and status, a terminal prompt with a blinking caret, three suggested questions, a note that answers can be wrong, and an Ask button. In the hero it stands in a room: lines from the stage corners to the window, a center line, a horizon, a grey panel and a signal panel behind it. `site.js` draws the lines from the window's position.
 - **Chat shortcut:** when chat is on, a fixed 48px signal square with the white pixel chat icon sits along the home page's right frame line and clears the device safe area. It opens the chat page in the visitor's language. The three dots hop in turn every two seconds. The motion pauses on hover or keyboard focus and stays off with reduced motion. The footer leaves space for it beside the bottom links.
-- **Chat panel:** a 440px side panel on desktop and a full-width sheet on phones. Visitor messages are signal blocks, twin replies have an ink rule, and declined questions use a grey rule and text. Esc closes it.
+- The [chat page](CHAT.md) shares the hero’s koi, dots and ripples. The divider meets the header at L3. On phones the language control takes two squares and the theme and close controls each take one.
 - **Project row:** as in the concept, the year sits on the frame line with a 16px signal square below it, and the title starts on L1. Then come the lead in ink, George's part in signal text, the stack in muted chips, and, 44px below them, the links as large buttons. The image well is on the other side, with 40px of padding (16px on phones), and the rows alternate. As in the concept, the well stays inside the frame's hairlines, so the margin outside them keeps the page color. It hugs its screen from the top of the row. On desktop a row is as tall as its well, with 40px of page color between rows, so every gap between wells is 40px, as in the concept. Keep a row's text no taller than its well: the text may run up to 16px into the gap, and past that the gaps grow. At 1440 every row fits; below about 1300px wide the text column gets too narrow, and the gaps grow there. No rules run above, between, or below the rows. In flipped rows the year starts 40px in from L3, in line with the screenshots above and below, and the title moves with it: in every row the title starts L1 after the year's left edge, so the gap between them is the same.
-- **More on GitHub:** under the last project row, a large line button: GitHub's mark at 16px, "More projects on GitHub", and the external icon, in the title column (from L1). 80px above it on desktop, 64px on tablets, 56px on phones. It opens George's GitHub profile in a new tab. The other projects aren't listed on the site: the AI twin knows them, and the button points to their source. The mark is GitHub's own, from its Octicons set, inline and in the text color, as GitHub's logo guidelines allow; don't redraw it or recolor it.
+- Center More projects under the last project with the official GitHub mark. Link to the repositories tab.
 - **Links in the twin's replies:** links in signal text, underlined, with the underline thickening on hover. Links to the home page's sections open them in the same tab; links to other sites open a new tab.
-- **Project screen:** in the well, a plain screen on the page color, with no frame or bar, as in the concept, holds the screenshot as pixel art, 240 pixels wide, so about 3.3px per pixel at 1440. The screen fills the well inside its padding, 761px wide at 1440 and up to 800px; a project without a screenshot gets a 480px screen. Ink is the art color in three steps (blank, half, full) mixed by a 4×4 ordered dither, and colored parts of the screenshot turn signal. The background stays blank, so a dark screenshot draws its light parts. Hovering a screen fades in the real screenshot; on touch screens and from the keyboard, a button over the screen toggles it. A project without a screenshot shows an object in characters instead. Only desktop screenshots are shown.
-- **Experience row:** dates, title, and company in one line. Opening a row shows result bullets and stack chips.
+- Show project screens as 240-column pixel art. Hover and keyboard focus reveal the real image. Touch devices show it immediately. Screens open the site or repository directly. Meizu Watch uses its mobile URL at widths up to 820px. Details opens the localized case study with 8:5 previews, swipe and arrow controls for galleries, and a dialog for the original image.
+- Career and education entries include local logos, dates, titles and expandable details. The corresponding timeline stays within its section on desktop.
 - **Pixel icons:** drawn on 4 to 15 pixel grids in `design/site.js`: mark, chat, send, external, download, mail, copy, plus, minus, down, menu, close, cross, spark, sun, moon, carets, brace, face, fish.
 - **ASCII art:** `design/koi.js` draws the koi every frame: a spine that follows each fish's track and spirals out while it circles, a side-on body of tapered capsules whose belly is fuller than its back, small fins along the back and belly, a forked tail fan with streaks, and the turning ring with dry-brush streaks. It also turns the photo into characters with the photo's own crop, and draws the footer's still pair. `design/scripts/render-ascii.mjs` renders the fixed art: pond ripples for the contact panel and small objects for the project wells.
 
@@ -167,15 +169,15 @@ All corners are square, borders are 1px, and nothing has a shadow. `design/found
 - Chinese text never gets uppercase or negative tracking. Body line height is 1.75 or more.
 - English display words, the hero's "AI / Web Engineer" included, stay as graphics on the Chinese page, marked `aria-hidden` and `lang="en"`. A Chinese heading next to or under each one is the real heading. In the hero, screen readers get a visually hidden heading, and the introduction shows the role.
 - At the same size, Chinese characters stand about a third taller than Latin capitals. Where they sit side by side, as in the header's language switch, size them to the same height: EN is 16px and 中文 12px, both 11px tall, and 中文 is raised 1px so they share a center line. Keep Chinese at 12px or more.
-- The Chinese page uses George's Chinese name, 罗卓君, in the header, the hero intro, and under the footer name.
-- Body text uses the visitor's system font, so nothing downloads. The four section headings use a self-hosted Noto Sans SC 900 subset in `app/fonts/noto-sans-sc-headings.woff2`. If a heading changes, regenerate the subset with the combined `heading` strings from the work, skills, experience, and contact sections in `messages/zh.json`, including Latin letters and punctuation.
+- Use 罗卓君 in the Chinese header and introduction. Keep the footer name in English in both locales.
+- Body text uses the visitor's system font, so nothing downloads. The section headings use a self-hosted Noto Sans SC 900 subset in `app/fonts/noto-sans-sc-headings.woff2`. When regenerating the subset, include the combined `heading` strings in `messages/zh.json` with their Latin letters and punctuation, plus 教育经历 for the T18 Education section. The review prototype shares this file.
 
 ## Accessibility
 
 - Every text pair meets WCAG AA. Dark signal (`#4352FF`) is used only for large text and fills with white text (5.4:1).
 - Focus is visible: a 2px signal outline, and white on the dark sections.
 - ASCII art, display graphics on the Chinese page, and decorative glyphs are hidden from screen readers. The photo has alt text, and screen readers reach it only while it shows.
-- Experience rows are buttons with `aria-expanded`. The theme switch's label says what it switches to.
+- Career and education rows use native disclosures. Timeline controls expose their expanded state. The theme switch’s label names the next theme.
 - Links that open a new tab say so in visually hidden text.
 
 ## Placeholders for T10

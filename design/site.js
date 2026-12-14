@@ -253,16 +253,16 @@
     paintIcons();
   }
 
-  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
-    button.addEventListener("click", () => {
-      const next = currentTheme() === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem("theme", next);
-      } catch {}
-      syncThemeToggle();
-    });
-  }
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-theme-toggle]")) return;
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    syncThemeToggle();
+  });
+  document.addEventListener("review:chat", syncThemeToggle);
   systemDark.addEventListener("change", syncThemeToggle);
   syncThemeToggle();
 

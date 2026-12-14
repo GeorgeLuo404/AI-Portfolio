@@ -1,14 +1,13 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { ChatShortcut } from "@/components/chat/ask-link";
 import { Footer } from "@/components/footer";
-import { PixelIcon } from "@/components/pixel-icon";
 import { Contact } from "@/components/sections/contact";
 import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";
 import { Skills } from "@/components/sections/skills";
 import { Work } from "@/components/sections/work";
-import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
 
@@ -21,21 +20,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   const t = await getTranslations("header");
   return (
     <>
-      {showChatShortcut && (
-        <Link
-          href="/chat"
-          className="chat-shortcut btn btn-signal size-12 px-0 hover:brightness-90"
-          title={t("ask")}
-        >
-          <PixelIcon name="chat" size={24} />
-          <span className="sr-only">{t("ask")}</span>
-        </Link>
-      )}
+      {showChatShortcut && <ChatShortcut label={t("ask")} />}
       <main>
         <Hero />
-        <Work />
         <Skills />
+        <Work />
         <Experience />
+        <Experience education />
         <Contact />
       </main>
       <Footer hasChatShortcut={showChatShortcut} />

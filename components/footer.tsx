@@ -1,16 +1,20 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
+import { paperPlane } from "@/lib/ascii/plane";
+import { contactConfig } from "@/lib/contact/config";
 import { StillKoi } from "./ascii-art";
+import { ContactForm } from "./contact-form";
 import { ExternalLink } from "./external-link";
 import { LangSwitch } from "./lang-switch";
 
-const SECTIONS = ["work", "skills", "experience", "contact"] as const;
+const SECTIONS = ["skills", "work", "experience", "contact"] as const;
 
-// The footer stays dark in both themes: the name in giant type with chips
-// over it and a faint, still pair of koi behind, links, contact details, the
-// credit, and the language switch.
+// The email form and plane share the name grid. Without mail configured,
+// keep the original name and still koi.
 export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
+  const mail = Boolean(contactConfig());
   const t = useTranslations("footer");
+  const profiles = useTranslations("experience");
   const header = useTranslations("header");
   const chip =
     "absolute z-1 inline-flex h-[30px] items-center bg-signal px-3.5 text-[11px] font-medium tracking-chip whitespace-nowrap text-white uppercase";
@@ -18,48 +22,61 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
   const { profile, contact } = getContent(locale);
   const [ai, frontend, open] = profile.chips;
   return (
-    <footer className="ink">
-      <div className="frame pt-16 sm:pt-[88px]">
-        <div className="relative min-h-[calc(var(--f-name)*1.46+40px)]">
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-0 left-(--L2) w-px bg-rule"
-          />
-          <StillKoi className="pointer-events-none absolute top-10 right-0 w-[80%] sm:top-auto sm:-bottom-10 sm:w-[56%] lg:w-[44%]" />
-          {/* "Luo" starts on the stem of the R in "George", on L2. */}
-          <p
-            aria-hidden="true"
-            lang="en"
-            className="display relative text-(length:--f-name) text-fg"
-          >
-            <span className="-ml-[0.049em] block">George</span>
-            <span className="ml-[2.095em] block">Luo</span>
-          </p>
-          <span
-            aria-hidden="true"
-            className={`${chip} top-[calc(var(--f-name)*0.4)] left-3 sm:left-[calc(var(--L1)*0.42)]`}
-          >
-            {ai}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`${chip} top-[calc(var(--f-name)*1.1)] left-(--L2)`}
-          >
-            {frontend}
-          </span>
-          <span
-            aria-hidden="true"
-            className={`${chip} top-[calc(var(--f-name)*0.2)] right-3 sm:right-auto sm:left-[calc(var(--L3)+24px)]`}
-          >
-            {open}
-          </span>
-          {locale === "zh" && (
-            <p className="relative mt-6 pl-(--L2) text-[clamp(26px,2.5vw,36px)] leading-tight font-black tracking-[0.02em]">
-              {profile.chineseName}
+    <footer className="site-footer">
+      <div className={mail ? "frame" : "frame pt-16 sm:pt-[88px]"}>
+        <div
+          id={mail ? "write" : undefined}
+          className={mail ? "letter-layout" : undefined}
+        >
+          <div className="footer__head relative min-h-[calc(var(--f-name)*1.46+40px)]">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-(--L2) w-px bg-rule"
+            />
+            {!mail && (
+              <StillKoi className="pointer-events-none absolute top-10 right-0 w-[80%] sm:top-auto sm:-bottom-10 sm:w-[56%] lg:w-[44%]" />
+            )}
+            {/* "Luo" starts on the stem of the R in "George", on L2. */}
+            <p
+              aria-hidden="true"
+              lang="en"
+              className="display relative text-(length:--f-name) text-fg"
+            >
+              <span className="-ml-[0.049em] block">George</span>
+              <span className="ml-[2.095em] block">Luo</span>
             </p>
+            <span
+              aria-hidden="true"
+              className={`${chip} top-[calc(var(--f-name)*0.4)] left-3 sm:left-[calc(var(--L1)*0.42)]`}
+            >
+              {ai}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`${chip} top-[calc(var(--f-name)*1.1)] left-(--L2)`}
+            >
+              {frontend}
+            </span>
+            <span
+              aria-hidden="true"
+              className={`${chip} top-[calc(var(--f-name)*0.2)] right-3 ${mail ? "" : "sm:right-auto sm:left-[calc(var(--L3)+24px)]"}`}
+            >
+              {open}
+            </span>
+          </div>
+
+          {mail && (
+            <>
+              <div
+                className="post-art ascii-box min-w-0 overflow-hidden"
+                aria-hidden="true"
+              >
+                <pre className="ascii [--cols:156]">{paperPlane()}</pre>
+              </div>
+              <ContactForm email={contact.email} />
+            </>
           )}
         </div>
-
         <div className="relative mt-14 grid grid-cols-1 gap-y-10 pb-[72px] sm:grid-cols-2 lg:grid-cols-[var(--L3)_calc(var(--mid)-var(--L3))_1fr] lg:gap-y-0">
           <nav
             aria-label={t("onThisSite")}
@@ -87,20 +104,22 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
               href={contact.github}
               className="hover:text-signal-text"
             >
-              GitHub
+              {profiles("github")}
             </ExternalLink>
             <ExternalLink
               href={contact.linkedin}
               className="hover:text-signal-text"
             >
-              LinkedIn
+              {profiles("linkedin")}
             </ExternalLink>
-            <ExternalLink
-              href={contact.resume}
-              className="hover:text-signal-text"
-            >
-              {t("resume")}
-            </ExternalLink>
+            {contact.resume !== "#top" && (
+              <ExternalLink
+                href={contact.resume}
+                className="hover:text-signal-text"
+              >
+                {t("resume")}
+              </ExternalLink>
+            )}
           </div>
           <div className="flex flex-col gap-1.5 pl-3 text-[14px] text-muted lg:pl-7">
             <h3 className="mb-2 text-[14px] font-semibold text-fg">

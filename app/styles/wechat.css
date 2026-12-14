@@ -1,0 +1,94 @@
+.wechat-logo {
+  filter: var(--logo-filter);
+}
+.wechat-panel {
+  width: min(342px, calc(100vw - 44px));
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--signal);
+  box-shadow: 6px 6px var(--signal);
+  margin: auto;
+  padding: 0;
+  max-height: calc(100dvh - 48px);
+  overscroll-behavior: contain;
+  text-align: center;
+}
+.wechat-panel::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+html:has(.wechat-panel:modal) {
+  overflow: hidden;
+}
+.wechat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 18px;
+  background: var(--signal);
+  color: white;
+  --logo-filter: invert(1);
+}
+.wechat-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.wechat-head button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.wechat-head button:is(:hover, :focus-visible) {
+  background: rgb(0 0 0 / 25%);
+  outline-offset: -4px;
+  outline-color: white;
+}
+.wechat-body {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.wechat-body p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+.wechat-qr {
+  width: min(245px, 100%);
+  height: auto;
+  display: block;
+}
+.wechat-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+}
+.wechat-id code {
+  font: 500 15px / 1.5 var(--font-mono);
+  padding-inline: 12px;
+  user-select: all;
+}
+.wechat-id .btn {
+  height: 44px;
+  min-width: 108px;
+  padding-inline: 10px;
+}
+@media (max-width: 360px) {
+  .wechat-body {
+    padding: 12px;
+  }
+  .wechat-id code {
+    font-size: 13px;
+    padding-inline: 6px;
+  }
+  .wechat-id .btn {
+    gap: 6px;
+    min-width: 96px;
+  }
+}

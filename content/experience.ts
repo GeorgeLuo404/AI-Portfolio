@@ -4,6 +4,7 @@ import type { Education, Role } from "./types";
 // he confirmed, with no unmeasured numbers.
 export const roles: readonly Role[] = [
   {
+    id: "starose",
     start: "2026-02",
     end: "2026-08",
     title: {
@@ -28,6 +29,7 @@ export const roles: readonly Role[] = [
     stack: [],
   },
   {
+    id: "outlier",
     start: "2024-10",
     end: "2025-07",
     title: { en: "Tier 1 Coder", zh: "AI 编程评测工程师（Tier 1 Coder）" },
@@ -49,6 +51,7 @@ export const roles: readonly Role[] = [
     stack: ["Python", "JavaScript", "TypeScript"],
   },
   {
+    id: "seasun",
     start: "2021-09",
     end: "2022-07",
     title: { en: "Software engineer", zh: "软件工程师" },
@@ -87,6 +90,7 @@ export const roles: readonly Role[] = [
     ],
   },
   {
+    id: "meizu",
     start: "2020-07",
     end: "2021-06",
     title: { en: "Frontend engineer", zh: "前端开发工程师" },
@@ -115,6 +119,7 @@ export const roles: readonly Role[] = [
 
 export const education: readonly Education[] = [
   {
+    id: "unsw",
     start: "2022-09",
     end: "2024-09",
     degree: {
@@ -134,6 +139,7 @@ export const education: readonly Education[] = [
     ],
   },
   {
+    id: "bit",
     start: "2016-09",
     end: "2020-06",
     degree: {
@@ -153,9 +159,33 @@ export const education: readonly Education[] = [
         en: "Special Scholarship in 2017, First-Class Scholarships in 2017 and 2019, and Outstanding Graduate in 2020.",
         zh: "2017 年获特等奖学金及一等奖学金，2019 年获一等奖学金，2020 年获评优秀毕业生。",
       },
+    ],
+  },
+  {
+    id: "krakow",
+    start: "2019-02",
+    end: "2019-07",
+    degree: {
+      en: "Undergraduate exchange in computer science",
+      zh: "本科交换生（计算机科学）",
+    },
+    school: { en: "Cracow University of Technology", zh: "克拉科夫理工大学" },
+    details: [
       {
-        en: "A computer science exchange at Cracow University of Technology, Poland, from February to July 2019.",
-        zh: "2019 年 2 月至 7 月，赴波兰克拉科夫理工大学交流学习计算机科学。",
+        en: "Studied in Kraków, Poland, on an exchange during my undergraduate degree in Zhuhai.",
+        zh: "在北京理工大学珠海学院读本科期间，赴波兰克拉科夫交流学习。",
+      },
+    ],
+    courses: [
+      {
+        en: "Theoretical Foundations of Computer Science",
+        zh: "计算机科学理论基础",
+      },
+      { en: "Mobile Technologies and Programming", zh: "移动技术与编程" },
+      { en: "Macroeconomic Foundations", zh: "宏观经济学基础" },
+      {
+        en: "Wireless Access Technologies to Internet Network",
+        zh: "互联网无线接入技术",
       },
     ],
   },

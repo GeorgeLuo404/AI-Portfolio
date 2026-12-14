@@ -1,11 +1,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { getContent } from "@/content";
+import { Link } from "@/i18n/navigation";
 import type { SceneName } from "@/lib/ascii/scenes";
 import { AsciiScene } from "../ascii-art";
 import { ExternalLink } from "../external-link";
 import { GitHubMark } from "../github-mark";
 import { PixelIcon } from "../pixel-icon";
+import { Destination, ProjectLinks } from "../project-links";
 import { ProjectShot } from "../project-shot";
 
 // Without a screenshot, a project's well shows one of these objects.
@@ -104,6 +106,7 @@ export function Work() {
           const object = OBJECTS[n % OBJECTS.length];
           return (
             <article
+              id={`project-${project.id}`}
               key={project.id}
               className={`grid grid-cols-[var(--L1)_1fr] ${n > 0 ? "lg:mt-10" : ""} ${flip ? "lg:grid-cols-[var(--L3)_calc(var(--L1)+40px)_1fr]" : "lg:grid-cols-[var(--L1)_calc(var(--L3)-var(--L1))_1fr]"}`}
             >
@@ -116,7 +119,12 @@ export function Work() {
                 className={`col-start-2 row-start-1 flex max-w-[560px] flex-col gap-4 py-8 pr-1 pl-2 sm:gap-5 sm:py-10 sm:pr-6 sm:pl-0 lg:-mb-4 lg:pt-5 lg:pr-4 lg:pb-0 ${flip ? "lg:col-start-3 lg:max-w-[480px]" : "lg:max-w-none"}`}
               >
                 <h3 className="text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[26px] lg:text-[30px]">
-                  {project.title}
+                  <Link
+                    className="hover:text-signal-text"
+                    href={`/work/${project.id}`}
+                  >
+                    {project.title}
+                  </Link>
                 </h3>
                 <p className="max-w-[26em] text-[17px] leading-[1.45] lg:text-[18px]">
                   {project.summary}
@@ -134,40 +142,27 @@ export function Work() {
                     </li>
                   ))}
                 </ul>
-                {(project.links.live || project.links.source) && (
-                  <div className="flex flex-wrap gap-2 pt-6">
-                    {project.links.live && (
-                      <ExternalLink
-                        href={project.links.live}
-                        className="btn btn-lg btn-signal"
-                      >
-                        {t("view")}
-                        <PixelIcon name="external" size={10} />
-                      </ExternalLink>
-                    )}
-                    {project.links.source && (
-                      <ExternalLink
-                        href={project.links.source}
-                        className="btn btn-lg btn-ghost"
-                      >
-                        {t("source")}
-                      </ExternalLink>
-                    )}
-                  </div>
-                )}
+                <ProjectLinks project={project} />
               </div>
               <div
                 className={`col-span-full row-start-2 grid place-items-center self-start bg-well p-4 sm:p-10 lg:row-start-1 ${flip ? "lg:col-1" : "lg:col-3"}`}
               >
                 <Screen object={!project.image}>
                   {project.image ? (
-                    <ProjectShot
-                      src={project.image.src}
-                      alt={project.image.alt}
-                      title={project.title}
-                      cols={240}
-                      sizes="(min-width: 1024px) 760px, 100vw"
-                    />
+                    <Destination
+                      project={project}
+                      className="shot group relative block"
+                    >
+                      <ProjectShot
+                        src={project.image.src}
+                        alt={project.image.alt}
+                        cols={240}
+                        sizes="(min-width: 1024px) 760px, 100vw"
+                      />
+                      <span className="absolute top-0 right-0 grid size-8 place-items-center bg-signal text-white">
+                        <PixelIcon name="external" size={12} />
+                      </span>
+                    </Destination>
                   ) : (
                     <AsciiScene scene={object} />
                   )}
@@ -176,14 +171,12 @@ export function Work() {
             </article>
           );
         })}
-        {/* The other projects are on GitHub: a hint for anyone who wants
-            more, in the title column under the last row. */}
-        <div className="grid grid-cols-[var(--L1)_1fr] pt-14 sm:pt-16 lg:pt-20">
+        <div className="flex justify-center pt-14 sm:pt-16 lg:pt-20">
           <ExternalLink
-            href={contact.github}
-            className="btn btn-lg btn-line col-start-2 justify-self-start"
+            href={`${contact.github}?tab=repositories`}
+            className="btn btn-lg btn-line"
           >
-            <GitHubMark size={16} />
+            <GitHubMark />
             {t("github")}
             <PixelIcon name="external" size={10} />
           </ExternalLink>

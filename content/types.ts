@@ -35,8 +35,16 @@ export type Project = {
   start: YearMonth;
   /** Leave out while the project is still going. */
   end?: YearMonth;
-  /** Exactly three projects are featured on the home page. */
   featured?: boolean;
+  study?: {
+    name?: Localized;
+    kind: Localized;
+    span: Localized;
+    caption: Localized;
+    extra?: readonly { src: string; caption: Localized; alt: Localized }[];
+    bullets: readonly Localized[];
+    details: readonly Localized[];
+  };
   title: Localized;
   /** One sentence on what the project is and does. */
   summary: Localized;
@@ -45,7 +53,7 @@ export type Project = {
   /** More facts that only the AI twin reads. */
   notes?: readonly Localized[];
   stack: readonly string[];
-  links: { live?: string; source?: string };
+  links: { live?: string; mobile?: string; source?: string };
   /**
    * A desktop screenshot in `public/`, shown as pixel art in the project's
    * well, with the real one on hover. Without a screenshot, the well shows
@@ -62,6 +70,7 @@ export type SkillArea = {
 };
 
 export type Role = {
+  id: string;
   start: YearMonth;
   /** Leave out while the role is current. */
   end?: YearMonth;
@@ -73,6 +82,8 @@ export type Role = {
 };
 
 export type Education = {
+  id: string;
+  courses?: readonly Localized[];
   start: YearMonth;
   end?: YearMonth;
   degree: Localized;
@@ -91,7 +102,12 @@ export type Contact = {
   resume: Localized;
 };
 
+export type ToolGroup = {
+  name: Localized;
+  tools: readonly { name: string; icon: string }[];
+};
 export type Content = {
+  toolbox: readonly ToolGroup[];
   profile: Profile;
   projects: readonly Project[];
   skills: readonly SkillArea[];

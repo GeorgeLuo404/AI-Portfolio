@@ -1,6 +1,6 @@
 import type { Project } from "./types";
 
-// Newest first, by start date. The three featured ones are the home page's
+// Newest first, by start date. The featured projects are the home page's
 // Selected work, in this order. The rest are for the AI twin, and Selected
 // work links to GitHub for them.
 // Each part says plainly what George did, especially in team projects.
@@ -12,15 +12,66 @@ export const projects: readonly Project[] = [
     featured: true,
     title: {
       en: "Starlink Automation website",
-      zh: "Starlink Automation 官网与管理后台",
+      zh: "星链自动化",
     },
     summary: {
       en: "A company website and admin system for a Shenzhen industrial-automation firm, covering its services, case studies, news, downloads, and enquiries.",
-      zh: "深圳工业自动化企业官网 + 内容管理后台：服务、案例、新闻、资料下载与在线询盘。",
+      zh: "为深圳一家工业自动化企业开发官网和管理后台，方便团队发布案例、更新资料和处理客户询盘。",
     },
     part: {
       en: "Client project, solo. I took it from requirements and design to deployment, trained the client, and handed it over.",
       zh: "这个项目由我独立交付，从需求梳理、设计和开发，到上线、客户培训与交接。",
+    },
+    study: {
+      name: {
+        en: "Starlink Automation",
+        zh: "星链自动化",
+      },
+      kind: {
+        en: "Client project",
+        zh: "客户项目",
+      },
+      span: {
+        en: "July – August 2026",
+        zh: "2026 年 7 至 8 月",
+      },
+      caption: {
+        en: "Company website",
+        zh: "企业官网",
+      },
+      bullets: [
+        {
+          en: "Designed and built both the customer-facing site and the tools staff use to publish content and manage enquiries.",
+          zh: "设计并开发前台的业务展示页和后台的内容编辑、媒体管理与询盘功能。",
+        },
+        {
+          en: "Handled the project solo, from gathering requirements to training the client and handing over the site.",
+          zh: "独立对接客户需求、部署上线，并在交接时培训后台使用人员。",
+        },
+      ],
+      details: [
+        {
+          en: "Staff can drag services into the order they want on the website. The editor saves the new order as soon as they drop a row.",
+          zh: "编辑人员拖动后台的业务条目，松手即保存，官网也会按新的顺序展示。",
+        },
+        {
+          en: "I save all row positions in one PostgreSQL transaction through Prisma. Once it succeeds, Next.js refreshes the public pages.",
+          zh: "通过 Prisma 在同一个 PostgreSQL 事务中更新所有条目的顺序，保存成功后再让 Next.js 刷新前台页面。",
+        },
+      ],
+      extra: [
+        {
+          src: "/projects/starlink-admin.jpg",
+          caption: {
+            en: "Services editor",
+            zh: "业务能力管理",
+          },
+          alt: {
+            en: "The admin table shows the order and publication status of five services.",
+            zh: "后台列出五项业务的展示顺序与发布状态。",
+          },
+        },
+      ],
     },
     notes: [
       {
@@ -61,7 +112,61 @@ export const projects: readonly Project[] = [
       en: "This site, in English and Chinese, with a chat that answers as me from my public profile. It's tested against on-topic, off-topic, and jailbreak questions, and it loads in mainland China without a VPN.",
       zh: "本站即该项目：中英双语，AI 分身基于公开资料作答；测试集覆盖正常提问、无关问题与越狱提问；中国大陆可直连访问。",
     },
-    part: { en: "Personal project, solo.", zh: "这是我独立完成的个人项目。" },
+    part: {
+      en: "Personal project, solo.",
+      zh: "这是我独立完成的个人项目。",
+    },
+    study: {
+      name: {
+        en: "Portfolio & AI twin",
+        zh: "作品集与 AI 分身",
+      },
+      kind: {
+        en: "Personal project",
+        zh: "个人项目",
+      },
+      span: {
+        en: "March 2026 – present",
+        zh: "2026 年 3 月至今",
+      },
+      caption: {
+        en: "Portfolio home",
+        zh: "作品集首页",
+      },
+      bullets: [
+        {
+          en: "Built this bilingual portfolio and drew its swimming koi in characters.",
+          zh: "独立开发这个双语作品集，用字符绘制游动的锦鲤。",
+        },
+        {
+          en: "Connected the chat to DeepSeek so it can answer from my public profile.",
+          zh: "接入 DeepSeek，让 AI 分身根据我的公开资料作答。",
+        },
+      ],
+      details: [
+        {
+          en: "The full public profile fits in the prompt. The AI SDK streams each answer as it arrives.",
+          zh: "公开资料完整放入提示词，使用 AI SDK 逐段输出回答。",
+        },
+        {
+          en: "Test questions cover portfolio facts, unrelated topics and attempts to override the chat’s instructions.",
+          zh: "测试集涵盖履历事实、无关话题以及试图覆盖分身指令的问题。",
+        },
+      ],
+      extra: [
+        {
+          src: "/projects/ai-twin-chat.png",
+          caption: {
+            en: "AI twin chat",
+            zh: "AI 分身对话页",
+          },
+          alt: {
+            en: "The AI twin’s opening message, suggested questions and chat input in dark mode.",
+            zh: "深色模式下的 AI 分身开场白、推荐问题和输入框。",
+          },
+        },
+      ],
+    },
     notes: [
       {
         en: "I built a first prototype in March 2026, and started the current version in October 2026.",
@@ -141,7 +246,10 @@ export const projects: readonly Project[] = [
     start: "2024-05",
     end: "2024-08",
     featured: true,
-    title: { en: "CodeArmour", zh: "CodeArmour" },
+    title: {
+      en: "CodeArmour",
+      zh: "CodeArmour",
+    },
     summary: {
       en: "A VS Code extension that flags likely security flaws in code and explains them, using models that run on the developer's own machine.",
       zh: "VS Code 扩展：本地模型静态扫描代码中的潜在漏洞并生成解释。",
@@ -149,6 +257,36 @@ export const projects: readonly Project[] = [
     part: {
       en: "UNSW capstone, team of four, with a client. I built the extension's side panel and connected it to the local models.",
       zh: "这是 UNSW 的校企合作毕业设计。我们四人一组，我负责扩展侧边栏及本地模型接口。",
+    },
+    study: {
+      kind: {
+        en: "University capstone",
+        zh: "毕业设计",
+      },
+      span: {
+        en: "May – August 2024",
+        zh: "2024 年 5 至 8 月",
+      },
+      caption: {
+        en: "VS Code side panel",
+        zh: "VS Code 侧边栏",
+      },
+      bullets: [
+        {
+          en: "Built the VS Code side panel for a four-person UNSW capstone team.",
+          zh: "在 UNSW 四人毕业设计团队中负责 VS Code 扩展侧边栏。",
+        },
+        {
+          en: "Connected it to local models that flag potential flaws and explain the findings.",
+          zh: "接入本地模型，在编辑器中展示潜在代码漏洞及解释。",
+        },
+      ],
+      details: [
+        {
+          en: "My TypeScript webview communicates with a local Python service over HTTP. My teammates trained the models.",
+          zh: "TypeScript Webview 通过 HTTP 请求 Python 模型服务，模型训练由队友负责。",
+        },
+      ],
     },
     notes: [
       {
@@ -226,5 +364,65 @@ export const projects: readonly Project[] = [
     },
     stack: ["React", "Vite", "Express", "MongoDB", "OpenAI API"],
     links: { source: "https://github.com/GeorgeLuo404/AI-Gen-Image" },
+  },
+  {
+    id: "meizu-watch",
+    start: "2021",
+    end: "2021",
+    featured: true,
+    title: {
+      en: "Meizu Watch",
+      zh: "魅族全智能手表",
+    },
+    summary: {
+      en: "A product page for Meizu Watch. Scrolling through the page reveals the watch face, sensors and fitness features.",
+      zh: "魅族全智能手表产品介绍页。随着页面滚动，依次展示表盘、传感器和运动功能。",
+    },
+    part: {
+      en: "At Meizu, I built separate desktop and mobile pages and used GSAP 3 to sync the animations with scrolling.",
+      zh: "我在魅族负责桌面端与移动端两个版本的开发，用 GSAP 3 实现跟随滚动播放的动效。",
+    },
+    study: {
+      kind: {
+        en: "Meizu · Product website",
+        zh: "魅族 · 产品官网",
+      },
+      span: {
+        en: "2021",
+        zh: "2021 年",
+      },
+      caption: {
+        en: "Desktop product page",
+        zh: "桌面端产品页",
+      },
+      bullets: [
+        {
+          en: "Built the desktop and mobile product pages at Meizu.",
+          zh: "在魅族负责手表产品介绍页的桌面端和移动端开发。",
+        },
+        {
+          en: "Used React and GSAP 3 to animate product demonstrations as visitors scroll.",
+          zh: "使用 React 与 GSAP 3，让产品演示动画随页面滚动播放。",
+        },
+      ],
+      details: [
+        {
+          en: "The two layouts live at different URLs. This portfolio opens the mobile page on small screens so visitors see the version designed for their device.",
+          zh: "两个版本使用独立网址。在小屏幕上点击「访问网站」，作品集会直接打开为手机设计的版本。",
+        },
+      ],
+    },
+    stack: ["React", "JavaScript", "GSAP 3", "HTML", "CSS"],
+    links: {
+      live: "https://www.meizu.com/meizuwatch/summary/",
+      mobile: "https://m.meizu.com/meizuwatch/summary/",
+    },
+    image: {
+      src: "/projects/meizu-watch.webp",
+      alt: {
+        en: "Two Meizu Watches overlap against the black background of the product page.",
+        zh: "魅族手表产品页上，两款手表交叠展示在黑色背景上。",
+      },
+    },
   },
 ];

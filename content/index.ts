@@ -4,7 +4,7 @@ import { education, roles } from "./experience";
 import { notes } from "./notes";
 import { profile } from "./profile";
 import { projects } from "./projects";
-import { skills } from "./skills";
+import { skills, toolbox } from "./skills";
 import type { Content, Localized } from "./types";
 
 export type * from "./types";
@@ -13,17 +13,12 @@ export const content: Content = {
   profile,
   projects,
   skills,
+  toolbox,
   roles,
   education,
   contact,
   notes,
 };
-
-// The home page's Selected work is laid out for three projects.
-const featured = projects.filter((project) => project.featured).length;
-if (featured !== 3) {
-  throw new Error(`Feature exactly three projects, not ${featured}.`);
-}
 
 /** Content with every `Localized` field turned into the text for one locale. */
 export type Resolved<T> = T extends Localized<infer S>

@@ -37,15 +37,15 @@ export function Hero() {
           <span
             aria-hidden="true"
             lang="en"
-            className="display block text-(length:--f) text-signal"
+            className="display relative block text-(length:--f) text-signal"
           >
             {/* Line 1 starts at the left edge. "Engineer" starts where the E
                 of "Web" does, so the two Es stack, and so do the B and the N.
-                Phones set the three words on three lines. */}
-            <span className="-ml-[0.008em] block max-sm:tracking-[-0.004em] sm:inline-block">
+                On phones Web ends at L3. */}
+            <span className="-ml-[0.008em] inline-block max-sm:tracking-[-0.004em] sm:inline-block">
               {ai} <span className="font-extralight">/</span>
             </span>{" "}
-            <span className="-ml-[0.007em] block sm:ml-0 sm:inline-block">
+            <span className="inline-block max-sm:absolute max-sm:left-[calc(var(--L3)-2.259em)]">
               {web}
             </span>
             <span className="ml-[0.913em] block sm:ml-[2.356em]">
@@ -61,7 +61,7 @@ export function Hero() {
           {profile.chips.map((chip) => (
             <li
               key={chip}
-              className="chip h-[34px] w-full px-1 text-[10.5px] tracking-[0.02em] sm:h-[38px] sm:px-1.5 sm:text-[11px] sm:tracking-chip lg:px-3.5 lg:text-[15px]"
+              className="chip h-[34px] w-full px-1 text-[10.5px] tracking-[0.02em] sm:h-[38px] sm:px-1.5 sm:text-[11px] sm:tracking-chip lg:text-[13px] min-[1140px]:px-3.5 min-[1140px]:text-[15px]"
             >
               {chip}
             </li>
@@ -69,10 +69,12 @@ export function Hero() {
         </ul>
 
         <div className="flex min-w-0 flex-col [grid-area:side]">
-          <div className="flex items-center gap-4 border-t border-b border-rule pl-3 sm:mt-[calc(var(--f)*0.26)] sm:border-t-0 sm:pl-5 lg:mt-[calc(var(--f)*0.26+30px)] lg:gap-8 lg:pl-7">
+          <div className="hero-intro flex items-center gap-4 border-t border-b border-rule pl-3 sm:mt-[calc(var(--f)*0.26)] sm:border-t-0 sm:pl-5 lg:mt-[calc(var(--f)*0.26+30px)] lg:gap-8 lg:pl-7">
             <p className="max-w-[32em] flex-1 py-5 text-base leading-[1.45] sm:py-2 lg:text-intro">
               {beforeRole}
-              <mark className="whitespace-nowrap">{profile.role}</mark>
+              <mark className="whitespace-nowrap bg-(--brand-blue) text-white">
+                {profile.role}
+              </mark>
               {afterRole}
             </p>
             {/* The logo mark sits in the cell's bottom-right corner, on the
@@ -96,7 +98,7 @@ export function Hero() {
         <TwinStage className="[grid-area:stage]" />
 
         <a
-          href="#work"
+          href="#skills"
           className="flex h-11 items-center justify-end gap-2 border-t border-rule [grid-area:scroll] pr-3 text-xs tracking-[0.04em] text-muted uppercase hover:text-signal-text"
         >
           {t("scroll")}

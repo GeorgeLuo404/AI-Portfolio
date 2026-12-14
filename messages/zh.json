@@ -26,7 +26,7 @@
     "display": "AI / Web Engineer",
     "title": "AI 应用开发工程师（全栈）",
     "focus": "重点",
-    "scroll": "向下滚动"
+    "scroll": "浏览技能"
   },
   "twin": {
     "online": "在线",
@@ -52,7 +52,7 @@
   },
   "chat": {
     "title": "AI 分身",
-    "close": "关闭",
+    "close": "关闭对话",
     "back": "返回作品集",
     "welcome": "可以问我项目、技能、经历，或联系方式。",
     "placeholder": "问我项目、技术或经历",
@@ -62,17 +62,29 @@
     "thinking": "思考中",
     "error": "我的 AI 分身暂时无法回答。请重试，或直接发邮件给我。",
     "retry": "重试",
-    "note": "回答基于我的公开资料，可能有误。"
+    "note": "回答基于我的公开资料，可能有误。",
+    "greeting": "你好，我是罗卓君的 AI 分身。",
+    "elapsed": "思考用时 {seconds} 秒",
+    "thinkingTime": "思考中 · {seconds} 秒",
+    "you": "你"
   },
   "work": {
     "display": "Selected Work",
     "heading": "代表项目",
-    "aside": "三个项目，分别说明背景、我的职责与结果。",
+    "aside": "四个项目，分别说明背景、我的职责与结果。",
     "builtWith": "技术栈",
-    "view": "在线访问",
+    "view": "访问网站",
     "source": "源码",
-    "github": "更多项目在 GitHub",
-    "showShot": "显示「{title}」的截图"
+    "github": "更多项目",
+    "showShot": "放大「{title}」",
+    "details": "项目详情",
+    "contribution": "我的工作",
+    "implementation": "实现细节",
+    "next": "下一个项目",
+    "gallery": "项目截图",
+    "prevShot": "上一张截图",
+    "nextShot": "下一张截图",
+    "close": "关闭"
   },
   "skills": {
     "heading": "技能",
@@ -84,34 +96,62 @@
     }
   },
   "experience": {
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
     "display": "Experience",
-    "heading": "经历",
-    "aside": "按时间倒序排列，展开可查看职责与成果。",
+    "heading": "工作经历",
+    "aside": "从魅族的产品页到 Starose AI 的应用集成。",
     "resume": "简历 PDF",
     "lead": "工作与教育经历",
     "used": "技术栈",
     "range": "{start}–{end}",
-    "current": "{start} 至今"
+    "current": "{start} 至今",
+    "pending": "简历 PDF 暂未提供",
+    "courses": "相关课程",
+    "education": "教育经历",
+    "educationDisplay": "Education",
+    "study": "本科在珠海，期间赴克拉科夫交换，硕士在悉尼主修人工智能。"
   },
   "contact": {
     "display": {
-      "first": "Hiring an AI",
-      "second": "& web engineer?"
+      "first": "Hiring an",
+      "second": "AI / Web Engineer?"
     },
     "heading": "在找 AI 应用开发工程师（全栈）？",
     "text": "我在看全职机会：深圳坐班或远程均可，接受录用后一周内可以到岗。国内加微信最快，海外请发邮件；也可以先问我的 AI 分身。",
     "email": "邮件联系",
     "copy": "复制微信号",
-    "copied": "已复制微信号"
+    "copied": "已复制微信号",
+    "wechat": "微信",
+    "scan": "用微信扫码，或复制我的微信号。",
+    "copyId": "复制微信号",
+    "copiedId": "已复制",
+    "close": "关闭微信二维码"
   },
   "koi": {
     "show": "我长啥样",
-    "hide": "把鱼叫回来",
+    "hide": "看锦鲤",
     "koiFigure": "图 1",
-    "koiCaption": "用 {count, number} 个字符画成的两条锦鲤",
-    "koiCaptionShort": "用字符画成的两条锦鲤",
+    "koiCaption": "两条锦鲤 · {count, number} 个字符",
+    "koiCaptionShort": "两条锦鲤",
     "faceFigure": "图 2",
-    "faceCaption": "罗卓君近照"
+    "faceCaption": "罗卓君"
+  },
+  "emailForm": {
+    "title": "邮件联系我",
+    "name": "称呼",
+    "nameHint": "怎么称呼你？",
+    "email": "邮箱",
+    "emailHint": "alex@example.com",
+    "message": "留言",
+    "messageHint": "介绍一下岗位、团队或你想聊的项目。",
+    "send": "发送留言",
+    "ready": "我会通过邮件回复。",
+    "sending": "发送中…",
+    "sent": "留言已发送，谢谢！",
+    "invalid": "请检查称呼、邮箱和留言。",
+    "busy": "请求过多，请稍后再试。",
+    "error": "无法确认发送结果。请重试或直接发邮件到上方地址。"
   },
   "footer": {
     "onThisSite": "本站",

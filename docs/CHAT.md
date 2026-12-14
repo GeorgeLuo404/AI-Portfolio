@@ -2,7 +2,9 @@
 
 The AI twin answers visitors' questions about George from the content files, and declines anything else. It runs on DeepSeek through the AI SDK, in `app/api/chat/route.ts`.
 
-Visitors chat on the twin's own page, `/en/chat` or `/zh/chat`, in `components/chat/chat-view.tsx`. The hero's window, the header, the phone menu, and the contact panel all go there. A page rather than a pop-up, because on phones a pop-up fought the keyboard and the page behind it, and because the AI SDK then loads only on that page. The page scrolls like any other, with the title bar pinned under the header and the question box pinned to the bottom of the screen. It follows a reply as it streams in, unless the visitor has scrolled up to read. While the twin waits for its first words, the log shows "Thinking" ("思考中") with three signal squares hopping in turn, which hold still with reduced motion. The question box sits above a row with the suggested questions and Send, and grows to several lines without squeezing them. On narrow screens the suggestions scroll sideways. Enter sends and Shift+Enter starts a new line, except while an input method is composing, such as picking Chinese characters. On touch screens Return starts a new line and the Send button sends.
+The hero, navigation and Contact section open `/en/chat` or `/zh/chat`. The chat SDK loads on the chat page. Both views share three suggestions and an example question that disappears on focus. Enter sends and Shift+Enter inserts a new line, except during input method composition. On touch screens Return inserts a new line and the Send button sends.
+
+The conversation scrolls independently and follows streamed replies until the visitor scrolls up. The koi appear beside it on desktop and above it on phones. Until the first reply text arrives, the koi speed up, three squares hop and a timer counts tenths of a second. The completed duration stays under the reply in the current tab. It is excluded from requests. Reduced motion keeps the fish, status square, caret and thinking squares still.
 
 ## Switches
 
