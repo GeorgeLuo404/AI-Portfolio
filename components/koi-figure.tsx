@@ -2,35 +2,27 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import {
-  type CSSProperties,
-  type SyntheticEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { CELL_ASPECT } from "@/lib/ascii/tones";
-import { type Art, COLS, createKoi, type Koi } from "@/lib/koi/engine";
+import { type Art, COLS } from "@/lib/koi/engine";
+import { painter } from "@/lib/koi/paint";
+import { createScene, type Picture, type Step } from "@/lib/koi/scene";
 import { PixelIcon } from "./pixel-icon";
 
 const FPS = 24;
 
-type Controls = {
-  still: boolean;
-  play: () => void;
-  draw: () => void;
-  /** Count the characters again once the koi are back. */
-  recount: () => void;
-};
+type Controls = { toggle: (toFace: boolean) => void };
 
 // Both views draw the same koi and ripples. Only the hero loads a photo.
 // Pause off screen and in a hidden tab, and hold still with reduced motion.
 export function KoiFigure({
   photo,
+  poster,
   thinking = false,
   intro = true,
   className = "",
 }: {
+  poster?: string;
   thinking?: boolean;
   photo?: { src: string; alt: string };
   /** Settle the characters out of noise on load. */
@@ -42,15 +34,12 @@ export function KoiFigure({
   useEffect(() => {
     fast.current = thinking;
   }, [thinking]);
-  const figureRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
-  const probeRef = useRef<HTMLSpanElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const koiRef = useRef<Koi | null>(null);
   const controlsRef = useRef<Controls | null>(null);
-  // Reduced motion swaps to the photo only once it has loaded.
+  // Keep the fish visible until the requested photo is ready.
   const pendingRef = useRef(false);
 
   // What the button will switch to, and what the caption names.
@@ -59,143 +48,90 @@ export function KoiFigure({
   const [photoShown, setPhotoShown] = useState(false);
   const [count, setCount] = useState<number | null>(null);
   const [tried, setTried] = useState(false);
-  // The photo loads just after the page has, or as soon as someone reaches
-  // for the button, so it doesn't slow the first screen.
   const [wantPhoto, setWantPhoto] = useState(false);
-
   useEffect(() => {
-    if (!photo) return;
-    let timer = 0;
-    const later = () => {
-      timer = window.setTimeout(() => setWantPhoto(true), 300);
-    };
-    if (document.readyState === "complete") later();
-    else addEventListener("load", later, { once: true });
-    return () => {
-      removeEventListener("load", later);
-      clearTimeout(timer);
-    };
-  }, [photo]);
-
-  useEffect(() => {
-    const figure = figureRef.current;
     const box = boxRef.current;
     const pre = preRef.current;
-    const probe = probeRef.current;
     const canvas = canvasRef.current;
-    if (!figure || !box || !pre || !probe || !canvas) return;
+    if (!box || !pre || !canvas) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const koi = createKoi({ still, intro });
-    koiRef.current = koi;
-    let width = 0;
-    let height = 0;
-    let font = 0;
-    let top = 0;
+    let worker: Worker | undefined;
+    let advance: ReturnType<typeof createScene> | undefined;
+    let paint: ReturnType<typeof painter>;
+    let step: Step = { cols: 0, rows: 0, seconds: 0, still, intro };
+    let pending = false;
+    let moving = !still;
+    let disposed = false;
     let counted = false;
+    let face = false;
+    let previous: Picture | undefined;
 
-    const background = () =>
-      getComputedStyle(figure).getPropertyValue("--bg").trim();
-
-    // Clear the dot grid behind the fish, outside the returning ripple, and
-    // behind any noise.
-    function paintMask(mask: Uint8Array) {
-      const field = koi.field;
-      const ctx = canvas?.getContext("2d");
-      if (!field || !canvas || !ctx) return;
-      ctx.setTransform(canvas.width / width, 0, 0, canvas.width / width, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = background();
-      const radius = koi.front;
-      if (radius >= 0) {
-        const r = radius * field.s * font;
-        ctx.beginPath();
-        ctx.rect(0, 0, width, height);
-        ctx.arc(
-          width / 2,
-          height / 2,
-          Math.max(0, r - 0.16 * field.s * font),
-          0,
-          2 * Math.PI,
-          true,
-        );
-        ctx.fill();
+    function receive(frame: Picture) {
+      pending = false;
+      if (disposed || frame.cols !== step.cols || frame.rows !== step.rows)
+        return;
+      if (paint) {
+        paint(frame);
+        if (!previous && pre) pre.style.visibility = "hidden";
       }
-      const cw = font * CELL_ASPECT;
-      for (let j = 0; j < field.rows; j++) {
-        let i = 0;
-        while (i < field.cols) {
-          if (!mask[j * field.cols + i]) {
-            i++;
-            continue;
-          }
-          let end = i;
-          while (end < field.cols && mask[j * field.cols + end]) end++;
-          ctx.fillRect(
-            i * cw,
-            top + j * font,
-            (end - i) * cw + 0.5,
-            font + 0.5,
-          );
-          i = end;
-        }
-      }
-    }
-
-    function draw() {
-      const frame = koi.frame();
-      if (!frame || !pre) return;
-      // Change the one text node in place: cheaper than a new node each
-      // frame, and the browser doesn't take every frame for new content.
-      const text = pre.firstChild;
-      if (text instanceof Text) text.data = frame.text;
-      else pre.textContent = frame.text;
-      paintMask(frame.mask);
-      setArt(koi.art);
-      setPhotoShown(koi.photo);
-      // The load animation's noise stands in for characters one for one, so
-      // the count is right from the first frame.
-      if (koi.settled && !counted) {
+      moving = frame.moving;
+      if (frame.art !== previous?.art) setArt(frame.art);
+      if (frame.photo !== previous?.photo) setPhotoShown(frame.photo);
+      if (frame.settled && !counted) {
         counted = true;
         setCount(frame.count);
       }
+      previous = frame;
+      play();
     }
-
+    function draw(seconds = 0, toFace?: boolean) {
+      if (!step.cols || disposed) return;
+      step = { ...step, seconds, toFace };
+      if (worker) {
+        pending = true;
+        worker.postMessage(step);
+      } else {
+        advance ??= createScene(step);
+        receive(advance(step));
+      }
+    }
+    if (
+      !still &&
+      typeof Worker !== "undefined" &&
+      process.env.NODE_ENV === "production"
+    ) {
+      try {
+        worker = new Worker(new URL("../lib/koi/worker.ts", import.meta.url), {
+          type: "module",
+        });
+        worker.onmessage = ({ data }: MessageEvent<Picture>) => receive(data);
+        worker.onerror = () => {
+          worker?.terminate();
+          worker = undefined;
+          pending = false;
+          draw(0, face || undefined);
+        };
+      } catch {
+        // Restricted browsers use the same scene on the main thread.
+        worker = undefined;
+      }
+    }
     function measure() {
-      if (!box || !pre || !probe || !canvas) return;
-      width = box.clientWidth;
-      height = box.clientHeight;
+      if (disposed || !box || !canvas || !pre) return;
+      const width = box.clientWidth,
+        height = box.clientHeight;
       if (!width || !height) return;
-      // About 3px a column: on phones that's fewer, larger characters than
-      // COLS, and far less to draw each frame.
       const cols = photo
         ? Math.min(COLS, Math.max(96, Math.round(width / 3)))
         : COLS;
-      font = width / cols / CELL_ASPECT;
-      const rows = Math.max(12, Math.floor(height / font));
-      top = (height - rows * font) / 2;
-      pre.style.top = `${top}px`;
-      pre.style.setProperty("--cols", String(cols));
-      koi.resize(rows, cols);
-      const dpr = devicePixelRatio || 1;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      fit(cols);
-      draw();
-    }
-
-    // The art assumes cells exactly 0.6 by 1 of the font size. At a few
-    // pixels per character some browsers round the line height or advance,
-    // which squashes the ring, so measure two lines and stretch to fit.
-    function fit(cols: number) {
-      if (!pre || !probe) return;
-      probe.style.setProperty("--cols", String(cols));
-      probe.textContent = `${"0".repeat(cols)}\n0`;
-      const drawn = probe.getBoundingClientRect();
-      const sx = (cols * font * CELL_ASPECT) / drawn.width;
-      const sy = (2 * font) / drawn.height;
-      const off = (k: number) => !Number.isFinite(k) || Math.abs(k - 1) < 0.003;
-      pre.style.transform =
-        off(sx) && off(sy) ? "" : `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+      const rows = Math.max(
+        12,
+        Math.floor((height * cols * CELL_ASPECT) / width),
+      );
+      step = { ...step, cols, rows };
+      paint = painter(canvas, pre, width, height, cols);
+      if (previous?.rows === rows && previous.cols === cols) paint?.(previous);
+      else draw();
     }
 
     let raf = 0;
@@ -205,17 +141,16 @@ export function KoiFigure({
     function tick(now: number) {
       raf = 0;
       if (last === null) last = now;
-      if (now - last >= 1000 / FPS) {
+      if (!pending && now - last >= 1000 / FPS) {
         const dt = Math.min(now - last, 100) / 1000;
         speed += ((fast.current ? 3 : 1) - speed) * (1 - Math.exp(-dt * 6));
-        koi.update(dt * speed);
         last = now;
-        draw();
+        draw(dt * speed);
       }
       play();
     }
     function play() {
-      if (raf || !visible || document.hidden || !koi.moving) return;
+      if (disposed || raf || !visible || document.hidden || !moving) return;
       raf = requestAnimationFrame(tick);
     }
     function pause() {
@@ -225,15 +160,22 @@ export function KoiFigure({
     }
 
     controlsRef.current = {
-      still,
-      play,
-      draw,
-      recount: () => {
+      toggle(toFace) {
+        face = toFace;
         counted = false;
+        draw(0, toFace);
       },
     };
 
-    const resize = new ResizeObserver(measure);
+    // ResizeObserver also fires on mount. Skip duplicate setup before the
+    // worker has returned its first frame.
+    const resize = new ResizeObserver(() => {
+      if (
+        canvas.width !== Math.round(box.clientWidth * devicePixelRatio) ||
+        canvas.height !== Math.round(box.clientHeight * devicePixelRatio)
+      )
+        measure();
+    });
     resize.observe(box);
     const onScreen = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -247,7 +189,7 @@ export function KoiFigure({
     // so check once a second whether the koi should be moving.
     const poll = window.setInterval(play, 1000);
     // The portrait's tones and the mask's color follow the theme.
-    const retheme = () => draw();
+    const retheme = () => measure();
     const themeAttr = new MutationObserver(retheme);
     themeAttr.observe(document.documentElement, {
       attributes: true,
@@ -262,9 +204,12 @@ export function KoiFigure({
       Object.assign(window, {
         KOI: {
           step(seconds: number, fps = FPS) {
-            for (let t = 0; t < seconds; t += 1 / fps) koi.update(1 / fps);
-            draw();
-            return { art: koi.art, photo: koi.photo, settled: koi.settled };
+            for (let t = 0; t < seconds; t += 1 / fps) draw(1 / fps);
+            return {
+              art: previous?.art,
+              photo: previous?.photo,
+              settled: previous?.settled,
+            };
           },
         },
       });
@@ -273,8 +218,11 @@ export function KoiFigure({
     measure();
     play();
     // Measure again once the art's font has loaded.
-    document.fonts?.ready.then(measure);
+    if (document.fonts?.status === "loading")
+      document.fonts.ready.then(measure);
     return () => {
+      disposed = true;
+      worker?.terminate();
       pause();
       resize.disconnect();
       onScreen.disconnect();
@@ -282,16 +230,12 @@ export function KoiFigure({
       document.removeEventListener("visibilitychange", onVisibility);
       scheme.removeEventListener("change", retheme);
       clearInterval(poll);
-      koiRef.current = null;
       controlsRef.current = null;
     };
   }, [intro, photo]);
 
   function swap(toFace: boolean) {
-    koiRef.current?.toggle(toFace);
-    controlsRef.current?.recount();
-    controlsRef.current?.draw();
-    controlsRef.current?.play();
+    controlsRef.current?.toggle(toFace);
   }
 
   function onPhotoLoad(event: SyntheticEvent<HTMLImageElement>) {
@@ -305,10 +249,9 @@ export function KoiFigure({
   function onPhotoError() {
     // Without the photo, the koi stay.
     pendingRef.current = false;
-    if (state === "face") {
-      setState("koi");
-      swap(false);
-    }
+    imgRef.current = null;
+    setWantPhoto(false);
+    setState("koi");
   }
 
   function onClick() {
@@ -316,12 +259,14 @@ export function KoiFigure({
     setWantPhoto(true);
     const toFace = state !== "face";
     setState(toFace ? "face" : "koi");
-    // Still, there's no animation to cover the wait, so swap once it loads.
-    if (toFace && controlsRef.current?.still && !imgRef.current) {
+    if (toFace && !imgRef.current) {
       pendingRef.current = true;
       return;
     }
-    pendingRef.current = false;
+    if (pendingRef.current) {
+      pendingRef.current = false;
+      return;
+    }
     swap(toFace);
   }
 
@@ -329,7 +274,6 @@ export function KoiFigure({
 
   return (
     <figure
-      ref={figureRef}
       data-state={state}
       data-tried={tried ? "" : undefined}
       aria-hidden={!photo || undefined}
@@ -343,23 +287,21 @@ export function KoiFigure({
             : "ascii-box relative size-full"
         }
       >
-        <div aria-hidden="true" className="absolute inset-0">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 overflow-hidden [container-type:size]"
+        >
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-          <pre
-            ref={preRef}
-            className="ascii absolute top-0 left-0 w-full origin-top-left font-extrabold"
-            style={{ "--cols": COLS } as CSSProperties}
-          />
-          <span
-            ref={probeRef}
-            className="ascii invisible absolute top-0 left-0 w-max font-extrabold"
-          />
+          <pre ref={preRef} className="ascii koi-poster font-extrabold">
+            {poster}
+          </pre>
         </div>
         {photo && wantPhoto && (
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
+            loading="eager"
             sizes="(min-width: 1024px) 50vw, calc(100vw - 72px)"
             onLoad={onPhotoLoad}
             onError={onPhotoError}

@@ -17,6 +17,8 @@ const archivo = localFont({
   src: "../../fonts/archivo-latin-wght.woff2",
   variable: "--font-archivo",
   weight: "100 900",
+  adjustFontFallback: false,
+  fallback: ["Archivo Metrics"],
 });
 
 // The ASCII art needs a monospace font while this one loads, so no

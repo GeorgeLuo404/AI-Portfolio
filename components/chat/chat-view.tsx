@@ -292,6 +292,7 @@ export function ChatView({
               &gt;
             </span>
             <textarea
+              id="chat-question"
               ref={input}
               rows={1}
               value={draft}

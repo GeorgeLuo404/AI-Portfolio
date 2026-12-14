@@ -1,4 +1,6 @@
 .wechat-logo {
+  width: 18px;
+  height: 18px;
   filter: var(--logo-filter);
 }
 .wechat-panel {

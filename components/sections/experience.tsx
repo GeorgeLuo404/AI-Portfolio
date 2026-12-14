@@ -32,7 +32,13 @@ export function Experience({ education = false }: { education?: boolean }) {
   const display = "display relative z-1 text-(length:--f-exp) text-fg";
   const resume = (
     <>
-      <Image alt="" src="/document.svg" width={15} height={15} />
+      <Image
+        className="size-[15px]"
+        alt=""
+        src="/document.svg"
+        width={15}
+        height={15}
+      />
       {t("resume")}
       <PixelIcon name="download" size={10} />
     </>
@@ -77,7 +83,13 @@ export function Experience({ education = false }: { education?: boolean }) {
                 href={contact.linkedin}
                 className={`${chip} sm:top-[78%] sm:left-(--L3)`}
               >
-                <Image alt="" src="/linkedin.svg" width={15} height={15} />
+                <Image
+                  className="size-[15px]"
+                  alt=""
+                  src="/linkedin.svg"
+                  width={15}
+                  height={15}
+                />
                 {t("linkedin")}
                 <PixelIcon name="external" size={10} />
               </ExternalLink>

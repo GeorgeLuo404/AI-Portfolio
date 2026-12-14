@@ -32,6 +32,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T16 | Editor diagnostics, Markdown linting and locale resolution | Complete | `fix/t16-editor-diagnostics` | `checkpoint/t16` |
 | T17 | Align local, CI and Vercel on Node.js 26 | Complete | `chore/t17-node-26` | `checkpoint/t17` |
 | T18 | Portfolio design refactor | Complete | `docs/t18-design-refactor` | `checkpoint/t18` |
+| T19 | Portfolio performance | Implemented, local mobile score below target | `perf/t19-portfolio-performance` | `checkpoint/t19` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -260,6 +261,26 @@ Review the [revised prototype](../design/refactor/index.html) in English or Chin
 - The live firewall rule covers all paths starting with `/api/`. Chat and contact share a budget of 20 requests per IP per minute. The form also limits validated send attempts to five per minute per running server instance.
 - The localized pages, project galleries, timelines, contact form and live chat are implemented locally. Check `/en` and `/zh`, `/en/work/starlink`, and `/zh/chat` with `pnpm dev`. The static prototype remains a separate visual reference.
 - Local verification covers the production build, types, lint, chat and contact tests, browser interactions, both themes, reduced motion and automated accessibility checks. For each release, match the production deployment to the merge commit and check both locales. A same-origin JSON POST of `{}` to `/api/contact` should return 400 without sending an email.
+
+### T19: Portfolio performance
+
+- Use the T18 production build at `67841a4` as the baseline. Use the same Chrome version and the same network, viewport and CPU settings on each side of the comparison.
+- Ship a static pair of koi in the hero HTML. Keep the original ASCII grid, 26-second orbit, reveal, photo controls, chat acceleration, reduced motion and offscreen pause.
+- Generate versioned, local organization logos and a single Skills image sheet. Verify the marks on repeat navigation and after jumping directly to Experience or Education.
+- Move the simulation to a worker in production and draw the character rows on canvas. Keep a synchronous fallback and compare the main thread over the same three seconds of steady motion.
+- Load full screenshots on desktop hover or focus and show them automatically on touchscreens. Load the portrait on demand. Keep speculative requests out of the initial view.
+- Check explicit icon dimensions, form identifiers and the fallback font. Verify both themes and languages, keyboard and touch input, and the first frame without JavaScript.
+- Keep deployment separate. Repeat the regional checks against the release after approval, including the mainland route and production cache headers.
+
+Local production builds, T18 → T19. Each row shows the median of three cold visits per build in Chrome 158 on `/en` with 2× pixel density, 100 ms latency and 3 Mbps download speed.
+
+| Viewport and CPU slowdown | Largest contentful paint | Main-thread task time during 3 seconds of swimming | Koi text updates in 3 seconds |
+| --- | --- | --- | --- |
+| PC 1470 × 834, 1× | 1136 → 508 ms | 673 → 332 ms | 60 → 0 |
+| Tablet 768 × 1024, 2× | 1204 → 508 ms | 468 → 190 ms | 60 → 0 |
+| Mobile 390 × 844, 4× | 1328 → 604 ms | 933 → 374 ms | 60 → 0 |
+
+The canvas drew a median of 60 frames in each three-second sample. Main-thread time excludes the worker. Lighthouse 13.5 scored 100 on desktop and 92 in all three default simulated mobile runs (3.31 s median LCP), below the goal of 95. A separate mobile run with DevTools throttling scored 99 (1.61 s LCP). Repeat the default audit against the deployment before closing the mobile performance goal.
 
 ### Later
 

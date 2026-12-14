@@ -25,6 +25,7 @@ export function LangSwitch({
         const current = code === locale;
         return (
           <Link
+            prefetch={false}
             key={code}
             href={pathname}
             locale={code}

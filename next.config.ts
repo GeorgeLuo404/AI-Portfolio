@@ -1,11 +1,25 @@
 import type { NextConfig } from "next";
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
+import { buildMarks } from "./scripts/marks";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
   // AVIF is about a fifth smaller than WebP, which matters for the photo on
   // mainland mobile networks. Browsers without it get WebP.
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    // Include the tablet and wide desktop screenshot slots at 2×.
+    deviceSizes: [640, 750, 828, 960, 1080, 1200, 1280, 1536, 1920, 2048, 3840],
+    formats: ["image/avif", "image/webp"],
+  },
 };
 
-export default createNextIntlPlugin("./i18n/request.ts")(nextConfig);
+export default async function config(phase: string) {
+  if (phase === PHASE_DEVELOPMENT_SERVER || phase === PHASE_PRODUCTION_BUILD) {
+    await buildMarks();
+  }
+  return createNextIntlPlugin("./i18n/request.ts")(nextConfig);
+}

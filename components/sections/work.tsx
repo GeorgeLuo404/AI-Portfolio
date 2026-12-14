@@ -120,6 +120,7 @@ export function Work() {
               >
                 <h3 className="text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[26px] lg:text-[30px]">
                   <Link
+                    prefetch={false}
                     className="hover:text-signal-text"
                     href={`/work/${project.id}`}
                   >
@@ -157,7 +158,11 @@ export function Work() {
                         src={project.image.src}
                         alt={project.image.alt}
                         cols={240}
-                        sizes="(min-width: 1024px) 760px, 100vw"
+                        sizes={
+                          flip
+                            ? "(min-width: 1440px) 439px, (min-width: 1024px) calc(38.13vw - 111px), (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"
+                            : "(min-width: 1440px) 761px, (min-width: 1024px) calc(61.87vw - 130px), (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"
+                        }
                       />
                       <span className="absolute top-0 right-0 grid size-8 place-items-center bg-signal text-white">
                         <PixelIcon name="external" size={12} />

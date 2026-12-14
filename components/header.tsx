@@ -24,6 +24,7 @@ export function Header() {
           className="pointer-events-none absolute inset-y-0 left-(--L3) z-1 hidden w-px bg-rule lg:block"
         />
         <Link
+          prefetch={false}
           href="/"
           className="brand flex items-center gap-2.5 pl-3 text-nav tracking-[-0.01em] whitespace-nowrap uppercase sm:pr-4 lg:pr-0"
         >
@@ -49,7 +50,12 @@ export function Header() {
           className="site-links hidden items-center gap-4 border-l border-rule pl-4 text-sm font-medium sm:flex lg:gap-[22px] lg:pl-6 lg:text-nav"
         >
           {SECTIONS.map((id) => (
-            <Link key={id} href={`/#${id}`} className="hover:text-signal-text">
+            <Link
+              prefetch={false}
+              key={id}
+              href={`/#${id}`}
+              className="hover:text-signal-text"
+            >
               {t(id)}
             </Link>
           ))}
@@ -63,6 +69,7 @@ export function Header() {
           <ThemeToggle className={`${tool} w-12 justify-center`} />
           {chat ? (
             <Link
+              prefetch={false}
               href="/"
               className={`${tool} exit-chat justify-center gap-2 px-5 text-sm font-semibold uppercase tracking-chip text-signal-text`}
               aria-label={label("close")}

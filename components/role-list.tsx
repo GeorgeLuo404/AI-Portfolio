@@ -2,6 +2,23 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
+import bit from "@/generated/marks/bit.webp";
+import krakow from "@/generated/marks/krakow.webp";
+import meizu from "@/generated/marks/meizu.webp";
+import outlier from "@/generated/marks/outlier.webp";
+import seasun from "@/generated/marks/seasun.webp";
+import starose from "@/generated/marks/starose.webp";
+import unsw from "@/generated/marks/unsw.webp";
+
+const marks: Record<string, typeof starose> = {
+  bit,
+  krakow,
+  meizu,
+  outlier,
+  seasun,
+  starose,
+  unsw,
+};
 export type RoleRow = {
   id: string;
   start: string;
@@ -107,9 +124,10 @@ export function RoleList({
             <summary>
               <span className="career-mark">
                 <Image
-                  src={`/org/${r.id}.webp`}
-                  width={120}
-                  height={72}
+                  src={marks[r.id]}
+                  unoptimized
+                  loading="eager"
+                  fetchPriority="low"
                   alt=""
                 />
               </span>
