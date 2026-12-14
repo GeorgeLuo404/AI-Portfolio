@@ -31,6 +31,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T15 | Chat reliability | Complete | `fix/t15-chat-reliability` | `checkpoint/t15` |
 | T16 | Editor diagnostics, Markdown linting and locale resolution | Complete | `fix/t16-editor-diagnostics` | `checkpoint/t16` |
 | T17 | Align local, CI and Vercel on Node.js 26 | Complete | `chore/t17-node-26` | `checkpoint/t17` |
+| T18 | Portfolio design refactor | Complete | `docs/t18-design-refactor` | `checkpoint/t18` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -237,12 +238,34 @@ The locale comes from the Next.js root parameter. The workspace keeps Tailwind�
 
 nvm and GitHub Actions read the Node.js major from `.nvmrc`. Vercel reads the matching `26.x` range from `package.json`. Update both together when upgrading to a new major.
 
+### T18: Portfolio design refactor
+
+Review the [revised prototype](../design/refactor/index.html) in English or Chinese and in both themes. Start a local preview with `python3 -m http.server 4321 --bind 127.0.0.1 --directory design` and open [the review](http://127.0.0.1:4321/refactor/index.html#skills). Add `?grid` before the section anchor to highlight the original grid lines.
+
+- Match production typography in both languages. Measure the hero intro at 32em on the paragraph itself, with 19px type on desktop and 16px below 1024px. Use regular weight on the blue highlight. The shared Noto Sans SC 900 heading subset includes 教 and 育 for Education.
+- Keep the system theme as the default. Center the bilingual Skills heading and pixel art over 35 tools, with a solid blue Coding Agents block.
+- Preserve the four alternating Selected Work rows. Each has a Details page. Screenshots open the site directly, with a phone destination for Meizu Watch. CodeArmour links to its repository. The centered More projects button opens George’s GitHub repositories.
+- Give the career and education lists separate timelines that stick on desktop. Keep Education out of navigation. Include the Cracow exchange courses. The résumé awaits both PDFs.
+- Keep the job title together on the second contact line. WeChat opens a dialog with a QR code and a copyable ID. Use the approved popup with the locally generated code from George’s supplied image.
+- Use one bold weight for the English wordmark. Keep the large English footer name in both languages.
+- On phones, align the B in “AI / WEB” to L3 and keep “ENGINEER” on the second line. Highlight the role in blue and place the career and education introductions below the display titles.
+- Keep the approved Split detail page with its jellyfish, project notes and swipeable gallery. Use 8:5 previews for all projects and show the uncropped originals when enlarged. Both Starlink images measure 1200 × 750. The admin capture excludes the account footer.
+- Keep the photo toggle on the left and the figure caption on the right in a single row. Hide the character count on narrow screens.
+- Keep [Flight](http://127.0.0.1:4321/refactor/index.html#write) after Contact. The paper plane sits alongside the selected email form. The static review validates locally without sending mail.
+- Keep [Split](http://127.0.0.1:4321/refactor/index.html?page=chat&prompt=ai) with the original koi beside the chat and a dedicated close control on phones. While a sample reply is pending, the koi accelerate and an elapsed timer runs below the response. The mock delay is for review only. For the live twin, measure until the first reply text arrives. The koi panel meets the header at L3 and shares the hero’s fish mask, dot grid and expanding ripples. On mobile the language switch spans two squares, with one square each for theme and close. Messages use side alignment and animated thinking squares. Show only the thinking duration below each reply.
+- Match the production hero window with Online status, an editable prompt, three one-click suggestions and a pixel chat icon on the blue panel. The full chat shares the hero’s suggested questions, default prompt, blinking caret and gently fading Online square. Match the chat bar to the navbar height, with AI Twin on the left and Online on the right. Hide the sample question while the chat field has focus. Respect reduced motion. Preview questions stay in memory.
+- The localized Next.js form posts to `/api/contact`. Set `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` on the server at build and runtime after [verifying a sending domain](https://resend.com/docs/dashboard/domains/introduction). With neither configured, the site keeps its email link. The recipient comes from the public contact file, and replies go to the visitor. The app stores no submissions. Resend processes the message for delivery.
+- Test with `node --test scripts/contact.test.mjs`. The sending subdomain `mail.georgeluo.dev` is verified. Resend reported delivery of the single approved test submitted through the local form.
+- On 2026-12-13, verified the Vercel project `staroai/ai-portfolio` and configured `RESEND_API_KEY` as a Secret and `CONTACT_FROM_EMAIL` as Config for Production only. The verified sender is `contact@mail.georgeluo.dev`.
+- The live firewall rule covers all paths starting with `/api/`. Chat and contact share a budget of 20 requests per IP per minute. The form also limits validated send attempts to five per minute per running server instance.
+- The localized pages, project galleries, timelines, contact form and live chat are implemented locally. Check `/en` and `/zh`, `/en/work/starlink`, and `/zh/chat` with `pnpm dev`. The static prototype remains a separate visual reference.
+- Local verification covers the production build, types, lint, chat and contact tests, browser interactions, both themes, reduced motion and automated accessibility checks. For each release, match the production deployment to the merge commit and check both locales. A same-origin JSON POST of `{}` to `/api/contact` should return 400 without sending an email.
+
 ### Later
 
 Optional, after launch:
 
 - **Agentic chat:** tools that let the chat open a project card or jump to a section, plus retrieval only if long-form content outgrows the prompt.
-- **Contact form:** send messages by email without storing them, with validation and rate limiting.
 - **Python chat service:** a FastAPI or LangGraph version behind the same `/api/chat` format, as a showcase.
 - **Résumé download:** the Experience chip serves an English PDF on `/en` and a Chinese one on `/zh`, once George provides them. `contact.resume` already holds one link per language.
 - **Web admin:** a dashboard to configure the site and manage content, such as Payload CMS on top of the T6 content model.

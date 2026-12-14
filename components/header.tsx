@@ -1,20 +1,23 @@
+"use client";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
 import { PixelIcon } from "./pixel-icon";
 import { ThemeToggle } from "./theme-toggle";
 
-const SECTIONS = ["work", "skills", "experience", "contact"] as const;
+const SECTIONS = ["skills", "work", "experience", "contact"] as const;
 
 // The sticky header: brand, section links, and tools, on the grid. Phones get
 // a menu in place of the links and tools.
 export function Header() {
   const t = useTranslations("header");
+  const chat = usePathname() === "/chat";
+  const label = useTranslations("chat");
   const tool = "flex items-center border-l border-rule";
   return (
-    <header className="sticky top-0 z-20 border-b border-rule bg-bg">
+    <header className="site-header sticky top-0 z-20 border-b border-rule bg-bg">
       <div className="frame grid h-12 grid-cols-[1fr_auto] sm:grid-cols-[auto_1fr_auto] lg:grid-cols-[var(--L1)_1fr_auto]">
         <span
           aria-hidden="true"
@@ -22,7 +25,7 @@ export function Header() {
         />
         <Link
           href="/"
-          className="flex items-center gap-2.5 pl-3 text-nav tracking-[-0.01em] whitespace-nowrap uppercase sm:pr-4 lg:pr-0"
+          className="brand flex items-center gap-2.5 pl-3 text-nav tracking-[-0.01em] whitespace-nowrap uppercase sm:pr-4 lg:pr-0"
         >
           <span className="grid size-[22px] shrink-0 place-items-center bg-signal text-white">
             <PixelIcon name="mark" size={12} />
@@ -43,7 +46,7 @@ export function Header() {
         </Link>
         <nav
           aria-label={t("sections")}
-          className="hidden items-center gap-4 border-l border-rule pl-4 text-sm font-medium sm:flex lg:gap-[22px] lg:pl-6 lg:text-nav"
+          className="site-links hidden items-center gap-4 border-l border-rule pl-4 text-sm font-medium sm:flex lg:gap-[22px] lg:pl-6 lg:text-nav"
         >
           {SECTIONS.map((id) => (
             <Link key={id} href={`/#${id}`} className="hover:text-signal-text">
@@ -54,18 +57,31 @@ export function Header() {
         <div className="flex items-stretch">
           <LangSwitch
             short
-            className={`${tool} hidden gap-0.5 px-2.5 text-[13px] font-semibold sm:flex`}
+            className={`${tool} language hidden gap-0.5 px-2.5 text-[13px] font-semibold sm:flex`}
             linkClassName="px-1.5 py-1"
           />
           <ThemeToggle className={`${tool} w-12 justify-center`} />
-          <AskLink
-            className={`${tool} hidden gap-2.5 bg-panel text-sm font-semibold tracking-[0.03em] text-signal-text uppercase sm:flex sm:w-12 sm:justify-center lg:w-auto lg:px-5 [&:lang(zh)]:tracking-[0.04em]`}
-          >
-            <PixelIcon name="chat" />
-            <span className="hidden lg:inline">{t("ask")}</span>
-            <span className="sr-only lg:hidden">{t("ask")}</span>
-          </AskLink>
-          <MobileMenu />
+          {chat ? (
+            <Link
+              href="/"
+              className={`${tool} exit-chat justify-center gap-2 px-5 text-sm font-semibold uppercase tracking-chip text-signal-text`}
+              aria-label={label("close")}
+            >
+              <PixelIcon name="close" size={14} />
+              <span>{label("close")}</span>
+            </Link>
+          ) : (
+            <>
+              <AskLink
+                className={`${tool} header-ask hidden gap-2.5 bg-panel text-sm font-semibold tracking-[0.03em] text-signal-text uppercase sm:flex sm:w-12 sm:justify-center lg:w-auto lg:px-5 [&:lang(zh)]:tracking-[0.04em]`}
+              >
+                <PixelIcon name="chat" />
+                <span className="hidden lg:inline">{t("ask")}</span>
+                <span className="sr-only lg:hidden">{t("ask")}</span>
+              </AskLink>
+              <MobileMenu />
+            </>
+          )}
         </div>
       </div>
     </header>

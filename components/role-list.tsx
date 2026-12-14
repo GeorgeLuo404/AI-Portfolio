@@ -1,95 +1,161 @@
 "use client";
-
-import { useId, useState } from "react";
-import { PixelIcon } from "./pixel-icon";
-
+import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
+import { type CSSProperties, useState } from "react";
 export type RoleRow = {
-  dates: string;
+  id: string;
+  start: string;
+  end?: string;
   title: string;
   org: string;
-  /** One line per result. */
   results: readonly string[];
+  courses?: readonly string[];
   stack: readonly string[];
 };
+function month(date: string) {
+  const [y, m] = date.split("-");
+  return Number(y) * 12 + Number(m ?? 1) - 1;
+}
 
-// Roles and education as an accordion: dates, title, and organization in one
-// line, and a button that opens the results and the stack. The first row
-// starts open.
 export function RoleList({
   rows,
-  usedLabel,
+  titleId,
 }: {
-  rows: readonly RoleRow[];
-  usedLabel: string;
+  rows: RoleRow[];
+  titleId: string;
 }) {
-  const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set([0]));
-  const id = useId();
-  const toggle = (n: number) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (!next.delete(n)) next.add(n);
-      return next;
-    });
+  const t = useTranslations("experience");
+  const locale = useLocale();
+  const [expanded, setExpanded] = useState([rows[0].id]);
+  const first = Math.min(...rows.map((r) => Number(r.start.slice(0, 4))));
+  const last = Math.max(
+    ...rows.map((r) =>
+      r.end ? Number(r.end.slice(0, 4)) : new Date().getFullYear(),
+    ),
+  );
+  const years = last - first + 1;
+  const format = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+  function date(value: string) {
+    return (
+      <time dateTime={value}>
+        {format.format(new Date(`${value}-01T00:00:00Z`))}
+      </time>
+    );
+  }
+  function sync(id: string, open: boolean) {
+    setExpanded((prev) =>
+      prev.includes(id) === open
+        ? prev
+        : open
+          ? [...prev, id]
+          : prev.filter((n) => n !== id),
+    );
+  }
   return (
-    <ol className="border-t border-rule">
-      {rows.map((row, n) => {
-        const isOpen = open.has(n);
-        const body = `${id}-${n}`;
-        return (
-          <li
-            key={`${row.dates}-${row.title}`}
-            className="border-b border-rule"
+    <div className="mt-8 grid lg:grid-cols-[var(--L3)_minmax(0,1fr)]">
+      <nav className="career-timeline" aria-labelledby={titleId}>
+        <div className="career-axis" aria-hidden="true">
+          <span>{first}</span>
+          <span>{last}</span>
+        </div>
+        <div style={{ "--timeline-years": years } as CSSProperties}>
+          {rows.map((r) => {
+            const start = month(r.start) - first * 12;
+            const end = r.end ? month(r.end) - first * 12 + 1 : years * 12;
+            return (
+              <button
+                key={r.id}
+                type="button"
+                className="career-track text-left"
+                aria-controls={r.id}
+                aria-expanded={expanded.includes(r.id)}
+                onClick={() => {
+                  const item = document.getElementById(r.id);
+                  if (!(item instanceof HTMLDetailsElement)) return;
+                  item.open = !item.open;
+                  item.querySelector("summary")?.focus({ preventScroll: true });
+                  item.scrollIntoView({ block: "nearest" });
+                }}
+              >
+                {r.org}
+                <span aria-hidden="true" className="career-lane">
+                  <i
+                    style={{
+                      left: `${(100 * start) / (years * 12)}%`,
+                      width: `${(100 * (end - start)) / (years * 12)}%`,
+                    }}
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+      <div className="min-w-0 border-b border-rule">
+        {rows.map((r) => (
+          <details
+            id={r.id}
+            key={r.id}
+            className="career-entry border-t border-rule"
+            open={expanded.includes(r.id)}
+            onToggle={(e) => sync(r.id, e.currentTarget.open)}
           >
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={body}
-              onClick={() => toggle(n)}
-              className="grid min-h-[60px] w-full grid-cols-[1fr_20px] items-center gap-x-3 gap-y-0.5 p-3 text-left sm:grid-cols-[120px_1fr_auto_20px] sm:gap-4 lg:pl-7"
-            >
-              <span className="text-[14px] text-muted">{row.dates}</span>
-              <span className="row-start-2 text-[17px] font-medium sm:row-start-auto">
-                {row.title}
+            <summary>
+              <span className="career-mark">
+                <Image
+                  src={`/org/${r.id}.webp`}
+                  width={120}
+                  height={72}
+                  alt=""
+                />
               </span>
-              <span className="row-start-3 text-[14px] text-muted sm:row-start-auto">
-                {row.org}
+              <span className="career-who">
+                <span className="role__title text-[17px] font-medium">
+                  {r.title}
+                </span>
+                <span className="role__org text-[14px] text-muted">
+                  {r.org}
+                </span>
               </span>
-              <PixelIcon
-                name={isOpen ? "minus" : "plus"}
-                size={12}
-                className="col-start-2 row-[1/4] justify-self-end sm:col-start-auto sm:row-auto"
-              />
-            </button>
-            <div
-              id={body}
-              hidden={!isOpen}
-              className="grid gap-4 pr-4 pb-5 pl-3 sm:pr-8 sm:pb-6 sm:pl-[148px] lg:pl-[164px]"
-            >
-              {row.results.length > 0 && (
-                <ul className="grid gap-1.5 text-[15px] leading-normal text-muted">
-                  {row.results.map((result) => (
-                    <li
-                      key={result}
-                      className="before:text-signal-text before:content-['+_']"
-                    >
-                      {result}
-                    </li>
-                  ))}
-                </ul>
+              <span className="role__dates text-[14px] text-muted">
+                {date(r.start)}
+                {r.end && <> – {date(r.end)}</>}
+              </span>
+              <span className="role__toggle" aria-hidden="true" />
+            </summary>
+            <div className="role__body pr-6 pb-6">
+              <ul>
+                {r.results.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+              {r.courses && (
+                <div>
+                  <p className="career-course-label">{t("courses")}</p>
+                  <ul>
+                    {r.courses.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              {row.stack.length > 0 && (
-                <ul aria-label={usedLabel} className="flex flex-wrap gap-1.5">
-                  {row.stack.map((tool) => (
-                    <li key={tool} className="chip chip-muted">
-                      {tool}
+              {r.stack.length > 0 && (
+                <ul aria-label={t("used")} className="chips">
+                  {r.stack.map((x) => (
+                    <li className="chip chip-muted" key={x}>
+                      {x}
                     </li>
                   ))}
                 </ul>
               )}
             </div>
-          </li>
-        );
-      })}
-    </ol>
+          </details>
+        ))}
+      </div>
+    </div>
   );
 }

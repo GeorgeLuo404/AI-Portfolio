@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>George Luo · Portfolio design review</title>
+    <script>
+      const query = new URLSearchParams(location.search);
+      const root = document.documentElement;
+      root.lang = query.get("lang") === "zh" ? "zh-CN" : "en";
+      root.classList.toggle("show-grid", query.has("grid"));
+      let theme = query.get("theme");
+      if (!theme) {
+        try { theme = localStorage.getItem("theme"); } catch {}
+      }
+      if (theme === "dark" || theme === "light") root.dataset.theme = theme;
+    </script>
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="review.css?v=type-7" />
+    <link rel="stylesheet" href="skills.css?v=type-7" />
+    <link rel="stylesheet" href="work.css?v=type-7" />
+    <link rel="stylesheet" href="case.css?v=type-7" />
+    <link rel="stylesheet" href="career.css?v=type-7" />
+    <link rel="stylesheet" href="terminal.css?v=type-7" />
+    <script src="terminal.js?v=split-6" defer></script>
+    <script src="../ascii.js" defer></script>
+    <script src="skills.js" defer></script>
+    <script src="work-data.js" defer></script>
+    <script src="work.js" defer></script>
+    <script src="marine.js" defer></script>
+    <script src="career.js" defer></script>
+    <script src="review.js?v=type-7" defer></script>
+    <script src="post.js" defer></script>
+    <script src="../site.js?v=split-3" defer></script>
+    <script src="../koi.js?v=split-5" defer></script>
+  </head>
+  <body><div class="page" id="review"></div></body>
+</html>

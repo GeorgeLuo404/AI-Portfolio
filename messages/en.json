@@ -4,7 +4,7 @@
     "description": "George Luo's portfolio, being rebuilt."
   },
   "header": {
-    "brand": "<b>George</b> Luo",
+    "brand": "<b>George Luo</b>",
     "sections": "Sections",
     "work": "Work",
     "skills": "Skills",
@@ -26,7 +26,7 @@
     "display": "AI / Web Engineer",
     "title": "AI / Web Engineer",
     "focus": "Focus",
-    "scroll": "Scroll down"
+    "scroll": "Explore skills"
   },
   "twin": {
     "online": "Online",
@@ -52,7 +52,7 @@
   },
   "chat": {
     "title": "AI twin",
-    "close": "Close",
+    "close": "Close chat",
     "back": "Back to the portfolio",
     "welcome": "Ask me about my projects, skills, experience, or how to reach me.",
     "placeholder": "Ask about my work",
@@ -62,17 +62,29 @@
     "thinking": "Thinking",
     "error": "My twin couldn't answer just now. Try again, or email me.",
     "retry": "Try again",
-    "note": "Answers come from my résumé and projects, and can be wrong."
+    "note": "Answers come from my résumé and projects, and can be wrong.",
+    "greeting": "Hi, I’m George’s AI twin.",
+    "elapsed": "Thought for {seconds}s",
+    "thinkingTime": "Thinking · {seconds}s",
+    "you": "You"
   },
   "work": {
     "display": "Selected Work",
     "heading": "Selected work",
-    "aside": "Three projects, each with what it does and what my part was.",
+    "aside": "Four projects, each with what it does and what my part was.",
     "builtWith": "Built with",
-    "view": "View project",
+    "view": "Visit site",
     "source": "Source code",
-    "github": "More projects on GitHub",
-    "showShot": "Show the screenshot of {title}"
+    "github": "More projects",
+    "showShot": "Enlarge {title}",
+    "details": "Details",
+    "contribution": "My contribution",
+    "implementation": "Implementation",
+    "next": "Next project",
+    "gallery": "Project screenshots",
+    "prevShot": "Previous screenshot",
+    "nextShot": "Next screenshot",
+    "close": "Close"
   },
   "skills": {
     "heading": "Skills",
@@ -84,34 +96,62 @@
     }
   },
   "experience": {
+    "linkedin": "LinkedIn",
+    "github": "GitHub",
     "display": "Experience",
     "heading": "Experience",
-    "aside": "Roles in order, with what I owned and what shipped. Open one for the details.",
+    "aside": "From product pages at Meizu to AI integrations at Starose AI.",
     "resume": "Résumé PDF",
     "lead": "Roles and education",
     "used": "Used",
     "range": "{start}–{end}",
-    "current": "{start}–now"
+    "current": "{start}–now",
+    "pending": "Résumé PDF not available yet",
+    "courses": "Related courses",
+    "education": "Education",
+    "educationDisplay": "Education",
+    "study": "Computer science in Zhuhai, an exchange in Kraków and AI at UNSW Sydney."
   },
   "contact": {
     "display": {
-      "first": "Hiring an AI",
-      "second": "& web engineer?"
+      "first": "Hiring an",
+      "second": "AI / Web Engineer?"
     },
     "heading": "Hiring an AI & web engineer?",
     "text": "Full-time, remote or on-site. Email is the fastest way to reach me, and my AI twin can answer the basics any time.",
     "email": "Email me",
     "copy": "Copy WeChat ID",
-    "copied": "WeChat ID copied"
+    "copied": "WeChat ID copied",
+    "wechat": "WeChat",
+    "scan": "Scan in WeChat or copy my ID.",
+    "copyId": "Copy ID",
+    "copiedId": "Copied",
+    "close": "Close WeChat"
   },
   "koi": {
     "show": "Show my face",
-    "hide": "Bring the fish back",
+    "hide": "Show koi",
     "koiFigure": "Fig. 1",
-    "koiCaption": "Two koi in {count, number} characters",
-    "koiCaptionShort": "Two koi in characters",
+    "koiCaption": "Two koi · {count, number} characters",
+    "koiCaptionShort": "Two koi",
     "faceFigure": "Fig. 2",
-    "faceCaption": "George himself"
+    "faceCaption": "George Luo"
+  },
+  "emailForm": {
+    "title": "Email me",
+    "name": "Name",
+    "nameHint": "Your name",
+    "email": "Email",
+    "emailHint": "alex@example.com",
+    "message": "Message",
+    "messageHint": "Tell me about a role, your team or a project you’d like to discuss.",
+    "send": "Send message",
+    "ready": "I’ll reply by email.",
+    "sending": "Sending…",
+    "sent": "Thanks! Your message was sent.",
+    "invalid": "Please check your name, email and message.",
+    "busy": "Too many requests. Please try again later.",
+    "error": "I couldn’t confirm delivery. Retry or use the address above."
   },
   "footer": {
     "onThisSite": "On this site",

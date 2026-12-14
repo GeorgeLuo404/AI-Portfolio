@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  MAX_BODY_BYTES,
-  readChatBody,
-  reportDeadline,
-} from "../../lib/chat/request.ts";
+import { reportDeadline } from "../../lib/chat/request.ts";
 import { restoreChat } from "../../lib/chat/session.ts";
 import { recentMessages } from "../../lib/chat/shared.ts";
+import {
+  MAX_BODY_BYTES,
+  readBody as readChatBody,
+} from "../../lib/read-body.ts";
 import { readReply } from "./read-reply.mjs";
 
 const encode = (text) => new TextEncoder().encode(text);
@@ -71,6 +71,20 @@ test("restores text, SDK step boundaries and decline metadata from existing tabs
     metadata: { declined: true },
   };
   assert.deepEqual(restoreChat(JSON.stringify([message])), [message]);
+});
+
+test("thinking durations survive a reload without changing chat requests", () => {
+  const reply = {
+    id: "a1",
+    role: "assistant",
+    parts: [{ type: "text", text: "你好" }],
+  };
+  const durations = {};
+  assert.deepEqual(
+    restoreChat(JSON.stringify([{ ...reply, elapsed: "2.1" }]), durations),
+    [reply],
+  );
+  assert.deepEqual(durations, { a1: "2.1" });
 });
 
 test("stale or malformed conversations recover as an empty chat", () => {

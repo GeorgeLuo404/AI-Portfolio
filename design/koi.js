@@ -755,6 +755,131 @@
     params.has("static") ||
     matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Hide dots only under the koi. The hero can also reveal a portrait.
+  function paintMask(
+    mask,
+    { canvas, width, height, font, top, field, front = -1, inside },
+  ) {
+    const ctx = canvas.getContext("2d");
+    const dpr = canvas.width / width;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = getComputedStyle(canvas).getPropertyValue("--bg").trim();
+    const cw = font * CELL_W;
+    if (front >= 0) {
+      ctx.beginPath();
+      const r = front * field.s * font;
+      if (inside === "portrait")
+        ctx.arc(width / 2, height / 2, r, 0, 2 * Math.PI);
+      else {
+        ctx.rect(0, 0, width, height);
+        ctx.arc(
+          width / 2,
+          height / 2,
+          Math.max(0, r - 0.16 * field.s * font),
+          0,
+          2 * Math.PI,
+          true,
+        );
+      }
+      ctx.fill();
+    }
+    for (let j = 0; j < field.rows; j++) {
+      let i = 0;
+      while (i < field.cols) {
+        if (!mask[j * field.cols + i]) {
+          i++;
+          continue;
+        }
+        let end = i;
+        while (end < field.cols && mask[j * field.cols + end]) end++;
+        ctx.fillRect(i * cw, top + j * font, (end - i) * cw + 0.5, font + 0.5);
+        i = end;
+      }
+    }
+  }
+
+  // The chat uses the same orbit without the portrait or pointer controls.
+  function mountPond() {
+    const pond = document.querySelector("[data-chat-koi]");
+    if (!pond) return;
+    const layout = pond.closest(".chat-layout");
+    const box = pond.parentElement;
+    const canvas = box.querySelector("canvas");
+    let view;
+    // Use the full rectangular panel so ripples have room beyond the ring.
+    function resizePond() {
+      const { width, height } = box.getBoundingClientRect();
+      if (!width || !height) return;
+      const shortSide = Math.min(width, height);
+      const detail = shortSide < 260 ? 92 : 152;
+      const cols = Math.round((detail * width) / shortSide);
+      const font = width / cols / CELL_W;
+      const rows = Math.round(height / font);
+      const top = (height - rows * font) / 2;
+      const field = makeField(cols, rows);
+      view = { canvas, width, height, font, top, field };
+      canvas.width = Math.round(width * devicePixelRatio);
+      canvas.height = Math.round(height * devicePixelRatio);
+      pond.style.setProperty("--cols", cols);
+      pond.style.top = `${top}px`;
+      drawPond();
+    }
+    const pair = stillFish();
+    let pace = 1;
+    let time = 0;
+    let last = 0;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame;
+    function swim(now) {
+      frame = requestAnimationFrame(swim);
+      if (last && now - last < 40) return;
+      const elapsed = Math.min(0.1, (now - last) / 1000);
+      const target = layout.hasAttribute("data-thinking") ? 4 : 1;
+      pace += (target - pace) * (1 - Math.exp(-elapsed * 6));
+      const dt = elapsed * pace;
+      last = now;
+      time += dt;
+      for (const one of pair) {
+        one.d += one.speed * dt;
+        one.phase += dt * (5.4 + one.speed * 8);
+        one.fin += dt * (4.2 + one.speed * 6);
+      }
+      drawPond();
+    }
+    function drawPond() {
+      if (!view) return;
+      const scene = render(view.field, {
+        fish: pair,
+        time,
+        turn: time * TURN,
+      });
+      pond.textContent = scene.text;
+      paintMask(scene.mask, view);
+    }
+    function syncMotion() {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (!params.has("static") && !reducedMotion.matches)
+        frame = requestAnimationFrame(swim);
+    }
+    new ResizeObserver(resizePond).observe(box);
+    // Paused frames must still match the page when its theme changes.
+    new MutationObserver(drawPond).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    matchMedia("(prefers-color-scheme: dark)").addEventListener(
+      "change",
+      drawPond,
+    );
+    reducedMotion.addEventListener("change", syncMotion);
+    syncMotion();
+  }
+
+  mountPond();
+  document.addEventListener("review:chat", mountPond, { once: true });
+
   for (const pre of document.querySelectorAll("[data-koi-still]")) {
     const rows = Number(pre.dataset.koiStill) || 58;
     pre.style.setProperty("--cols", COLS);
@@ -905,46 +1030,6 @@
     draw();
   }
 
-  function paintMask(mask) {
-    const ctx = canvas.getContext("2d");
-    const dpr = canvas.width / width;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = getComputedStyle(figure).getPropertyValue("--bg").trim();
-    const cw = font * CELL_W;
-    if (front >= 0) {
-      ctx.beginPath();
-      const r = front * field.s * font;
-      if (inside === "portrait")
-        ctx.arc(width / 2, height / 2, r, 0, 2 * Math.PI);
-      else {
-        ctx.rect(0, 0, width, height);
-        ctx.arc(
-          width / 2,
-          height / 2,
-          Math.max(0, r - 0.16 * field.s * font),
-          0,
-          2 * Math.PI,
-          true,
-        );
-      }
-      ctx.fill();
-    }
-    for (let j = 0; j < field.rows; j++) {
-      let i = 0;
-      while (i < field.cols) {
-        if (!mask[j * field.cols + i]) {
-          i++;
-          continue;
-        }
-        let end = i;
-        while (end < field.cols && mask[j * field.cols + end]) end++;
-        ctx.fillRect(i * cw, top + j * font, (end - i) * cw + 0.5, font + 0.5);
-        i = end;
-      }
-    }
-  }
-
   function draw() {
     if (!field) return;
     const frame = render(field, {
@@ -957,7 +1042,16 @@
       decode,
     });
     pre.textContent = frame.text;
-    paintMask(frame.mask);
+    paintMask(frame.mask, {
+      canvas,
+      width,
+      height,
+      font,
+      top,
+      field,
+      front,
+      inside,
+    });
     // The noise of the load animation stands in for characters one for one,
     // so the count is right from the first frame.
     if (mode === "koi" && counter && !counter.textContent) {

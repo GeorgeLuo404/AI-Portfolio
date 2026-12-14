@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "./styles/site.css";
+@import "./styles/work.css";
+@import "./styles/skills.css";
+@import "./styles/career.css";
+@import "./styles/terminal.css";
+@import "./styles/wechat.css";
 
 /* Tokens from docs/DESIGN.md. Colors are CSS variables, so one class such as
    `bg-panel` follows the light and dark themes, and the `.ink` sections. */

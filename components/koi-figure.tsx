@@ -23,21 +23,25 @@ type Controls = {
   recount: () => void;
 };
 
-// The hero's art: two koi circling in characters over a dot grid, and a
-// button that sends them away and fades in George's photo. The koi pause off screen and in a hidden tab, and
-// hold still with reduced motion. The box's size comes from CSS alone, so
-// nothing shifts as the art draws.
+// Both views draw the same koi and ripples. Only the hero loads a photo.
+// Pause off screen and in a hidden tab, and hold still with reduced motion.
 export function KoiFigure({
   photo,
+  thinking = false,
   intro = true,
   className = "",
 }: {
-  photo: { src: string; alt: string };
+  thinking?: boolean;
+  photo?: { src: string; alt: string };
   /** Settle the characters out of noise on load. */
   intro?: boolean;
   className?: string;
 }) {
   const t = useTranslations("koi");
+  const fast = useRef(thinking);
+  useEffect(() => {
+    fast.current = thinking;
+  }, [thinking]);
   const figureRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
@@ -60,6 +64,7 @@ export function KoiFigure({
   const [wantPhoto, setWantPhoto] = useState(false);
 
   useEffect(() => {
+    if (!photo) return;
     let timer = 0;
     const later = () => {
       timer = window.setTimeout(() => setWantPhoto(true), 300);
@@ -70,7 +75,7 @@ export function KoiFigure({
       removeEventListener("load", later);
       clearTimeout(timer);
     };
-  }, []);
+  }, [photo]);
 
   useEffect(() => {
     const figure = figureRef.current;
@@ -162,7 +167,9 @@ export function KoiFigure({
       if (!width || !height) return;
       // About 3px a column: on phones that's fewer, larger characters than
       // COLS, and far less to draw each frame.
-      const cols = Math.min(COLS, Math.max(96, Math.round(width / 3)));
+      const cols = photo
+        ? Math.min(COLS, Math.max(96, Math.round(width / 3)))
+        : COLS;
       font = width / cols / CELL_ASPECT;
       const rows = Math.max(12, Math.floor(height / font));
       top = (height - rows * font) / 2;
@@ -193,12 +200,15 @@ export function KoiFigure({
 
     let raf = 0;
     let last: number | null = null;
+    let speed = 1;
     let visible = true;
     function tick(now: number) {
       raf = 0;
       if (last === null) last = now;
       if (now - last >= 1000 / FPS) {
-        koi.update(Math.min(now - last, 100) / 1000);
+        const dt = Math.min(now - last, 100) / 1000;
+        speed += ((fast.current ? 3 : 1) - speed) * (1 - Math.exp(-dt * 6));
+        koi.update(dt * speed);
         last = now;
         draw();
       }
@@ -275,7 +285,7 @@ export function KoiFigure({
       koiRef.current = null;
       controlsRef.current = null;
     };
-  }, [intro]);
+  }, [intro, photo]);
 
   function swap(toFace: boolean) {
     koiRef.current?.toggle(toFace);
@@ -322,11 +332,16 @@ export function KoiFigure({
       ref={figureRef}
       data-state={state}
       data-tried={tried ? "" : undefined}
-      className={`koi-figure dot-grid relative flex flex-col justify-end px-3 pt-7 sm:px-5 sm:pt-5 lg:px-7 lg:pt-6 ${className}`}
+      aria-hidden={!photo || undefined}
+      className={`${photo ? "koi-figure dot-grid relative flex flex-col justify-end px-3 pt-4 sm:px-5 sm:pt-0 lg:px-7" : "pond"} ${className}`}
     >
       <div
         ref={boxRef}
-        className="ascii-box relative aspect-5/4 sm:aspect-4/3 lg:aspect-auto lg:min-h-[360px] lg:flex-1"
+        className={
+          photo
+            ? "ascii-box relative aspect-5/4 sm:aspect-4/3 lg:aspect-auto lg:min-h-[360px] lg:flex-1"
+            : "ascii-box relative size-full"
+        }
       >
         <div aria-hidden="true" className="absolute inset-0">
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
@@ -340,7 +355,7 @@ export function KoiFigure({
             className="ascii invisible absolute top-0 left-0 w-max font-extrabold"
           />
         </div>
-        {wantPhoto && (
+        {photo && wantPhoto && (
           <Image
             src={photo.src}
             alt={photo.alt}
@@ -353,42 +368,47 @@ export function KoiFigure({
           />
         )}
       </div>
-      {/* On phones the button sits in the art's bottom corner, just above
-          the caption, which gets the full width. */}
-      <button
-        type="button"
-        onClick={onClick}
-        onPointerEnter={reach}
-        onPointerDown={reach}
-        onFocus={reach}
-        className="koi-toggle absolute right-5 bottom-[51px] z-1 inline-flex h-[30px] items-center gap-2 bg-signal px-3 text-[12px] font-semibold tracking-[0.05em] whitespace-nowrap text-white uppercase hover:brightness-[0.82] sm:top-3 sm:right-5 sm:bottom-auto lg:right-7 [&:lang(zh)]:tracking-[0.04em]"
-      >
-        {state === "koi" ? (
-          <>
-            <PixelIcon name="face" size={16} />
-            {t("show")}
-          </>
-        ) : (
-          <>
-            <PixelIcon name="fish" size={14} />
-            {t("hide")}
-          </>
-        )}
-      </button>
-      <figcaption className="bg-bg py-3 text-[12px] text-muted sm:absolute sm:top-3.5 sm:left-5 sm:py-1 sm:pr-2 lg:left-7">
-        <span className="flex gap-2.5">
-          <b className="font-semibold text-fg">
-            {art === "koi" ? t("koiFigure") : t("faceFigure")}
-          </b>
-          <span>
-            {art === "face"
-              ? t("faceCaption")
-              : count === null
-                ? t("koiCaptionShort")
-                : t("koiCaption", { count })}
+      {photo && (
+        <figcaption className="z-1 flex items-center justify-between gap-1.5 py-2.5 text-[12px] whitespace-nowrap text-muted sm:order-first">
+          <button
+            type="button"
+            onClick={onClick}
+            onPointerEnter={reach}
+            onPointerDown={reach}
+            onFocus={reach}
+            className="koi-toggle relative inline-flex h-10 sm:h-9 items-center gap-2 bg-signal px-2 text-[12px] font-semibold tracking-[0.05em] whitespace-nowrap text-white uppercase hover:brightness-[0.82]  [&:lang(zh)]:tracking-[0.04em]"
+          >
+            {state === "koi" ? (
+              <>
+                <PixelIcon name="face" size={16} />
+                {t("show")}
+              </>
+            ) : (
+              <>
+                <PixelIcon name="fish" size={14} />
+                {t("hide")}
+              </>
+            )}
+          </button>
+          <span className="flex gap-2 bg-bg pl-1">
+            <b className="font-semibold text-fg">
+              {art === "koi" ? t("koiFigure") : t("faceFigure")}
+            </b>
+            {art === "face" ? (
+              t("faceCaption")
+            ) : (
+              <>
+                <span className="caption-short">{t("koiCaptionShort")}</span>
+                <span className="caption-full">
+                  {count === null
+                    ? t("koiCaptionShort")
+                    : t("koiCaption", { count })}
+                </span>
+              </>
+            )}
           </span>
-        </span>
-      </figcaption>
+        </figcaption>
+      )}
     </figure>
   );
 }

@@ -15,15 +15,26 @@ const savedMessages = z.array(
         z.object({ type: z.literal("step-start") }),
       ]),
     ),
+    elapsed: z.optional(z.string().check(z.regex(/^\d{1,6}\.\d$/))),
     metadata: z.optional(z.object({ declined: z.optional(z.boolean()) })),
   }),
 );
 
-export function restoreChat(raw: string | null): TwinMessage[] {
+// Keep timing in the tab only. Strip it from messages before handing them
+// to the SDK so the chat request format stays unchanged.
+export function restoreChat(
+  raw: string | null,
+  durations?: Record<string, string>,
+): TwinMessage[] {
   if (!raw) return [];
   try {
     const result = savedMessages.safeParse(JSON.parse(raw));
-    return result.success ? result.data.slice(-KEEP_MESSAGES) : [];
+    if (!result.success) return [];
+    return result.data.slice(-KEEP_MESSAGES).map(({ elapsed, ...message }) => {
+      if (durations && elapsed && message.role === "assistant")
+        durations[message.id] = elapsed;
+      return message;
+    });
   } catch {
     return [];
   }

@@ -1,0 +1,170 @@
+/* The heading and word stack share a center, independent of the gallery tracks. */
+.skills .frame {
+  padding-top: clamp(72px, 7vw, 100px);
+}
+.skills__heading {
+  text-align: center;
+  padding-left: 0;
+  margin-bottom: clamp(24px, 3vw, 40px);
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.25;
+}
+.skills__heading:lang(en) {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+.skills .skill-lines li {
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+.skills .skill-lines .split + .paren {
+  margin-left: 0;
+}
+.skills__deco--spark {
+  left: 23%;
+  bottom: calc(100% + 14px);
+}
+.skills__deco--carets {
+  top: auto;
+  bottom: 0;
+  left: auto;
+  right: 23%;
+}
+@media (max-width: 1023px) {
+  .skills__deco--spark {
+    left: 15%;
+  }
+  .skills__deco--carets {
+    right: 15%;
+  }
+}
+@media (max-width: 639px) {
+  .skills__deco--spark {
+    left: 6%;
+    bottom: calc(100% + 20px);
+  }
+  .skills__deco--carets {
+    right: 6%;
+    bottom: calc(100% + 32px);
+  }
+}
+
+/* Keep the legend's three tracks. The six-tool rows extend across L3,
+   with three icons on either side, so the columns below share their axes. */
+.toolbox-groups {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--L3) calc(var(--mid) - var(--L3)) 1fr;
+  margin-top: 96px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+}
+.toolbox-group {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border-top: 1px solid var(--rule);
+  box-shadow: inset 1px 0 var(--rule);
+  padding-block: 24px 30px;
+}
+.toolbox-category {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 20px;
+  margin-bottom: 32px;
+  font-size: clamp(20px, 1.8vw, 26px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.toolbox-category::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: var(--signal);
+}
+.toolbox-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 26px;
+}
+.toolbox-group:last-child .toolbox-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.toolbox-tool {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline: 4px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.toolbox-mark {
+  object-fit: contain;
+  filter: var(--logo-filter);
+}
+@media (min-width: 640px) {
+  .toolbox-group:is(:first-child, :nth-child(6)) {
+    grid-column: 1 / 3;
+    grid-template-columns: subgrid;
+  }
+  .toolbox-group:is(:first-child, :nth-child(6)) .toolbox-category {
+    grid-column: span 2;
+  }
+  .toolbox-group:is(:first-child, :nth-child(6)) .toolbox-tools {
+    grid-column: span 2;
+    grid-template-columns: repeat(3, calc(var(--L3) / 3)) repeat(
+        3,
+        minmax(0, 1fr)
+      );
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .toolbox-groups {
+    grid-template-columns: var(--L3) 1fr;
+  }
+  .toolbox-group:last-child {
+    grid-column: span 2;
+  }
+  .toolbox-group:last-child .toolbox-tools {
+    grid-template-columns: var(--L3) 1fr;
+  }
+}
+@media (max-width: 639px) {
+  .toolbox-groups {
+    grid-template-columns: 1fr;
+    margin-top: 60px;
+  }
+  .toolbox-category {
+    margin-bottom: 24px;
+    padding-inline: 12px;
+  }
+  .toolbox-group {
+    padding-block: 20px 24px;
+  }
+  .toolbox-tools {
+    row-gap: 20px;
+  }
+  .toolbox-mark {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.toolbox-group:first-child {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: white;
+  box-shadow: none;
+  --logo-filter: brightness(0) invert(1);
+}
+.toolbox-group:first-child .toolbox-category::before {
+  background: currentColor;
+}

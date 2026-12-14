@@ -42,34 +42,33 @@ export default async function ChatPage({
     ...projects.flatMap((project) => [
       project.links.live,
       project.links.source,
+      project.links.mobile,
     ]),
   ].filter((link): link is string => !!link && /^https?:\/\//.test(link));
   return (
-    <main className="frame flex min-h-[calc(100svh-49px)] flex-col">
-      <div className="flex w-full flex-1 flex-col lg:mx-auto lg:max-w-[760px] lg:border-x lg:border-rule">
-        {chatEnabled() ? (
-          <ChatView links={links} email={email} />
-        ) : (
-          <div className="flex flex-col gap-3 px-4 py-6">
-            <p className="text-muted">{twin("resting")}</p>
-            <p className="text-[14px] text-muted">
-              {twin("offNote")}{" "}
-              <a
-                href={`mailto:${email}`}
-                className="text-signal-text underline underline-offset-2"
-              >
-                {email}
-              </a>
-            </p>
-            <Link
-              href="/"
+    <main className="frame twin-page">
+      {chatEnabled() ? (
+        <ChatView links={links} email={email} />
+      ) : (
+        <div className="flex flex-col gap-3 px-4 py-6">
+          <p className="text-muted">{twin("resting")}</p>
+          <p className="text-[14px] text-muted">
+            {twin("offNote")}{" "}
+            <a
+              href={`mailto:${email}`}
               className="text-signal-text underline underline-offset-2"
             >
-              {t("back")}
-            </Link>
-          </div>
-        )}
-      </div>
+              {email}
+            </a>
+          </p>
+          <Link
+            href="/"
+            className="text-signal-text underline underline-offset-2"
+          >
+            {t("back")}
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

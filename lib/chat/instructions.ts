@@ -34,8 +34,16 @@ function dates(start: string, end?: string, project = false) {
 }
 
 function profileText(locale: Locale) {
-  const { profile, projects, skills, roles, education, contact, notes } =
-    getContent(locale);
+  const {
+    profile,
+    projects,
+    skills,
+    toolbox,
+    roles,
+    education,
+    contact,
+    notes,
+  } = getContent(locale);
   const lines: string[] = [];
   const add = (...more: string[]) => lines.push(...more);
 
@@ -49,9 +57,9 @@ function profileText(locale: Locale) {
     `Location: ${profile.location}.`,
     `Languages: ${profile.languages.join("; ")}.`,
     "",
-    "Projects. The first three are the home page's Selected work, in its order, and the only projects shown on this site:",
+    "Projects. Selected work, in home page order:",
   );
-  // The featured three first, as Selected work shows them, then the rest.
+  // The featured projects first, as Selected work shows them, then the rest.
   const featured = projects.filter((item) => item.featured);
   const lastFeatured = featured.at(-1);
   const others = projects.filter((item) => !item.featured);
@@ -78,6 +86,8 @@ function profileText(locale: Locale) {
   for (const area of skills) {
     add(`- ${area.name}: ${area.summary}. Tools: ${area.tools.join(", ")}.`);
   }
+  for (const group of toolbox)
+    add(`${group.name}: ${group.tools.map((tool) => tool.name).join(", ")}`);
   add("", "Roles, newest first:");
   for (const role of roles) {
     add(
@@ -89,6 +99,7 @@ function profileText(locale: Locale) {
     add(
       `- ${school.degree}, ${school.school}, ${dates(school.start, school.end)}.${school.details?.length ? ` ${school.details.join(" ")}` : ""}`,
     );
+    if (school.courses) add(school.courses.join(", "));
   }
   const channel = (label: string, value: string) =>
     `- ${label}: ${published(value) ? value : "not published yet"}`;

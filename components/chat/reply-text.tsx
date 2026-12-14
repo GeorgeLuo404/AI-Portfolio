@@ -10,7 +10,14 @@ import { ExternalLink } from "../external-link";
 // somewhere George didn't choose.
 
 /** The home page's sections, by their ids. */
-const SECTIONS = new Set(["top", "work", "skills", "experience", "contact"]);
+const SECTIONS = new Set([
+  "top",
+  "work",
+  "skills",
+  "experience",
+  "education",
+  "contact",
+]);
 
 const PATTERN = new RegExp(
   [

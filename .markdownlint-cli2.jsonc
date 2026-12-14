@@ -1,5 +1,10 @@
 {
   "globs": ["**/*.md"],
+  // Installed third-party skills keep their upstream formatting.
+  "ignores": [
+    ".agents/skills/frontend-design/**",
+    ".agents/skills/principle-prove-it-works/**"
+  ],
   "gitignore": true,
   "config": {
     // Match VS Code's default for prose and wide tables.

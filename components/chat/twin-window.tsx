@@ -37,7 +37,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
           {header("ask")}
         </span>
         <span
-          className={`flex items-center gap-1.5 font-medium text-muted before:size-1.5 ${enabled ? "before:bg-signal" : "before:bg-muted"}`}
+          className={`flex items-center gap-1.5 font-medium text-muted before:size-1.5 ${enabled ? "is-online before:bg-signal" : "before:bg-muted"}`}
         >
           {enabled ? t("online") : t("offline")}
         </span>
@@ -54,25 +54,14 @@ export function TwinWindow({ className = "" }: { className?: string }) {
               maxLength={MAX_QUESTION}
               aria-label={t("question")}
               placeholder={t("placeholder")}
-              className="peer field-sizing-content max-w-full min-w-0 bg-transparent outline-none placeholder:text-muted [&:lang(zh)]:font-sans"
+              className="peer field-sizing-content focus:placeholder:text-transparent max-w-full min-w-0 bg-transparent outline-none placeholder:text-muted [&:lang(zh)]:font-sans"
             />
             <span
               aria-hidden="true"
               className="h-4 w-2 flex-none bg-signal peer-focus:hidden motion-safe:animate-[blink_1.1s_steps(1)_infinite]"
             />
           </label>
-          <div className="flex flex-wrap gap-1.5">
-            {(["projects", "stack", "start"] as const).map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => ask(t(`questions.${key}`))}
-                className="h-[26px] border border-rule bg-panel px-2 text-xs font-medium text-signal-text hover:border-signal"
-              >
-                {t(`suggest.${key}`)}
-              </button>
-            ))}
-          </div>
+          <Suggestions ask={ask} />
           <div className="mt-auto flex items-end justify-between gap-3 text-[11.5px] leading-[1.4] text-muted">
             <span>{t("note")}</span>
             <button type="submit" className="btn btn-signal flex-none">
@@ -100,6 +89,31 @@ export function TwinWindow({ className = "" }: { className?: string }) {
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+export function Suggestions({
+  ask,
+  disabled = false,
+}: {
+  ask: (question: string) => void;
+  disabled?: boolean;
+}) {
+  const t = useTranslations("twin");
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {(["projects", "stack", "start"] as const).map((key) => (
+        <button
+          key={key}
+          type="button"
+          disabled={disabled}
+          onClick={() => ask(t(`questions.${key}`))}
+          className="h-[26px] border border-rule bg-panel px-2 text-xs font-medium text-signal-text hover:border-signal"
+        >
+          {t(`suggest.${key}`)}
+        </button>
+      ))}
     </div>
   );
 }

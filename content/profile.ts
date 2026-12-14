@@ -12,7 +12,7 @@ export const profile: Profile = {
   ],
   intro: {
     en: "I'm George Luo, an {role} in Shenzhen. I've built product landing pages at Meizu and admin systems at Seasun Games, and now I bring LLMs into web apps.",
-    zh: "我是罗卓君，一名在深圳工作的{role}。在魅族负责过手表和手机产品页，在西山居负责过展会管理后台的前后端，现在专注把大模型接入 Web 项目。",
+    zh: "我是罗卓君，一名在深圳工作的 {role}。在魅族负责过手表和手机产品页，在西山居负责过展会管理后台的前后端，现在专注把大模型接入 Web 项目。",
   },
   statement: {
     en: "I build web products end to end, from the database to the scroll animation, and I integrate AI into them.",
