@@ -5,15 +5,15 @@ import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
 import { PixelIcon } from "./pixel-icon";
+import { SectionLinks } from "./section-links";
 import { ThemeToggle } from "./theme-toggle";
-
-const SECTIONS = ["skills", "work", "experience", "contact"] as const;
 
 // The sticky header: brand, section links, and tools, on the grid. Phones get
 // a menu in place of the links and tools.
 export function Header() {
   const t = useTranslations("header");
-  const chat = usePathname() === "/chat";
+  const pathname = usePathname();
+  const chat = pathname === "/chat";
   const label = useTranslations("chat");
   const tool = "flex items-center border-l border-rule";
   return (
@@ -24,11 +24,14 @@ export function Header() {
           className="pointer-events-none absolute inset-y-0 left-(--L3) z-1 hidden w-px bg-rule lg:block"
         />
         <Link
-          prefetch={false}
+          prefetch={pathname === "/" ? false : null}
           href="/"
           className="brand flex items-center gap-2.5 pl-3 text-nav tracking-[-0.01em] whitespace-nowrap uppercase sm:pr-4 lg:pr-0"
         >
-          <span className="grid size-[22px] shrink-0 place-items-center bg-signal text-white">
+          <span
+            id="route-mark"
+            className="relative grid size-[22px] shrink-0 place-items-center bg-signal text-white"
+          >
             <PixelIcon name="mark" size={12} />
           </span>
           <span>
@@ -49,16 +52,7 @@ export function Header() {
           aria-label={t("sections")}
           className="site-links hidden items-center gap-4 border-l border-rule pl-4 text-sm font-medium sm:flex lg:gap-[22px] lg:pl-6 lg:text-nav"
         >
-          {SECTIONS.map((id) => (
-            <Link
-              prefetch={false}
-              key={id}
-              href={`/#${id}`}
-              className="hover:text-signal-text"
-            >
-              {t(id)}
-            </Link>
-          ))}
+          <SectionLinks className="hover:text-signal-text" />
         </nav>
         <div className="flex items-stretch">
           <LangSwitch
@@ -69,7 +63,6 @@ export function Header() {
           <ThemeToggle className={`${tool} w-12 justify-center`} />
           {chat ? (
             <Link
-              prefetch={false}
               href="/"
               className={`${tool} exit-chat justify-center gap-2 px-5 text-sm font-semibold uppercase tracking-chip text-signal-text`}
               aria-label={label("close")}

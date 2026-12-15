@@ -4,6 +4,7 @@
     "description": "George Luo's portfolio, being rebuilt."
   },
   "header": {
+    "loading": "Loading…",
     "brand": "<b>George Luo</b>",
     "sections": "Sections",
     "work": "Work",

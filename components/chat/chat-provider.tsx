@@ -6,8 +6,7 @@ import { MAX_QUESTION } from "@/lib/chat/shared";
 
 // What every page needs to know about the AI twin: whether it's switched on,
 // the email to offer while it's off, and a way to ask it something. The
-// conversation itself lives on the chat page, so the chat's code only loads
-// there.
+// chat page owns the conversation, even when its code is prefetched.
 
 /** A question asked from another page, waiting for the chat page. */
 export const PENDING_KEY = "twin-ask";

@@ -190,3 +190,52 @@ section[id] {
     box-shadow: none;
   }
 }
+
+/* Cover the 22px G without shifting the header or blocking another click. */
+.route-feedback {
+  pointer-events: none;
+  position: absolute;
+  inset: -5px;
+  background: var(--bg);
+  color: var(--fg);
+  animation: route-show 0s 120ms backwards;
+}
+.route-feedback svg {
+  width: 100%;
+  height: 100%;
+}
+@media (width < 375px) {
+  .route-feedback {
+    inset: -3px;
+  }
+}
+@keyframes route-show {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-feedback {
+    animation-duration: 90ms;
+  }
+  .route-feedback svg {
+    animation: route-orbit 2.8s linear 120ms infinite;
+  }
+  .route-tail {
+    transform-origin: 48px 75px;
+    animation: route-flick 1.4s ease-in-out 120ms infinite alternate;
+  }
+}
+@keyframes route-flick {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes route-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
