@@ -1,9 +1,18 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type FormEvent, useState } from "react";
+import {
+  type FormEvent,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+import { useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
 import { PixelIcon } from "../pixel-icon";
+import { afterLoad } from "../prefetch";
+import { RouteFeedback } from "../route-feedback";
 import { useTwin } from "./chat-provider";
 
 // The AI twin's window in the hero: a title and status, a prompt with a
@@ -14,13 +23,38 @@ export function TwinWindow({ className = "" }: { className?: string }) {
   const t = useTranslations("twin");
   const header = useTranslations("header");
   const { enabled, email, ask } = useTwin();
+  const [pending, startTransition] = useTransition();
   const [draft, setDraft] = useState("");
+
+  const form = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  // Wait until the visitor approaches the form, especially on small screens.
+  useEffect(() => {
+    const node = form.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        router.prefetch("/chat");
+      },
+      { rootMargin: "120px" },
+    );
+    const cancel = afterLoad(() => observer.observe(node));
+    return () => {
+      cancel();
+      observer.disconnect();
+    };
+  }, [router]);
+
+  function openChat(question: string) {
+    if (!pending) startTransition(() => ask(question));
+  }
 
   function submit(event: FormEvent) {
     event.preventDefault();
     // An empty prompt asks the question shown as its placeholder.
-    ask(draft.trim() || t("placeholder"));
-    setDraft("");
+    openChat(draft.trim() || t("placeholder"));
   }
 
   const body = "flex flex-1 flex-col gap-3 px-3 pt-3.5 pb-3";
@@ -43,7 +77,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
         </span>
       </div>
       {enabled ? (
-        <form onSubmit={submit} className={body}>
+        <form ref={form} onSubmit={submit} className={body}>
           <label className={`${prompt} cursor-text`}>
             <span aria-hidden="true" className="text-signal-text">
               &gt;
@@ -62,10 +96,15 @@ export function TwinWindow({ className = "" }: { className?: string }) {
               className="h-4 w-2 flex-none bg-signal peer-focus:hidden motion-safe:animate-[blink_1.1s_steps(1)_infinite]"
             />
           </label>
-          <Suggestions ask={ask} />
+          <Suggestions ask={openChat} disabled={pending} />
+          {pending && <RouteFeedback />}
           <div className="mt-auto flex items-end justify-between gap-3 text-[11.5px] leading-[1.4] text-muted">
             <span>{t("note")}</span>
-            <button type="submit" className="btn btn-signal flex-none">
+            <button
+              type="submit"
+              disabled={pending}
+              className="btn btn-signal flex-none"
+            >
               {t("ask")}
               <PixelIcon name="send" size={11} />
             </button>

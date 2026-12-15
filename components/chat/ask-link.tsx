@@ -9,10 +9,14 @@ import { useTwin } from "./chat-provider";
 // to the hero's twin window, which says so.
 export function AskLink({
   className,
+  title,
+  prefetchOnView = false,
   onOpen,
   children,
 }: {
   className?: string;
+  title?: string;
+  prefetchOnView?: boolean;
   /** Called on the way to the chat, such as to close the phone menu. */
   onOpen?: () => void;
   children: ReactNode;
@@ -22,7 +26,8 @@ export function AskLink({
   return (
     <Link
       href={enabled ? "/chat" : "/#twin"}
-      prefetch={intent ? null : false}
+      title={title}
+      prefetch={enabled && (prefetchOnView || intent) ? null : false}
       onMouseEnter={() => setIntent(true)}
       onFocus={() => setIntent(true)}
       onClick={onOpen}
@@ -52,14 +57,12 @@ export function ChatShortcut({ label }: { label: string }) {
   }, []);
   if (!visible) return null;
   return (
-    <Link
-      prefetch={false}
-      href="/chat"
+    <AskLink
       className="chat-shortcut btn btn-signal size-12 px-0 hover:brightness-90"
       title={label}
     >
       <PixelIcon name="chat" size={24} />
       <span className="sr-only">{label}</span>
-    </Link>
+    </AskLink>
   );
 }

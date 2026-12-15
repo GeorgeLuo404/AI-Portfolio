@@ -2,12 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
 import { AskLink } from "./chat/ask-link";
-
 import { PixelIcon } from "./pixel-icon";
-
-const SECTIONS = ["skills", "work", "experience", "contact"] as const;
+import { SectionLinks } from "./section-links";
 
 // Phones only: a menu button, and a sheet that drops below the header.
 export function MobileMenu() {
@@ -38,19 +35,9 @@ export function MobileMenu() {
         id="menu-sheet"
         className={`absolute top-full right-[calc(-1*var(--g))] left-[calc(-1*var(--g))] flex-col border-y border-rule bg-bg min-[861px]:hidden ${open ? "flex" : "hidden"}`}
       >
-        {SECTIONS.map((id) => (
-          <Link
-            prefetch={false}
-            key={id}
-            href={`/#${id}`}
-            onClick={() => setOpen(false)}
-            className={row}
-          >
-            {t(id)}
-          </Link>
-        ))}
-
+        <SectionLinks className={row} onClick={() => setOpen(false)} />
         <AskLink
+          prefetchOnView={open}
           onOpen={() => setOpen(false)}
           className={`${row} w-full gap-2.5 border-b-0 bg-panel text-signal-text`}
         >

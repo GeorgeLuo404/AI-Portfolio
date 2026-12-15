@@ -120,7 +120,6 @@ export function Work() {
               >
                 <h3 className="text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[26px] lg:text-[30px]">
                   <Link
-                    prefetch={false}
                     className="hover:text-signal-text"
                     href={`/work/${project.id}`}
                   >

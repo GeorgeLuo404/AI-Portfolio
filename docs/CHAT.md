@@ -2,7 +2,9 @@
 
 The AI twin answers visitors' questions about George from the content files, and declines anything else. It runs on DeepSeek through the AI SDK, in `app/api/chat/route.ts`.
 
-The hero, navigation and Contact section open `/en/chat` or `/zh/chat`. The chat SDK loads on the chat page. Both views share three suggestions and an example question that disappears on focus. Enter sends and Shift+Enter inserts a new line, except during input method composition. On touch screens Return inserts a new line and the Send button sends.
+The hero, navigation and Contact section open `/en/chat` or `/zh/chat`. Next.js can prefetch the chat page and its SDK when the hero form approaches the viewport, the mobile menu opens or a visitor hovers over or focuses a chat link. Prefetching never sends a question.
+
+The hero and chat share three suggestions and an example question that disappears on focus. Enter sends and Shift+Enter inserts a new line, except during input method composition. On touch screens Return inserts a new line and the Send button sends.
 
 The conversation scrolls independently and follows streamed replies until the visitor scrolls up. The koi appear beside it on desktop and above it on phones. Until the first reply text arrives, the koi speed up, three squares hop and a timer counts tenths of a second. The completed duration stays under the reply in the current tab. It is excluded from requests. Reduced motion keeps the fish, status square, caret and thinking squares still.
 

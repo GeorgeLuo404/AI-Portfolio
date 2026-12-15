@@ -1,8 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useEffect } from "react";
+import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
+import { afterLoad } from "./prefetch";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
 // header, sized so both stand 11px tall (see docs/DESIGN.md).
@@ -19,6 +22,18 @@ export function LangSwitch({
   const header = useTranslations("header");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
+  // The intl router updates NEXT_LOCALE even on prefetch with a locale.
+  // Warm the explicit URL with Next instead. Only a click changes language.
+  useEffect(() => {
+    if (!short) return;
+    const other = routing.locales.find((code) => code !== locale);
+    if (!other) return;
+    return afterLoad(() =>
+      router.prefetch(getPathname({ href: pathname, locale: other })),
+    );
+  }, [locale, pathname, router, short]);
+
   return (
     <nav aria-label={header("language")} className={className}>
       {routing.locales.map((code) => {
@@ -29,6 +44,7 @@ export function LangSwitch({
             key={code}
             href={pathname}
             locale={code}
+            onNavigate={current ? (event) => event.preventDefault() : undefined}
             lang={current ? undefined : htmlLang[code]}
             aria-current={current ? "page" : undefined}
             className={`${current ? "text-fg" : "text-muted hover:text-signal-text"} ${

@@ -44,7 +44,7 @@ export function ProjectLinks({
       }
     >
       {!detail ? (
-        <Link prefetch={false} href={`/work/${project.id}`} className={primary}>
+        <Link href={`/work/${project.id}`} className={primary}>
           <Image
             className="size-4 invert"
             width={16}

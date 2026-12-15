@@ -33,6 +33,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T17 | Align local, CI and Vercel on Node.js 26 | Complete | `chore/t17-node-26` | `checkpoint/t17` |
 | T18 | Portfolio design refactor | Complete | `docs/t18-design-refactor` | `checkpoint/t18` |
 | T19 | Portfolio performance | Implemented, local mobile score below target | `perf/t19-portfolio-performance` | `checkpoint/t19` |
+| T20 | Navigation performance and loading feedback | Complete | `perf/t20-navigation` | `checkpoint/t20` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -281,6 +282,22 @@ Local production builds, T18 → T19. Each row shows the median of three cold vi
 | Mobile 390 × 844, 4× | 1328 → 604 ms | 933 → 374 ms | 60 → 0 |
 
 The canvas drew a median of 60 frames in each three-second sample. Main-thread time excludes the worker. Lighthouse 13.5 scored 100 on desktop and 92 in all three default simulated mobile runs (3.31 s median LCP), below the goal of 95. A separate mobile run with DevTools throttling scored 99 (1.61 s LCP). Repeat the default audit against the deployment before closing the mobile performance goal.
+
+### T20: Navigation performance and loading feedback
+
+- Production Chrome kept the same document on language changes, Ask and project links. T19 deferred route requests until the click. On desktop, opening chat also fetched about 110 KB of JavaScript after the click.
+- Let Next.js prefetch visible project links. Use native fragments on the home page. After the page loads, prepare the alternate locale without writing its cookie and prepare chat as the form approaches the viewport. Skip these background tasks on Save-Data, 2G and pending navigation.
+- Indicate waits longer than 120 ms with Ink & Paper in the header. Two inline SVG koi turn clockwise every 2.8 seconds. Use a static pair for reduced motion. Keep the original ASCII artwork in the hero and chat.
+
+Local production builds, T19 → T20, in milliseconds from click to the first sampled frame with a visible destination. One run per action and viewport in Chrome with fresh storage, cleared cache and cookies, 2× pixel density, 150 ms latency and 1.6 Mbps download. Bring each control into view and allow 2.2 seconds before clicking. Intercept the chat API to measure navigation independently of model latency.
+
+| Viewport and CPU slowdown | EN → 中文 | Hero Ask | Starlink Details | Work section |
+| --- | --- | --- | --- | --- |
+| PC 1470 × 834, 1× | 794 → 102 | 1313 → 126 | 796 → 101 | 220 → 63 |
+| Tablet 768 × 1024, 2× | 813 → 110 | 1297 → 135 | 789 → 63 | 198 → 15 |
+| Mobile 390 × 844, 4× | 809 → 268 | 1310 → 141 | 808 → 81 | 213 → 29 |
+
+Clicking immediately after hydration left little time to prefetch. EN → 中文 took 823–829 ms and Hero Ask took 1296–1327 ms. Holding the mobile locale response for ten seconds verified feedback and recovery. Repeat these journeys against production after deployment.
 
 ### Later
 
