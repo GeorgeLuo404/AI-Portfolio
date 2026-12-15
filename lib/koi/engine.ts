@@ -309,6 +309,7 @@ export function makeField(cols: number, rows: number) {
     // The fish, premultiplied by their coverage.
     ink: new Float32Array(n),
     cov: new Float32Array(n),
+    mask: new Uint8Array(n),
     // Scratch space for the body's distance field.
     sd: new Float32Array(n),
     bl: new Float32Array(n),
@@ -328,7 +329,8 @@ export function makeField(cols: number, rows: number) {
       f.r[k] = Math.hypot(x, y);
       f.a[k] = Math.atan2(y, x);
       f.reveal[k] = Math.random();
-      if (Math.abs(f.r[k] - RING) < 0.17) f.ringCells.push(k);
+      // Maximum drift and swell reach 0.076 units, plus the antialias edge.
+      if (Math.abs(f.r[k] - RING) < 0.08 + f.aa) f.ringCells.push(k);
     }
   }
   return f;
@@ -755,7 +757,8 @@ function render(f: Field, scene: Scene): Frame {
     const pts = spines[n];
     if (pts) drawFish(f, one, pts);
   });
-  const mask = new Uint8Array(f.n);
+  const mask = f.mask;
+  mask.fill(0);
   const lines: string[] = [];
   let count = 0;
   for (let j = 0; j < f.rows; j++) {

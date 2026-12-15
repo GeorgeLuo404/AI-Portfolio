@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
+import { stillKoi } from "@/lib/koi/engine";
 import { KoiFigure } from "../koi-figure";
 import { PixelIcon } from "../pixel-icon";
 import { TwinStage } from "../twin-stage";
@@ -86,7 +87,11 @@ export function Hero() {
               <PixelIcon name="mark" size={42} />
             </span>
           </div>
-          <KoiFigure photo={profile.photo} className="flex-1" />
+          <KoiFigure
+            poster={stillKoi(108)}
+            photo={profile.photo}
+            className="flex-1"
+          />
         </div>
 
         <div className="relative border-y border-rule bg-panel [grid-area:state] py-8 pr-4 pl-3 before:absolute before:-top-px before:left-0 before:size-[18px] before:bg-signal sm:pt-8 sm:pr-6 sm:pb-9 sm:pl-5 lg:pt-11 lg:pr-10 lg:pb-12 lg:pl-7">

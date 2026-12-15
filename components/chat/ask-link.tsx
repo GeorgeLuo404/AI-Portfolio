@@ -17,10 +17,14 @@ export function AskLink({
   onOpen?: () => void;
   children: ReactNode;
 }) {
+  const [intent, setIntent] = useState(false);
   const { enabled } = useTwin();
   return (
     <Link
       href={enabled ? "/chat" : "/#twin"}
+      prefetch={intent ? null : false}
+      onMouseEnter={() => setIntent(true)}
+      onFocus={() => setIntent(true)}
       onClick={onOpen}
       className={className}
     >
@@ -49,6 +53,7 @@ export function ChatShortcut({ label }: { label: string }) {
   if (!visible) return null;
   return (
     <Link
+      prefetch={false}
       href="/chat"
       className="chat-shortcut btn btn-signal size-12 px-0 hover:brightness-90"
       title={label}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
+import sheet from "@/generated/marks/tools.svg";
 import { AsciiScene } from "../ascii-art";
 import { PixelIcon } from "../pixel-icon";
 
@@ -11,6 +12,9 @@ export function Skills() {
   const t = useTranslations("skills");
   const locale = useLocale();
   const { toolbox } = getContent(locale);
+  const icons = toolbox.flatMap((group) =>
+    group.tools.map((tool) => tool.icon),
+  );
   const en = locale === "en";
   return (
     <section id="skills" className="skills" aria-labelledby="skills-title">
@@ -95,7 +99,11 @@ export function Skills() {
                   <li className="toolbox-tool" key={tool.icon}>
                     <Image
                       className="toolbox-mark"
-                      src={`/skills/${tool.icon}.svg`}
+                      src={sheet}
+                      unoptimized
+                      style={{
+                        objectPosition: `center ${(100 * icons.indexOf(tool.icon)) / Math.max(1, icons.length - 1)}%`,
+                      }}
                       width={30}
                       height={30}
                       alt=""

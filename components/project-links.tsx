@@ -44,9 +44,9 @@ export function ProjectLinks({
       }
     >
       {!detail ? (
-        <Link href={`/work/${project.id}`} className={primary}>
+        <Link prefetch={false} href={`/work/${project.id}`} className={primary}>
           <Image
-            className="invert"
+            className="size-4 invert"
             width={16}
             height={16}
             src="/document.svg"

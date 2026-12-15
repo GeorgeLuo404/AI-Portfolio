@@ -105,7 +105,9 @@
   text-wrap: balance;
 }
 .toolbox-mark {
-  object-fit: contain;
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
   filter: var(--logo-filter);
 }
 @media (min-width: 640px) {

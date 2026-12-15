@@ -6,6 +6,17 @@
 @import "./styles/terminal.css";
 @import "./styles/wechat.css";
 
+/* Measured against the hero at 360–1470px. The default 102.8% Arial
+   fallback adds an extra line at 390px and 768px before Archivo loads. */
+@font-face {
+  font-family: "Archivo Metrics";
+  src: local("Arial");
+  size-adjust: 99%;
+  ascent-override: 88.69%;
+  descent-override: 21.21%;
+  line-gap-override: 0%;
+}
+
 /* Tokens from docs/DESIGN.md. Colors are CSS variables, so one class such as
    `bg-panel` follows the light and dark themes, and the `.ink` sections. */
 
@@ -537,6 +548,16 @@
     user-select: none;
   }
 
+  /* The initial 180 by 108 grid is square at a 0.6 character advance. */
+  .koi-poster {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(100cqw, 100cqh);
+    font-size: calc(min(100cqw, 100cqh) / 108);
+  }
+
   .ascii-faint {
     color: var(--art-faint);
   }
@@ -571,7 +592,7 @@
     .koi-figure:not([data-tried])[data-state="koi"] .koi-toggle::after {
       content: "";
       position: absolute;
-      inset: 0;
+      inset: -1px;
       border: 1px solid var(--signal);
       opacity: 0;
       pointer-events: none;
@@ -586,13 +607,13 @@
 
 @keyframes koi-call {
   0% {
-    inset: -1px;
+    transform: scale(1);
     opacity: 0.9;
   }
 
   50%,
   100% {
-    inset: -14px;
+    transform: scale(1.18, 1.68);
     opacity: 0;
   }
 }

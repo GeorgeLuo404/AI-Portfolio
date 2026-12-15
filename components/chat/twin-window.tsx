@@ -49,6 +49,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
               &gt;
             </span>
             <input
+              id="twin-question"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_QUESTION}

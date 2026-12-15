@@ -40,6 +40,7 @@ export function MobileMenu() {
       >
         {SECTIONS.map((id) => (
           <Link
+            prefetch={false}
             key={id}
             href={`/#${id}`}
             onClick={() => setOpen(false)}
