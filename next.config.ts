@@ -8,6 +8,8 @@ import { buildMarks } from "./scripts/marks";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Keep the first paint independent of a second cross-border CSS request.
+  experimental: { inlineCss: true },
   // AVIF is about a fifth smaller than WebP, which matters for the photo on
   // mainland mobile networks. Browsers without it get WebP.
   images: {

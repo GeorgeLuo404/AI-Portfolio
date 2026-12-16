@@ -7,6 +7,7 @@ import { ChatProvider } from "@/components/chat/chat-provider";
 import { Header } from "@/components/header";
 import { ThemeScript } from "@/components/theme-script";
 import { getContent } from "@/content";
+import { alternates } from "@/i18n/alternates";
 import { htmlLang, routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
 import "../../globals.css";
@@ -48,7 +49,11 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: t("title"), description: t("description") };
+  return {
+    alternates: alternates(),
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({
