@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
-import { stillKoi } from "@/lib/koi/engine";
+import { POSTER_COLS, POSTER_ROWS, stillKoi } from "@/lib/koi/engine";
 import { KoiFigure } from "../koi-figure";
 import { PixelIcon } from "../pixel-icon";
 import { TwinStage } from "../twin-stage";
@@ -88,7 +88,7 @@ export function Hero() {
             </span>
           </div>
           <KoiFigure
-            poster={stillKoi(108)}
+            poster={stillKoi(POSTER_ROWS, POSTER_COLS)}
             photo={profile.photo}
             className="flex-1"
           />

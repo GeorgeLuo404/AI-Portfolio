@@ -65,7 +65,7 @@ export function StillKoi({
       <AsciiText
         cols={COLS}
         rows={rows}
-        text={stillKoi(rows)}
+        text={stillKoi(rows).text}
         className="ascii-faint"
       />
     </div>

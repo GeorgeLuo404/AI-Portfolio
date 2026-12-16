@@ -1,4 +1,9 @@
-import { clamp, RAMP, smooth } from "@/lib/ascii/tones";
+import {
+  CELL_ASPECT as CELL_W,
+  clamp,
+  smooth,
+  toChar,
+} from "@/lib/ascii/tones";
 
 // The hero's koi, drawn in characters: one fish in solid ink and one in
 // outline, circling each other clockwise like a yin-yang, inside a brushed
@@ -12,8 +17,19 @@ import { clamp, RAMP, smooth } from "@/lib/ascii/tones";
 
 const NOISE = ".:-=+*#%@";
 export const COLS = 180;
-// JetBrains Mono advances 0.6em, and the art sets line-height to 1.
-const CELL_W = 0.6;
+
+// The ring follows the shorter side. Limit its resolution on that axis
+// so a narrower window doesn't pack a much denser fish into the same space.
+export const POSTER_COLS = 100;
+export const POSTER_ROWS = POSTER_COLS * CELL_W;
+
+export function koiGrid(width: number, height: number, hero: boolean) {
+  const limit = Math.round((POSTER_COLS * width) / Math.min(width, height));
+  const target = hero ? Math.max(96, Math.round(width / 3)) : COLS;
+  const cols = Math.min(COLS, limit, target);
+  const rows = Math.max(12, Math.floor((height * cols * CELL_W) / width));
+  return { cols, rows };
+}
 
 // Lengths are in units of the ring's radius.
 const RING = 0.915;
@@ -708,9 +724,6 @@ function offGrid(f: Field, fish: Fish) {
   return out(x, y) && out(hx, hy);
 }
 
-const toChar = (d: number) =>
-  d < 0.06 ? " " : RAMP[clamp(Math.round(d * 9 + 0.2), 1, 9)];
-
 const randomNoise = () => NOISE[Math.floor(Math.random() * NOISE.length)];
 
 type Scene = {
@@ -785,13 +798,14 @@ function render(f: Field, scene: Scene): Frame {
   return { text: lines.join("\n"), mask, count };
 }
 
-/** The still pair with no ripples, for the footer. */
-export function stillKoi(rows: number) {
-  return render(makeField(COLS, rows), {
+/** Static art needs the text and caption count, never the canvas mask. */
+export function stillKoi(rows: number, cols = COLS) {
+  const { text, count } = render(makeField(cols, rows), {
     fish: stillPair(),
     time: 0,
     ripples: false,
-  }).text;
+  });
+  return { text, count };
 }
 
 /** Which picture the figure shows, for its caption. */

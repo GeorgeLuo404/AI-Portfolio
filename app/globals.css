@@ -548,14 +548,13 @@
     user-select: none;
   }
 
-  /* The initial 180 by 108 grid is square at a 0.6 character advance. */
+  /* Center the square first frame using the same short side as the canvas. */
   .koi-poster {
     position: absolute;
     top: 50%;
     left: 50%;
     translate: -50% -50%;
     width: min(100cqw, 100cqh);
-    font-size: calc(min(100cqw, 100cqh) / 108);
   }
 
   .ascii-faint {

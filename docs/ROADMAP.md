@@ -35,6 +35,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T19 | Portfolio performance | Implemented, local mobile score below target | `perf/t19-portfolio-performance` | `checkpoint/t19` |
 | T20 | Navigation performance and loading feedback | Complete | `perf/t20-navigation` | `checkpoint/t20` |
 | T21 | Mainland mobile performance and image delivery | Complete | `perf/t21-mainland-mobile` | `checkpoint/t21` |
+| T22 | Cold loads and koi rendering | Complete | `perf/t22-cold-start` | `checkpoint/t22` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -321,6 +322,41 @@ Median LCP in milliseconds from three cold browser sessions per cell. Use 2× pi
 - Separately, local Lighthouse 13.5 default mobile simulation on `/en` improved from 93 to 94 and median LCP from 3.30 to 3.15 seconds. Still below the score target of 95. At 1.6 seconds after load, tablet and desktop transferred about 14 KB more including prefetched routes.
 - Chrome found five lazy images missing dimension attributes per home page before the change. The eight warnings in the screenshot did not reproduce exactly. All 390 lazy images checked across 12 routes at 390, 745 and 1470 pixels had dimensions after the change. Checked galleries, both themes, the portrait, contact QR code and 27 local navigation journeys with chat requests intercepted. Preview clicks verified language persistence and gallery navigation.
 - The public T20 `/zh` returned HTTP 200 from Shenzhen, Shiyan and two Hong Kong probes. These were HTTP probes. Repeat the [mainland carrier checks](MAINLAND-TEST.md) after release. Keep preview credentials out of public probe services.
+
+### T22: Cold loads and koi rendering
+
+The second mainland tests found two separate costs.
+
+- **Initial load.** The Chinese mobile navigation trace spent 7.21 s waiting for the first byte and another 1.44 s reaching the static koi poster. English desktop spent 0.22 s and 2.29 s respectively. Both painted before the document finished transferring. Lighthouse simulated scores of 59 mobile and 56 desktop. The separate DevTools screenshots recorded LCP of 5.60 s and 9.84 s. The poster is one text node in the HTML. The animation starts later.
+- **Ongoing drawing.** The previous limit was 180 columns. A 607 × 516 drawing area yielded 3,389 nonblank characters while a wider 785 × 482 area yielded 1,975. Limit density along the shorter side instead. Keep the same swim, ring, ripples and portrait. Show the poster count on first paint and sample the first settled frame on each grid, including on phones. Across ten drawing areas and 6,240 sampled frames, the highest count was 1,853. CI checks the poster and four full orbits at a lower sampling rate.
+
+Use the [Vercel React Best Practices skill](https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices) in `.agents/skills` to review serialization and keep per-frame values out of React state. Combining icon runs into paths reduced the English desktop DOM from 1,134 to 837 elements. The largest measured drawing improvement came from simplifying JetBrains Mono's punctuation shaping. See the [font recipe](DESIGN.md#hero-art).
+
+Local production builds with chat enabled. Medians of three fresh Chrome sessions per cell, 150 ms latency and 1.6 Mbps down. T21 → T22 in milliseconds. Task time covers the main thread during three seconds of swimming and excludes the worker.
+
+| Viewport and CPU slowdown | LCP | First canvas draw | Task time |
+| --- | ---: | ---: | ---: |
+| English desktop 1151 × 922, 1× | 396 → 408 | 2516 → 2405 | 353 → 154 |
+| English desktop 1470 × 834, 1× | 388 → 408 | 2530 → 2442 | 271 → 204 |
+| English tablet 768 × 1024, 2× | 400 → 408 | 2544 → 2438 | 188 → 96 |
+| Chinese phone 440 × 956, 4× | 496 → 504 | 2688 → 2581 | 505 → 178 |
+| English phone 390 × 844, 4× | 468 → 460 | 2652 → 2531 | 369 → 149 |
+
+Direct LCP barely changed. Both 440 px builds drew 60 frames over three seconds. With the other changes and the old font, task time was 413 ms. Separately, three Lighthouse 13.5 runs per build and device gave median Chinese mobile scores of 92 → 94 and LCP of 3.30 → 3.07 s. This remains below the score target of 95. English desktop held at 100.
+
+Production T21 returned cached HTML in 229–2,168 ms across six mainland probes through Singapore and Tokyo, and 80–390 ms across two Hong Kong probes. These are HTTP timings. A cold browser request to the site icon alone took 3.05 s to first byte once, including 2.59 s for TLS. The tester's exact delay remains unconfirmed. Collect [connection timings](MAINLAND-TEST.md#separating-connection-time-from-paint) on affected networks before changing delivery providers. Compare public carrier probes before and after release. Keep the preview credentials private.
+
+The [evening route comparison](MAINLAND-TEST.md#t22-production-route-comparison) found median time to first byte of 748 ms from mainland probes and 59 ms from Hong Kong on T21. All 96 successful direct homepage responses were cache hits. Guangzhou Telecom also saw a 10.92 s wait for a cached icon. Keep the current DNS, hosting and Hong Kong function region. A separate pre-release check returned 24/24 successful mainland responses and 12/12 from Hong Kong. Median TTFB was 324 ms and 90 ms respectively. The difference between these two T21 samples shows how much connection times vary even without a code change.
+
+Hong Kong browser verification on 16 December 2026. Medians in milliseconds from three fresh Chromium sessions per device and build. Alternate T21 production and the protected T22 preview with the same throttling as above. Preview authentication, the disabled preview chat and the sandbox blocking Vercel's preview feedback script limit the comparison. Check the public deployment again after merging.
+
+| Viewport | LCP | First canvas draw | Task time |
+| --- | ---: | ---: | ---: |
+| English desktop 1151 × 922 | 476 → 456 | 2678 → 2551 | 626 → 212 |
+| English tablet 768 × 1024 | 568 → 548 | 2799 → 2675 | 605 → 368 |
+| Chinese phone 440 × 956 | 764 → 716 | 3156 → 3090 | 1691 → 925 |
+
+All six groups had a median of 60 frames in three seconds. The main improvement was lower drawing cost. These tests cannot establish faster delivery through mainland carriers.
 
 ### Later
 
