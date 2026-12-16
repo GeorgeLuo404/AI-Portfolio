@@ -1,17 +1,9 @@
-import "server-only";
 import path from "node:path";
 import sharp from "sharp";
 
-// A project screenshot as pixel art, made while the site builds. Visitors get
-// two small PNGs in the page, one per theme, and never download the
-// converter. The page scales them up with `image-rendering: pixelated`.
-
-export type PixelArt = {
-  cols: number;
-  rows: number;
-  light: string;
-  dark: string;
-};
+// Same 8:5 crop as the project wells.
+const cols = 240;
+const rows = 150;
 
 // The art and signal colors from `app/globals.css`, per theme.
 const THEMES = {
@@ -31,26 +23,26 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (v) => (v + 0.5) / 16,
 );
 
-const cache = new Map<string, Promise<PixelArt>>();
-
-/** An image in `public/` as pixel art `cols` pixels wide. */
-export function imageToPixels(src: string, cols: number) {
-  const key = `${src}@${cols}`;
-  let result = cache.get(key);
-  if (!result) {
-    result = convert(src, cols);
-    cache.set(key, result);
+// Pack the four wells into a cacheable sheet per theme. The home page
+// no longer carries both sets of base64 PNGs in its HTML and route data.
+export async function buildPixels(dir: string, sources: string[]) {
+  const images = await Promise.all(sources.map(convert));
+  if (!images.length) return;
+  for (const theme of ["light", "dark"] as const) {
+    const pixels = Buffer.concat(images.map((image) => image[theme]));
+    await sharp(pixels, {
+      raw: { width: cols, height: rows * images.length, channels: 4 },
+    })
+      .png({ palette: true, compressionLevel: 9 })
+      .toFile(path.join(dir, `projects-${theme}.png`));
   }
-  return result;
 }
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
-async function convert(src: string, cols: number): Promise<PixelArt> {
+async function convert(src: string) {
   const file = path.join(process.cwd(), "public", src);
   const image = sharp(file).rotate().flatten({ background: "#fff" });
-  // Match the centered 8:5 crop used by the gallery and hover image.
-  const rows = Math.max(1, Math.round((cols * 5) / 8));
   const w = cols * POOL;
   const h = rows * POOL;
   const rgb = await image
@@ -122,7 +114,7 @@ async function convert(src: string, cols: number): Promise<PixelArt> {
     }
   }
 
-  const png = async (theme: keyof typeof THEMES) => {
+  const render = (theme: keyof typeof THEMES) => {
     const { art, signal } = THEMES[theme];
     const rgba = Buffer.alloc(n * 4);
     for (let k = 0; k < n; k++) {
@@ -130,13 +122,7 @@ async function convert(src: string, cols: number): Promise<PixelArt> {
       if (cell < 0) rgba.set([...signal, 255], 4 * k);
       else rgba.set([...art, Math.round((255 * cell) / (STEPS - 1))], 4 * k);
     }
-    const out = await sharp(rgba, {
-      raw: { width: cols, height: rows, channels: 4 },
-    })
-      .png({ palette: true, compressionLevel: 9 })
-      .toBuffer();
-    return `data:image/png;base64,${out.toString("base64")}`;
+    return rgba;
   };
-
-  return { cols, rows, light: await png("light"), dark: await png("dark") };
+  return { light: render("light"), dark: render("dark") };
 }

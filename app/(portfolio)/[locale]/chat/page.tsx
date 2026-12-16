@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ChatView } from "@/components/chat/chat-view";
 import { getContent } from "@/content";
+import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
@@ -21,6 +22,7 @@ export async function generateMetadata({
   const meta = await getTranslations({ locale, namespace: "meta" });
   return {
     title: `${t("title")} · ${meta("title")}`,
+    alternates: alternates("/chat"),
     robots: { index: false },
   };
 }

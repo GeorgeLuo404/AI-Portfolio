@@ -34,6 +34,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T18 | Portfolio design refactor | Complete | `docs/t18-design-refactor` | `checkpoint/t18` |
 | T19 | Portfolio performance | Implemented, local mobile score below target | `perf/t19-portfolio-performance` | `checkpoint/t19` |
 | T20 | Navigation performance and loading feedback | Complete | `perf/t20-navigation` | `checkpoint/t20` |
+| T21 | Mainland mobile performance and image delivery | Complete | `perf/t21-mainland-mobile` | `checkpoint/t21` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -298,6 +299,28 @@ Local production builds, T19 → T20, in milliseconds from click to the first sa
 | Mobile 390 × 844, 4× | 809 → 268 | 1310 → 141 | 808 → 81 | 213 → 29 |
 
 Clicking immediately after hydration left little time to prefetch. EN → 中文 took 823–829 ms and Hero Ask took 1296–1327 ms. Holding the mobile locale response for ten seconds verified feedback and recovery. Repeat these journeys against production after deployment.
+
+### T21: Mainland mobile performance and image delivery
+
+- Keep Functions in Hong Kong. T20's deployment and both live API routes confirmed `hkg1`. The build machine and overridden project default were in `iad1`. Localized pages are static.
+- Run the locale proxy only for unprefixed entry points. Include alternate language links in static page metadata. The language switch remembers an explicit choice.
+- Deliver styles in the document to avoid the blocking CSS request in the mainland trace. Recheck Next's experimental `inlineCss` after upgrades. It duplicates styles in route data and trades separate stylesheet caching for earlier first paint.
+- Move pixel previews out of HTML and route data into versioned theme sheets. Reserve the 8:5 wells and use responsive images in the gallery lightbox.
+- Retain the original koi poster and animation. The tester's mobile navigation trace identified the poster as the largest element. Its render followed a blocking stylesheet at 11.47 seconds. The separate Lighthouse simulation estimated 8.3 seconds for largest contentful paint (LCP).
+
+Median LCP in milliseconds from three cold browser sessions per cell. Use 2× pixel density, 150 ms simulated latency and 1.6 Mbps download. Local production builds both had chat enabled. Hong Kong used Chromium in a temporary `hkg1` sandbox with the same mobile profile and fresh browser storage. The protected preview uses the project's default of disabled chat and production has chat enabled, so the regional comparison includes that difference.
+
+| Test | T20 | T21 |
+| --- | ---: | ---: |
+| Local English, 1470 × 834, 1× CPU | 812 | 400 |
+| Local English, 768 × 1024, 2× CPU slowdown | 812 | 408 |
+| Local English, 390 × 844, 4× CPU slowdown | 864 | 468 |
+| Hong Kong Chinese, 390 × 844, 4× CPU slowdown | 1172 | 720 |
+| Hong Kong English, 390 × 844, 4× CPU slowdown | 1084 | 628 |
+
+- Separately, local Lighthouse 13.5 default mobile simulation on `/en` improved from 93 to 94 and median LCP from 3.30 to 3.15 seconds. Still below the score target of 95. At 1.6 seconds after load, tablet and desktop transferred about 14 KB more including prefetched routes.
+- Chrome found five lazy images missing dimension attributes per home page before the change. The eight warnings in the screenshot did not reproduce exactly. All 390 lazy images checked across 12 routes at 390, 745 and 1470 pixels had dimensions after the change. Checked galleries, both themes, the portrait, contact QR code and 27 local navigation journeys with chat requests intercepted. Preview clicks verified language persistence and gallery navigation.
+- The public T20 `/zh` returned HTTP 200 from Shenzhen, Shiyan and two Hong Kong probes. These were HTTP probes. Repeat the [mainland carrier checks](MAINLAND-TEST.md) after release. Keep preview credentials out of public probe services.
 
 ### Later
 

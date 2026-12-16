@@ -6,6 +6,7 @@ import { Jellyfish } from "@/components/jellyfish";
 import { PixelIcon } from "@/components/pixel-icon";
 import { ProjectLinks } from "@/components/project-links";
 import { content, getContent } from "@/content";
+import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: `${project.title} · ${profile.name}`,
     description: project.summary,
+    alternates: alternates(`/work/${project.id}`),
   };
 }
 export default async function ProjectPage({ params }: Props) {

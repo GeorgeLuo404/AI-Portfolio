@@ -5,5 +5,7 @@ import { routing } from "./i18n/routing";
 export default createMiddleware(routing);
 
 export const config = {
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Locale-prefixed pages and their route payloads are static. Only
+  // unprefixed URLs need to read the language cookie or Accept-Language.
+  matcher: ["/", "/chat", "/work/:path*"],
 };

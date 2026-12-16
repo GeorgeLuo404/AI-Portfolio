@@ -107,7 +107,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
             alt={selected.alt}
             width={1200}
             height={750}
-            unoptimized
+            sizes="100vw"
             className="h-auto"
           />
         </div>

@@ -1,12 +1,18 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { projects } from "../content/projects";
 import { toolbox } from "../content/skills";
+import { buildPixels } from "../lib/pixel/image";
 
 // Static imports give these files content hashes and immutable caching.
 // Keep the originals in public for the standalone design prototypes.
 export async function buildMarks() {
   const dir = "generated/marks";
   await mkdir(dir, { recursive: true });
+  await buildPixels(
+    dir,
+    projects.flatMap((p) => (p.featured && p.image ? [p.image.src] : [])),
+  );
   const logos = (await readdir("public/org")).filter((name) =>
     name.endsWith(".webp"),
   );
