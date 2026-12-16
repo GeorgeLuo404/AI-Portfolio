@@ -12,17 +12,20 @@ export function painter(
 ) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
+  // Read the theme and font before changing the canvas dimensions.
+  const style = getComputedStyle(sample);
+  const bg = style.getPropertyValue("--bg").trim();
+  const ink = style.color;
+  const family = style.fontFamily;
   const dpr = devicePixelRatio || 1;
   canvas.width = Math.round(width * dpr);
   canvas.height = Math.round(height * dpr);
-  const style = getComputedStyle(sample);
-  const bg = style.getPropertyValue("--bg").trim();
   const cw = width / cols;
   const font = cw / CELL_ASPECT;
-  ctx.font = `800 ${font}px ${style.fontFamily}`;
+  ctx.font = `800 ${font}px ${family}`;
   ctx.textBaseline = "middle";
-  const stretch = cw / ctx.measureText("0").width;
-  const ink = style.color;
+  const advance = ctx.measureText("0").width;
+  const stretch = cw / advance;
   const chat = sample.closest(".pond");
   return (frame: Picture) => {
     const { rows, scale, mask, front } = frame;
@@ -66,7 +69,15 @@ export function painter(
     ctx.scale(stretch, 1);
     const lines = frame.text.split("\n");
     for (let j = 0; j < rows; j++) {
-      if (lines[j]) ctx.fillText(lines[j], 0, top + (j + 0.5) * font);
+      const line = lines[j];
+      if (!line) continue;
+      // Skip shaping the blank water before the first character.
+      const run = line.trimStart();
+      ctx.fillText(
+        run,
+        (line.length - run.length) * advance,
+        top + (j + 0.5) * font,
+      );
     }
   };
 }

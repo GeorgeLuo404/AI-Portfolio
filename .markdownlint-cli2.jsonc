@@ -3,7 +3,8 @@
   // Installed third-party skills keep their upstream formatting.
   "ignores": [
     ".agents/skills/frontend-design/**",
-    ".agents/skills/principle-prove-it-works/**"
+    ".agents/skills/principle-prove-it-works/**",
+    ".agents/skills/vercel-react-best-practices/**"
   ],
   "gitignore": true,
   "config": {

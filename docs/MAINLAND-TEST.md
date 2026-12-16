@@ -11,6 +11,41 @@ Hosting stays outside mainland China, so no ICP filing is needed. But Vercel has
 - **Chat:** open the AI twin ("问我的 AI 分身" or "Ask my AI twin") and send one short question. Does the reply appear word by word, all at once after a wait, or not at all? How many seconds until the first words?
 - **Both pages:** most mainland visitors land on `/zh`, because `/` follows the browser's language. Try `/en` once too.
 
+## Separating connection time from paint
+
+Test a direct visit to `/zh` or `/en` in a fresh Chrome profile with no artificial throttling. Close all private windows between trials to avoid reusing an open connection. Capture a separate repeat visit for comparison. Keep navigation and interaction recordings separate. A Lighthouse screenshot alone cannot distinguish connection setup from the wait for response headers.
+
+After the page settles, run this read-only snippet in DevTools on the home page. It sends nothing. Share just the table with the locale, network, city and approximate time. Avoid exporting a whole browser log with cookies or chat traffic.
+
+```js
+{
+  const n = performance.getEntriesByType("navigation")[0]
+  const paint = performance.getEntriesByName("first-contentful-paint")[0]
+  const ms = Math.round
+  const observer = new PerformanceObserver((list) => {
+    observer.disconnect()
+    const lcp = list.getEntries().at(-1)
+    console.table({
+      protocol: n.nextHopProtocol,
+      beforeDNS: ms(n.domainLookupStart),
+      DNS: ms(n.domainLookupEnd - n.domainLookupStart),
+      connectBeforeTLS: ms((n.secureConnectionStart || n.connectEnd) - n.connectStart),
+      TLS: n.secureConnectionStart ? ms(n.connectEnd - n.secureConnectionStart) : 0,
+      requestToFirstByte: ms(n.responseStart - n.requestStart),
+      TTFB: ms(n.responseStart),
+      documentEnd: ms(n.responseEnd),
+      firstPaintWithContent: ms(paint?.startTime),
+      largestPaint: ms(lcp.startTime),
+      afterFirstByte: ms(lcp.startTime - n.responseStart),
+      element: lcp.element?.tagName
+    })
+  })
+  observer.observe({type: "largest-contentful-paint", buffered: true})
+}
+```
+
+Times are milliseconds. TTFB includes connection setup. The browser can paint while the rest of the document is downloading. Compare the first byte with `/icon.svg` in the Network panel on a separate cold connection. If connection time dominates both, compare delivery routes on the affected carriers before changing the page again. If only the page is slow after the first byte, inspect its transfer timeline and the main thread through first paint.
+
 ## Message for the tester
 
 Chinese:
@@ -73,6 +108,28 @@ The tester confirmed VPN and proxy were off in both sessions and gave one set of
 The tester also supplied an itdog HTTP test of `georgeluo.dev/zh` at 13:14 China time. All 331 probes finished, including probes outside the mainland. itdog flagged 9 access failures. Some other rows returned HTTP 308 redirects. The reported average was 1.202 s overall, 1.447 s on China Telecom, 0.935 s on China Unicom and 1.352 s on China Mobile. These timings measure HTTP requests. The Guangdong tester supplied the observations about rendering, the photo and chat.
 
 At 22:11 the tester ran itdog against the root domain, `georgeluo.dev`. All 333 probes finished, including probes outside the mainland. itdog flagged 8 access failures and reported a 2.435 s overall average. The slowest listed time was 12.051 s on Tianjin Unicom. The evening URL includes the site's locale redirect, so the two runs measure different request paths.
+
+## T22 production route comparison
+
+16 December 2026, 21:57–22:03 China time. Globalping sent public GET requests to the existing T21 production site. No hosting or DNS changes. Two groups of ten probes included Guangzhou on both Telecom and Mobile. Shanghai Unicom replaced Jiaxing Mobile in the second group.
+
+Direct HTTP/2 visits to `/zh` and `/en` with normal DNS, in milliseconds. Time to first byte (TTFB) includes DNS, TCP, TLS and the wait after TLS. The probe's `firstByte` field measures only that last phase. Every successful response had a trusted certificate and a Vercel cache hit.
+
+| Origin | Successful / attempted | Median TTFB | Slowest successful TTFB | Vercel processing region |
+| --- | ---: | ---: | ---: | --- |
+| China Telecom | 27 / 30 | 1,250 | 5,437 | Singapore |
+| China Unicom | 15 / 15 | 824 | 6,623 | Singapore |
+| China Mobile | 24 / 25 | 338 | 1,332 | Tokyo |
+| Hong Kong | 30 / 30 | 59 | 118 | Hong Kong |
+
+- The mainland median was 748 ms, with 10 ms median DNS time. TCP and TLS took over half of TTFB for 44 of 66 successful mainland visits. Two Guangzhou Telecom requests to `/zh` timed out at 15 s on the same address, one during TLS and one waiting for a response. Two other direct probes returned no usable timings, so the cause is unknown.
+- On Guangzhou Telecom, the same cached 721-byte icon on the same address went from 345 ms to 10,916 ms in 33 seconds. The slower request spent 9,659 ms waiting after TLS. The matching batch took 237 ms on Guangzhou Mobile and 80 ms on Hong Kong Broadband Network. The delay also occurs without page scripts or animation.
+- Separately, selecting each of four observed addresses while preserving the host and TLS name yielded different winners by carrier. No address consistently improved delivery. The successful controls matched the same Chinese page version and body prefix. A different address also timed out during TLS on Guangzhou Telecom.
+- Use direct locale URLs when sharing the site. The root returned a 307 to `/zh` with a Chinese language preference. The `www` URL returned a 308 to the apex. Each measurement stops at the redirect. A browser can reuse its connection, so these are not additive estimates of time saved.
+
+These are repeated fresh connections in one evening. Globalping samples at most 10,000 decoded response characters. The timings are neither browser paints nor full HTML transfers. In the broader 320 retained observations, three timed out during a request and seven were inconclusive. Two incomplete address-control batches were replaced after the timing parser failed on missing values. [Globalping timing schema](https://github.com/jsdelivr/globalping/blob/master/public/v1/components/schemas.yaml) and [HTTP client](https://github.com/jsdelivr/globalping-probe/blob/master/src/command/handlers/http/undici.ts).
+
+Keep DNS, hosting and the Hong Kong API region unchanged. Vercel support confirmed the slow icon was a Singapore cache hit. The cause of the delay remains unknown. [Anycast routing](https://vercel.com/docs/domains/troubleshooting#domain-ip-address-and-geographic-regions) and the carrier paths varied together. Hong Kong probe speeds cannot predict how mainland visitors would reach a Hong Kong host. If stalls continue, compare an isolated copy of the same public static content on an independent route with [better mainland connectivity](https://vercel.com/docs/regions#access-from-mainland-china). Alternate order on the same carriers at peak and off-peak hours. Measure timeouts, slow responses and cold browser paints before considering a cutover.
 
 ## T2b results
 

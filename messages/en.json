@@ -133,8 +133,8 @@
     "show": "Show my face",
     "hide": "Show koi",
     "koiFigure": "Fig. 1",
-    "koiCaption": "Two koi · {count, number} characters",
-    "koiCaptionShort": "Two koi",
+    "koiCaption": "Two koi",
+    "count": "{count, number} characters",
     "faceFigure": "Fig. 2",
     "faceCaption": "George Luo"
   },

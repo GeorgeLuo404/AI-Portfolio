@@ -1,5 +1,4 @@
-// Pixel icons from the T3 design, drawn on small grids. Each run of "#" in a
-// row becomes one rect, so a row stays one shape and the edges stay crisp.
+// Pixel icons from the T3 design, drawn on small grids.
 const ICONS = {
   mark: [
     ".######.",
@@ -13,7 +12,7 @@ const ICONS = {
   chat: [
     "#########",
     "#.......#",
-    "#.#.#.#.#",
+    "#.......#", // The dots move independently of this outline.
     "#.......#",
     "#########",
     "..##.....",
@@ -207,18 +206,13 @@ export function PixelIcon({
   const width = rows[0].length;
   const height = rows.length;
   const scale = size / Math.max(width, height);
-  const rects: { x: number; y: number; w: number }[] = [];
+  // Combine horizontal runs in one path. Only the three animated chat
+  // dots need independent elements.
+  let path = "";
   rows.forEach((row, y) => {
-    let x = 0;
-    while (x < width) {
-      if (row[x] !== "#") {
-        x++;
-        continue;
-      }
-      let end = x;
-      while (end < width && row[end] === "#") end++;
-      rects.push({ x, y, w: end - x });
-      x = end;
+    for (const run of row.matchAll(/#+/g)) {
+      const x = run.index;
+      path += `M${x} ${y}h${run[0].length}v1H${x}Z`;
     }
   });
   return (
@@ -232,20 +226,18 @@ export function PixelIcon({
       aria-hidden="true"
       className={`block shrink-0 ${className ?? ""}`}
     >
-      {rects.map(({ x, y, w }) => (
-        <rect
-          key={`${x}-${y}`}
-          x={x}
-          y={y}
-          width={w}
-          height={1}
-          data-chat-dot={
-            name === "chat" && y === 2 && x > 0 && x < width - 1
-              ? x / 2
-              : undefined
-          }
-        />
-      ))}
+      <path d={path} />
+      {name === "chat" &&
+        [1, 2, 3].map((dot) => (
+          <rect
+            key={dot}
+            x={dot * 2}
+            y={2}
+            width={1}
+            height={1}
+            data-chat-dot={dot}
+          />
+        ))}
     </svg>
   );
 }

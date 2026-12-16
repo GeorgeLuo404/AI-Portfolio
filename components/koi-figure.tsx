@@ -3,8 +3,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
-import { CELL_ASPECT } from "@/lib/ascii/tones";
-import { type Art, COLS } from "@/lib/koi/engine";
+import { type Art, koiGrid, POSTER_ROWS } from "@/lib/koi/engine";
 import { painter } from "@/lib/koi/paint";
 import { createScene, type Picture, type Step } from "@/lib/koi/scene";
 import { PixelIcon } from "./pixel-icon";
@@ -22,7 +21,7 @@ export function KoiFigure({
   intro = true,
   className = "",
 }: {
-  poster?: string;
+  poster?: { text: string; count: number };
   thinking?: boolean;
   photo?: { src: string; alt: string };
   /** Settle the characters out of noise on load. */
@@ -46,7 +45,7 @@ export function KoiFigure({
   const [state, setState] = useState<Art>("koi");
   const [art, setArt] = useState<Art>("koi");
   const [photoShown, setPhotoShown] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
+  const [count, setCount] = useState(poster?.count);
   const [tried, setTried] = useState(false);
   const [wantPhoto, setWantPhoto] = useState(false);
   useEffect(() => {
@@ -62,7 +61,6 @@ export function KoiFigure({
     let pending = false;
     let moving = !still;
     let disposed = false;
-    let counted = false;
     let face = false;
     let previous: Picture | undefined;
 
@@ -77,8 +75,18 @@ export function KoiFigure({
       moving = frame.moving;
       if (frame.art !== previous?.art) setArt(frame.art);
       if (frame.photo !== previous?.photo) setPhotoShown(frame.photo);
-      if (frame.settled && !counted) {
-        counted = true;
+      // Sample the first swimming frame on each grid. Keep the caption
+      // stable during a lap and refresh it on resize or return from the photo.
+      if (
+        photo &&
+        paint &&
+        frame.settled &&
+        frame.art === "koi" &&
+        (!previous?.settled ||
+          previous.art !== "koi" ||
+          previous.cols !== frame.cols ||
+          previous.rows !== frame.rows)
+      ) {
         setCount(frame.count);
       }
       previous = frame;
@@ -121,13 +129,7 @@ export function KoiFigure({
       const width = box.clientWidth,
         height = box.clientHeight;
       if (!width || !height) return;
-      const cols = photo
-        ? Math.min(COLS, Math.max(96, Math.round(width / 3)))
-        : COLS;
-      const rows = Math.max(
-        12,
-        Math.floor((height * cols * CELL_ASPECT) / width),
-      );
+      const { cols, rows } = koiGrid(width, height, Boolean(photo));
       step = { ...step, cols, rows };
       paint = painter(canvas, pre, width, height, cols);
       if (previous?.rows === rows && previous.cols === cols) paint?.(previous);
@@ -150,7 +152,8 @@ export function KoiFigure({
       play();
     }
     function play() {
-      if (disposed || raf || !visible || document.hidden || !moving) return;
+      if (disposed || raf || pending || !visible || document.hidden || !moving)
+        return;
       raf = requestAnimationFrame(tick);
     }
     function pause() {
@@ -162,7 +165,6 @@ export function KoiFigure({
     controlsRef.current = {
       toggle(toFace) {
         face = toFace;
-        counted = false;
         draw(0, toFace);
       },
     };
@@ -292,8 +294,12 @@ export function KoiFigure({
           className="absolute inset-0 overflow-hidden [container-type:size]"
         >
           <canvas ref={canvasRef} className="absolute inset-0 size-full" />
-          <pre ref={preRef} className="ascii koi-poster font-extrabold">
-            {poster}
+          <pre
+            ref={preRef}
+            className="ascii koi-poster font-extrabold"
+            style={{ fontSize: `calc(min(100cqw, 100cqh) / ${POSTER_ROWS})` }}
+          >
+            {poster?.text}
           </pre>
         </div>
         {photo && wantPhoto && (
@@ -332,7 +338,7 @@ export function KoiFigure({
               </>
             )}
           </button>
-          <span className="flex gap-2 bg-bg pl-1">
+          <span className="koi-caption flex gap-x-2 bg-bg pl-1">
             <b className="font-semibold text-fg">
               {art === "koi" ? t("koiFigure") : t("faceFigure")}
             </b>
@@ -340,12 +346,10 @@ export function KoiFigure({
               t("faceCaption")
             ) : (
               <>
-                <span className="caption-short">{t("koiCaptionShort")}</span>
-                <span className="caption-full">
-                  {count === null
-                    ? t("koiCaptionShort")
-                    : t("koiCaption", { count })}
-                </span>
+                <span>{t("koiCaption")}</span>
+                {count !== undefined && (
+                  <span className="koi-count">{t("count", { count })}</span>
+                )}
               </>
             )}
           </span>

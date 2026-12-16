@@ -11,6 +11,7 @@
       "**",
       "!node_modules",
       "!.next",
+      "!.agents/skills/vercel-react-best-practices",
       "!dist",
       "!build",
       "!design/ascii.js"

@@ -132,15 +132,21 @@ section[id] {
 .koi-figure {
   container-type: inline-size;
 }
-.caption-short {
-  display: none;
+.koi-count::before {
+  content: "· ";
 }
-@container (max-width: 384px) {
-  .caption-short {
-    display: inline;
+@container (max-width: 350px) {
+  .koi-caption {
+    display: grid;
+    grid-template-columns: auto auto;
+    line-height: 1.4;
+    text-align: right;
   }
-  .caption-full {
-    display: none;
+  .koi-count {
+    grid-column: 1 / -1;
+  }
+  .koi-count::before {
+    content: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
