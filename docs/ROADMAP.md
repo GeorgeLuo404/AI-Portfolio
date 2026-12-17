@@ -5,7 +5,7 @@
 | Task | Status | Branch or checkpoint |
 | --- | --- | --- |
 | T23 Frontend delivery and koi rendering | Merged | `checkpoint/t23` |
-| T24 Simplify documentation and workflow | Implemented locally | `docs/t24-simplify-workflow` |
+| T24 Simplify documentation and workflow | Complete | `checkpoint/t24` |
 | T25 Restore portfolio UX | Discuss with George before implementation | — |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
