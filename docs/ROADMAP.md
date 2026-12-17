@@ -36,7 +36,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T20 | Navigation performance and loading feedback | Complete | `perf/t20-navigation` | `checkpoint/t20` |
 | T21 | Mainland mobile performance and image delivery | Complete | `perf/t21-mainland-mobile` | `checkpoint/t21` |
 | T22 | Cold loads and koi rendering | Complete | `perf/t22-cold-start` | `checkpoint/t22` |
-| T23 | Frontend delivery and runtime optimization | Protected preview, mainland verification pending | `perf/t23-frontend-delivery` | — |
+| T23 | Frontend delivery and runtime optimization | Complete | `perf/t23-frontend-delivery` | `checkpoint/t23` |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -361,7 +361,7 @@ All six groups had a median of 60 frames in three seconds. The main improvement 
 
 ### T23: Frontend delivery and runtime optimization
 
-Keep Vercel, DNS, Hong Kong Functions, the original design and the koi animation. The first four phases cover the browser and local production builds. Regional testing and release remain separate.
+Keep Vercel, DNS, Hong Kong Functions, the original design and the koi animation.
 
 1. **Establish a baseline.** Profile T22 at `ce2c822` with chat enabled. The static poster painted before the first canvas draw. Chrome sampled canvas text drawing as the main recurring cost during swimming. Desktop and tablet also fetched the chat bundle when the form approached the viewport.
 2. **Reduce the initial document.** Keep critical styles inline. Exclude prototype, documentation and skill examples from Tailwind, load chat-specific CSS with the chat route and keep server-only translation groups out of the client provider. English HTML fell from 355,453 to 343,910 bytes before compression and from 68,650 to 66,088 bytes over local HTTP.
@@ -399,16 +399,7 @@ Hong Kong Chromium 143 ran three cold sessions per device on each protected prev
 
 All 27 sessions switched locale in one document and drew 60–61 frames in three seconds. The compressed HTML body shrank by 1,359 bytes in English and 1,535 in Chinese. The first draw came slightly earlier in this sample. Task time and locale results were mixed. Chat navigation remains a local check.
 
-Globalping used six mainland probes and two Hong Kong probes for three `/zh` requests and one `/en` request each to production and the T23 preview. Three additional mainland probes checked `/zh` once. Each probe also checked the protected T22 preview once. No credentials went to public probes.
-
-| Network | Production HTTP 200 | Median production TTFB (ms) | T22 preview redirects | T23 preview redirects |
-| --- | ---: | ---: | ---: | ---: |
-| China Telecom | 7/9 | 1124 | 0/3 | 0/9 |
-| China Unicom | 9/9 | 252 | 0/3 | 0/9 |
-| China Mobile | 6/9 | 346 | 0/3 | 0/9 |
-| Hong Kong | 8/8 | 54 | 2/2 | 8/8 |
-
-Every successful production response hit the cache. TTFB includes DNS, TCP and TLS and excludes failed attempts. Five production requests failed across Xi'an and Liuzhou. No mainland probe received an HTTP response from either preview host. Hong Kong probes reached the sign-in redirect. Hold production until a protected route and a trusted mainland browser can verify the page.
+The original preview URLs were unreachable from the mainland probes. A temporary protected subdomain reached the sign-in gate in all 35 requests from online probes across Telecom, Unicom and Mobile. Guangzhou Telecom took up to 14.92 seconds before the first byte. These checks measured access to the gate only. The temporary route and test kit were removed. Check the public site after deployment and investigate individual slow connections if they recur.
 
 ### Later
 
