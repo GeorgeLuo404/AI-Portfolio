@@ -6,11 +6,11 @@
 | --- | --- | --- |
 | T23 Frontend delivery and koi rendering | Merged | `checkpoint/t23` |
 | T24 Simplify documentation and workflow | Complete | `checkpoint/t24` |
-| T25 Restore portfolio UX | Ready for local review | `feat/t25-restore-portfolio-ux` |
+| T25 Restore portfolio UX | Complete | `checkpoint/t25` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
-**T25** keeps the headline visible while the still koi start swimming. The portrait and project images load ahead of interaction. Chat and language prefetching can start while images are still downloading. Review locally before publishing.
+**T25** keeps the headline visible while the still koi start swimming. The portrait and project images load ahead of interaction. Chat and language prefetching can start while images are still downloading.
 
 ## Current decisions
 
