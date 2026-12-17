@@ -6,12 +6,12 @@ export type Step = {
   seconds: number;
   toFace?: boolean;
   still: boolean;
-  intro: boolean;
+  fromPoster: boolean;
 };
 
 // The worker and the synchronous fallback advance exactly the same simulation.
-export function createScene({ still, intro }: Step) {
-  const koi = createKoi({ still, intro });
+export function createScene({ still, fromPoster }: Step) {
+  const koi = createKoi({ still, fromPoster });
   return ({ rows, cols, seconds, toFace }: Step) => {
     const field = koi.resize(rows, cols);
     if (toFace !== undefined) koi.toggle(toFace);

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
-import { afterLoad } from "./prefetch";
+import { schedulePrefetch } from "./prefetch";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
 // header, sized so both stand 11px tall (see docs/DESIGN.md).
@@ -29,7 +29,7 @@ export function LangSwitch({
     if (!short) return;
     const other = routing.locales.find((code) => code !== locale);
     if (!other) return;
-    return afterLoad(() =>
+    return schedulePrefetch(() =>
       router.prefetch(getPathname({ href: pathname, locale: other })),
     );
   }, [locale, pathname, router, short]);

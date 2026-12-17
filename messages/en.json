@@ -131,6 +131,7 @@
   },
   "koi": {
     "show": "Show my face",
+    "retry": "Retry photo",
     "hide": "Show koi",
     "koiFigure": "Fig. 1",
     "koiCaption": "Two koi",

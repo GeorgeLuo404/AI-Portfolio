@@ -11,7 +11,7 @@ import {
 import { useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
 import { PixelIcon } from "../pixel-icon";
-import { afterLoad } from "../prefetch";
+import { schedulePrefetch } from "../prefetch";
 import { RouteFeedback } from "../route-feedback";
 import { useTwin } from "./chat-provider";
 
@@ -40,7 +40,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
       },
       { rootMargin: "120px" },
     );
-    const cancel = afterLoad(() => observer.observe(node));
+    const cancel = schedulePrefetch(() => observer.observe(node));
     return () => {
       cancel();
       observer.disconnect();

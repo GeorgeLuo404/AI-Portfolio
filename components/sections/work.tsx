@@ -157,6 +157,7 @@ export function Work() {
                       <ProjectShot
                         src={project.image.src}
                         alt={project.image.alt}
+                        first={project === screens[0]}
                         position={
                           (100 * screens.indexOf(project)) /
                           Math.max(1, screens.length - 1)

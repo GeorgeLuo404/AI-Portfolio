@@ -212,7 +212,7 @@ const swimmingPair = () => [
   makeFish("paper", START + Math.PI),
 ];
 
-/** A still pair, for the footer and for reduced motion. */
+/** Shared starting pose for the HTML poster, hero, footer and reduced motion. */
 function stillPair() {
   const pair = swimmingPair();
   pair[0].phase = 1.2;
@@ -316,8 +316,6 @@ export function makeField(cols: number, rows: number) {
     sd: new Float32Array(n),
     bl: new Float32Array(n),
     lat: new Float32Array(n),
-    // When each cell settles during the load animation, from 0 to 1.
-    reveal: new Float32Array(n),
     ringCells: [] as number[],
   };
   f.aa = 0.7 * Math.sqrt(f.cu * f.cv);
@@ -330,7 +328,6 @@ export function makeField(cols: number, rows: number) {
       f.y[k] = y;
       f.r[k] = Math.hypot(x, y);
       f.a[k] = Math.atan2(y, x);
-      f.reveal[k] = Math.random();
       // Maximum drift and swell reach 0.076 units, plus the antialias edge.
       if (Math.abs(f.r[k] - RING) < 0.08 + f.aa) f.ringCells.push(k);
     }
@@ -718,7 +715,6 @@ type Scene = {
   turn?: number;
   ringDrawn?: number;
   /** How far the load animation has got, from 0 to 1. */
-  decode?: number;
   ripples?: boolean;
 };
 
@@ -731,7 +727,7 @@ export type Frame = {
 };
 
 function render(f: Field, scene: Scene): Frame {
-  const { fish, time, ringDrawn = 1, decode } = scene;
+  const { fish, time, ringDrawn = 1 } = scene;
   f.bg.fill(0);
   f.ink.fill(0);
   f.cov.fill(0);
@@ -774,9 +770,6 @@ function render(f: Field, scene: Scene): Frame {
       } else {
         c = toChar(f.ink[k] + Math.max(bg, 0) * (1 - f.cov[k]));
       }
-      if (decode !== undefined && c !== " " && f.reveal[k] > decode) {
-        c = randomNoise();
-      }
       if (noise || f.cov[k] > 0.05) {
         if (start === -1) start = i;
       } else if (start !== -1) {
@@ -815,21 +808,20 @@ type Mode = "koi" | "leaving" | "face" | "returning";
  */
 export function createKoi({
   still,
-  intro,
+  fromPoster,
 }: {
   /** Hold one still frame, for reduced motion. */
   still: boolean;
-  /** Settle the characters out of noise on load. */
-  intro: boolean;
+  /** Match the static hero before the first animation tick. */
+  fromPoster: boolean;
 }) {
   let field: Field | null = null;
   let mode: Mode = "koi";
   let since = 0;
   let time = 0;
-  let fish = still ? stillPair() : swimmingPair();
+  let fish = still || fromPoster ? stillPair() : swimmingPair();
   let ringDrawn = 1;
   let front = -1;
-  let decode = still || !intro ? undefined : 0;
   let art: Art = "koi";
   let photo = false;
 
@@ -873,10 +865,6 @@ export function createKoi({
     if (!field) return;
     time += dt;
     since += dt;
-    if (decode !== undefined) {
-      decode = since / 1.3;
-      if (decode >= 1) decode = undefined;
-    }
     for (const one of fish) {
       if (one.gone) continue;
       if (mode === "leaving") one.speed += dt * (0.6 + since * 6);
@@ -972,7 +960,7 @@ export function createKoi({
         time,
         turn: time * TURN,
         ringDrawn,
-        decode,
+        ripples: !fromPoster || time > 0,
       });
     },
     /** Swap between the koi and the photo. Still, the photo just fades. */

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import dark from "@/generated/marks/projects-dark.png";
 import light from "@/generated/marks/projects-light.png";
 
@@ -10,31 +10,20 @@ export function ProjectShot({
   alt,
   position,
   sizes,
+  first,
 }: {
   src: string;
   alt: string;
   position: number;
   sizes: string;
+  first: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [requested, setRequested] = useState(false);
-  useEffect(() => {
-    const link = ref.current?.closest("a");
-    if (!link || requested) return;
-    const reveal = () => setRequested(true);
-    if (link.matches(":hover, :focus")) reveal();
-    link.addEventListener("pointerenter", reveal);
-    link.addEventListener("focus", reveal);
-    return () => {
-      link.removeEventListener("pointerenter", reveal);
-      link.removeEventListener("focus", reveal);
-    };
-  }, [requested]);
+  const [ready, setReady] = useState(false);
   const pixels =
     "absolute inset-0 size-full object-cover [image-rendering:pixelated]";
   const style = { objectPosition: `center ${position}%` };
   return (
-    <div ref={ref} className="relative w-full aspect-8/5">
+    <div className="relative w-full aspect-8/5">
       <Image
         src={light}
         alt=""
@@ -51,24 +40,20 @@ export function ProjectShot({
         unoptimized
         className={`${pixels} hidden dark:block`}
       />
-      {/* Let touch browsers discover real screenshots in the HTML. A mouse
-          or keyboard reveals the full image only on the intended project. */}
-      <picture>
-        {!requested && (
-          <source
-            media="(pointer: fine)"
-            srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-          />
-        )}
-        <Image
-          src={src}
-          alt={alt}
-          width={1200}
-          height={750}
-          sizes={sizes}
-          className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none pointer-coarse:opacity-100"
-        />
-      </picture>
+      {/* The browser can start before hydration. Keep the pixels visible
+          until next/image finishes decoding the real screenshot. */}
+      <Image
+        src={src}
+        alt={alt}
+        width={1200}
+        height={750}
+        sizes={sizes}
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "low" : "auto"}
+        onLoad={(event) => setReady(event.currentTarget.naturalWidth > 0)}
+        onError={() => setReady(false)}
+        className={`absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 motion-reduce:transition-none ${ready ? "group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" : ""}`}
+      />
     </div>
   );
 }
