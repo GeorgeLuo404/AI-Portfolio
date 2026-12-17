@@ -4,6 +4,7 @@ import {
   smooth,
   toChar,
 } from "@/lib/ascii/tones";
+import { COLS } from "./grid";
 
 // The hero's koi, drawn in characters: one fish in solid ink and one in
 // outline, circling each other clockwise like a yin-yang, inside a brushed
@@ -16,20 +17,6 @@ import {
 // only, and nothing is traced from them.
 
 const NOISE = ".:-=+*#%@";
-export const COLS = 180;
-
-// The ring follows the shorter side. Limit its resolution on that axis
-// so a narrower window doesn't pack a much denser fish into the same space.
-export const POSTER_COLS = 100;
-export const POSTER_ROWS = POSTER_COLS * CELL_W;
-
-export function koiGrid(width: number, height: number, hero: boolean) {
-  const limit = Math.round((POSTER_COLS * width) / Math.min(width, height));
-  const target = hero ? Math.max(96, Math.round(width / 3)) : COLS;
-  const cols = Math.min(COLS, limit, target);
-  const rows = Math.max(12, Math.floor((height * cols * CELL_W) / width));
-  return { cols, rows };
-}
 
 // Lengths are in units of the ring's radius.
 const RING = 0.915;
@@ -325,7 +312,6 @@ export function makeField(cols: number, rows: number) {
     // The fish, premultiplied by their coverage.
     ink: new Float32Array(n),
     cov: new Float32Array(n),
-    mask: new Uint8Array(n),
     // Scratch space for the body's distance field.
     sd: new Float32Array(n),
     bl: new Float32Array(n),
@@ -738,8 +724,8 @@ type Scene = {
 
 export type Frame = {
   text: string;
-  /** Cells to clear behind the characters: the fish, and any noise. */
-  mask: Uint8Array;
+  /** Row, starting column and length of each strip of opaque water. */
+  mask: number[];
   /** How many characters aren't blank. */
   count: number;
 };
@@ -770,29 +756,37 @@ function render(f: Field, scene: Scene): Frame {
     const pts = spines[n];
     if (pts) drawFish(f, one, pts);
   });
-  const mask = f.mask;
-  mask.fill(0);
+  // Pack the background strips during the existing grid pass. The browser
+  // paints one rectangle per strip without scanning every blank cell again.
+  const mask: number[] = [];
   const lines: string[] = [];
   let count = 0;
   for (let j = 0; j < f.rows; j++) {
     let line = "";
+    let start = -1;
     for (let i = 0; i < f.cols; i++) {
       const k = j * f.cols + i;
       const bg = f.bg[k];
       let c: string;
-      if (bg < 0 && f.cov[k] < 0.5) {
+      const noise = bg < 0 && f.cov[k] < 0.5;
+      if (noise) {
         c = randomNoise();
-        mask[k] = 1;
       } else {
         c = toChar(f.ink[k] + Math.max(bg, 0) * (1 - f.cov[k]));
       }
       if (decode !== undefined && c !== " " && f.reveal[k] > decode) {
         c = randomNoise();
       }
-      if (f.cov[k] > 0.05) mask[k] = 1;
+      if (noise || f.cov[k] > 0.05) {
+        if (start === -1) start = i;
+      } else if (start !== -1) {
+        mask.push(j, start, i - start);
+        start = -1;
+      }
       if (c !== " ") count++;
       line += c;
     }
+    if (start !== -1) mask.push(j, start, f.cols - start);
     lines.push(line.trimEnd());
   }
   return { text: lines.join("\n"), mask, count };

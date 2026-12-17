@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
 
-// Node's TypeScript loader doesn't resolve Next's @/ import alias.
+// Node's TypeScript loader needs file extensions and the @/ alias resolved.
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === "./grid") return next("./grid.ts", context);
     if (specifier === "@/lib/ascii/tones") {
       return next(
         new URL("../lib/ascii/tones.ts", import.meta.url).href,
@@ -14,8 +15,9 @@ const hooks = registerHooks({
     return next(specifier, context);
   },
 });
-const { createKoi, koiGrid, POSTER_COLS, POSTER_ROWS, stillKoi } = await import(
-  "../lib/koi/engine.ts"
+const { createKoi, stillKoi } = await import("../lib/koi/engine.ts");
+const { koiGrid, POSTER_COLS, POSTER_ROWS } = await import(
+  "../lib/koi/grid.ts"
 );
 hooks.deregister();
 
@@ -47,3 +49,27 @@ for (const [width, height] of [
     }
   });
 }
+
+test("background strips cover exactly the fish and noise during transitions", () => {
+  const koi = createKoi({ still: false, intro: true });
+  const { cols, rows } = koiGrid(343, 257, true);
+  const { bg, cov } = koi.resize(rows, cols);
+  for (let frame = 0; frame < 80; frame++) {
+    if (frame === 15) koi.toggle(true);
+    if (frame === 45) koi.toggle(false);
+    koi.update(0.1);
+    const { mask } = koi.frame();
+    const painted = new Uint8Array(cols * rows);
+    for (let i = 0; i < mask.length; i += 3) {
+      const [row, start, length] = mask.slice(i, i + 3);
+      assert(row >= 0 && row < rows);
+      assert(start >= 0 && length > 0 && start + length <= cols);
+      const offset = row * cols + start;
+      painted.fill(1, offset, offset + length);
+    }
+    const expected = Uint8Array.from(cov, (coverage, i) =>
+      Number(coverage > 0.05 || bg[i] < 0),
+    );
+    assert.deepEqual(painted, expected);
+  }
+});

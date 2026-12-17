@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
-import { POSTER_COLS, POSTER_ROWS, stillKoi } from "@/lib/koi/engine";
+import { stillKoi } from "@/lib/koi/engine";
+import { POSTER_COLS, POSTER_ROWS } from "@/lib/koi/grid";
 import { KoiFigure } from "../koi-figure";
 import { PixelIcon } from "../pixel-icon";
 import { TwinStage } from "../twin-stage";

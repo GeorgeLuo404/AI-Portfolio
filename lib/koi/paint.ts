@@ -47,22 +47,13 @@ export function painter(
       ctx.fill();
     }
     // Keep the original dotted water visible between the fish.
-    for (let j = 0; j < rows; j++) {
-      let i = 0;
-      while (i < cols) {
-        if (!mask[j * cols + i]) {
-          i++;
-          continue;
-        }
-        const start = i++;
-        while (i < cols && mask[j * cols + i]) i++;
-        ctx.fillRect(
-          start * cw,
-          top + j * font,
-          (i - start) * cw + 0.5,
-          font + 0.5,
-        );
-      }
+    for (let i = 0; i < mask.length; i += 3) {
+      ctx.fillRect(
+        mask[i + 1] * cw,
+        top + mask[i] * font,
+        mask[i + 2] * cw + 0.5,
+        font + 0.5,
+      );
     }
     // The chat ink follows a CSS transition while the twin is thinking.
     ctx.fillStyle = chat ? style.color : ink;
