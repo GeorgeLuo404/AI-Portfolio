@@ -27,4 +27,14 @@ pnpm lint
 
 After editing the profile or chat instructions, run `pnpm chat:test` against a chat-enabled local dev server. Each test sends a real request to DeepSeek.
 
-The [design notes](docs/DESIGN.md) explain the grid and koi animation. The [roadmap](docs/ROADMAP.md) tracks releases, and the [mainland test log](docs/MAINLAND-TEST.md) records network checks.
+The [design notes](docs/DESIGN.md) explain the grid and koi animation. The [roadmap](docs/ROADMAP.md) tracks releases, and the [mainland test guide](docs/MAINLAND-TEST.md) links to [carrier results](docs/archive/MAINLAND-RESULTS.md).
+
+## Troubleshooting
+
+If the dev server compiles for minutes or logs `Can't resolve 'tailwindcss'`, the `.next` cache is stale. Stop the server, delete `.next`, and start it again.
+
+If `tsc` reports a missing module in `.next/dev/types` after a route is deleted, the generated types are stale. Delete `.next` and run it again. Route types such as `PageProps` come from Next, so after deleting `.next`, run `pnpm exec next typegen` or a build before `tsc`.
+
+React clears every attribute on `<html>` that it didn't render itself whenever the layout remounts, such as after switching language. Anything a script sets there, like the theme, has to be set again from a client component (see `components/theme-toggle.tsx`).
+
+The koi only move while the page is visible. Some embedded browsers, such as Claude's preview pane, report a shown page as hidden and run almost no animation frames. In development, run `KOI.step(seconds)` in the console to move them on by hand.
