@@ -31,6 +31,20 @@ test("the square HTML poster carries its own nonblank character count", () => {
   checkFrame(stillKoi(POSTER_ROWS, POSTER_COLS));
 });
 
+test("the hero starts in the poster pose and only swims with motion enabled", () => {
+  const poster = stillKoi(POSTER_ROWS, POSTER_COLS);
+  for (const still of [false, true]) {
+    const koi = createKoi({ still, fromPoster: true });
+    koi.resize(POSTER_ROWS, POSTER_COLS);
+    assert.equal(koi.frame().text, poster.text);
+    assert.equal(koi.moving, !still);
+    if (koi.moving) {
+      koi.update(1 / 24);
+      assert.notEqual(koi.frame().text, poster.text);
+    }
+  }
+});
+
 // CSS drawing areas measured with docked DevTools, a wide desktop,
 // a tablet and a phone. Sample the whole orbit, including the waves.
 for (const [width, height] of [
@@ -41,7 +55,7 @@ for (const [width, height] of [
 ]) {
   test(`koi stay within budget at ${width} × ${height}`, () => {
     const { cols, rows } = koiGrid(width, height, true);
-    const koi = createKoi({ still: false, intro: false });
+    const koi = createKoi({ still: false, fromPoster: true });
     koi.resize(rows, cols);
     for (let i = 0; i < 26 * 4; i++) {
       checkFrame(koi.frame());
@@ -51,7 +65,7 @@ for (const [width, height] of [
 }
 
 test("background strips cover exactly the fish and noise during transitions", () => {
-  const koi = createKoi({ still: false, intro: true });
+  const koi = createKoi({ still: false, fromPoster: true });
   const { cols, rows } = koiGrid(343, 257, true);
   const { bg, cov } = koi.resize(rows, cols);
   for (let frame = 0; frame < 80; frame++) {

@@ -131,6 +131,7 @@
   },
   "koi": {
     "show": "我长啥样",
+    "retry": "重试照片",
     "hide": "看锦鲤",
     "koiFigure": "图 1",
     "koiCaption": "两条锦鲤",

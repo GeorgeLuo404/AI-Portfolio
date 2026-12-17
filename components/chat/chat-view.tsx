@@ -212,7 +212,7 @@ export function ChatView({
       data-thinking={waiting ? "" : undefined}
     >
       <div className="chat-art">
-        <KoiFigure intro={false} thinking={waiting} />
+        <KoiFigure thinking={waiting} />
       </div>
       <section className="dialogue" aria-labelledby="chat-heading">
         <div className="chat-info">

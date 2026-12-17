@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Art } from "@/lib/koi/engine";
 import { koiGrid, POSTER_ROWS } from "@/lib/koi/grid";
 import { painter } from "@/lib/koi/paint";
@@ -19,17 +19,16 @@ export function KoiFigure({
   photo,
   poster,
   thinking = false,
-  intro = true,
   className = "",
 }: {
   poster?: { text: string; count: number };
   thinking?: boolean;
   photo?: { src: string; alt: string };
-  /** Settle the characters out of noise on load. */
-  intro?: boolean;
   className?: string;
 }) {
   const t = useTranslations("koi");
+  const header = useTranslations("header");
+  const fromPoster = Boolean(poster);
   const fast = useRef(thinking);
   useEffect(() => {
     fast.current = thinking;
@@ -37,10 +36,7 @@ export function KoiFigure({
   const boxRef = useRef<HTMLDivElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const imgRef = useRef<HTMLImageElement | null>(null);
   const controlsRef = useRef<Controls | null>(null);
-  // Keep the fish visible until the requested photo is ready.
-  const pendingRef = useRef(false);
 
   // What the button will switch to, and what the caption names.
   const [state, setState] = useState<Art>("koi");
@@ -48,7 +44,11 @@ export function KoiFigure({
   const [photoShown, setPhotoShown] = useState(false);
   const [count, setCount] = useState(poster?.count);
   const [tried, setTried] = useState(false);
-  const [wantPhoto, setWantPhoto] = useState(false);
+  const [photoStatus, setPhotoStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
+  const waiting = state === "face" && photoStatus === "loading";
+  const showFace = state === "face" && photoStatus === "ready";
   useEffect(() => {
     const box = boxRef.current;
     const pre = preRef.current;
@@ -58,7 +58,7 @@ export function KoiFigure({
     let worker: Worker | undefined;
     let advance: ReturnType<typeof createScene> | undefined;
     let paint: ReturnType<typeof painter>;
-    let step: Step = { cols: 0, rows: 0, seconds: 0, still, intro };
+    let step: Step = { cols: 0, rows: 0, seconds: 0, still, fromPoster };
     let pending = false;
     let moving = !still;
     let disposed = false;
@@ -155,7 +155,8 @@ export function KoiFigure({
 
     let raf = 0;
     let last: number | null = null;
-    let speed = 1;
+    // Ease the still pair into its orbit. Chat starts swimming immediately.
+    let speed = fromPoster ? 0 : 1;
     let visible = true;
     function tick(now: number) {
       raf = 0;
@@ -181,7 +182,9 @@ export function KoiFigure({
 
     controlsRef.current = {
       toggle(toFace) {
+        if (face === toFace) return;
         face = toFace;
+        speed = 1;
         draw(0, toFace);
       },
     };
@@ -251,45 +254,24 @@ export function KoiFigure({
       clearInterval(poll);
       controlsRef.current = null;
     };
-  }, [intro, photo]);
+  }, [fromPoster, photo]);
 
-  function swap(toFace: boolean) {
-    controlsRef.current?.toggle(toFace);
-  }
-
-  function onPhotoLoad(event: SyntheticEvent<HTMLImageElement>) {
-    imgRef.current = event.currentTarget;
-    if (pendingRef.current) {
-      pendingRef.current = false;
-      swap(true);
-    }
-  }
+  // A second press while downloading cancels the reveal. Let the download
+  // finish in the background so the next press can switch immediately.
+  useEffect(() => {
+    controlsRef.current?.toggle(showFace);
+  }, [showFace]);
 
   function onPhotoError() {
-    // Without the photo, the koi stay.
-    pendingRef.current = false;
-    imgRef.current = null;
-    setWantPhoto(false);
+    setPhotoStatus("error");
     setState("koi");
   }
 
   function onClick() {
     setTried(true);
-    setWantPhoto(true);
-    const toFace = state !== "face";
-    setState(toFace ? "face" : "koi");
-    if (toFace && !imgRef.current) {
-      pendingRef.current = true;
-      return;
-    }
-    if (pendingRef.current) {
-      pendingRef.current = false;
-      return;
-    }
-    swap(toFace);
+    if (photoStatus === "error") setPhotoStatus("loading");
+    setState(state === "koi" ? "face" : "koi");
   }
-
-  const reach = () => setWantPhoto(true);
 
   return (
     <figure
@@ -319,14 +301,17 @@ export function KoiFigure({
             {poster?.text}
           </pre>
         </div>
-        {photo && wantPhoto && (
+        {photo && photoStatus !== "error" && (
           <Image
             src={photo.src}
             alt={photo.alt}
             fill
             loading="eager"
+            fetchPriority="low"
             sizes="(min-width: 1024px) 50vw, calc(100vw - 72px)"
-            onLoad={onPhotoLoad}
+            onLoad={(event) => {
+              if (event.currentTarget.naturalWidth) setPhotoStatus("ready");
+            }}
             onError={onPhotoError}
             data-shown={photoShown ? "" : undefined}
             className="koi-photo object-cover object-[60%_20%] motion-reduce:transition-none"
@@ -338,22 +323,17 @@ export function KoiFigure({
           <button
             type="button"
             onClick={onClick}
-            onPointerEnter={reach}
-            onPointerDown={reach}
-            onFocus={reach}
+            aria-busy={waiting}
             className="koi-toggle relative inline-flex h-10 sm:h-9 items-center gap-2 bg-signal px-2 text-[12px] font-semibold tracking-[0.05em] whitespace-nowrap text-white uppercase hover:brightness-[0.82]  [&:lang(zh)]:tracking-[0.04em]"
           >
-            {state === "koi" ? (
-              <>
-                <PixelIcon name="face" size={16} />
-                {t("show")}
-              </>
-            ) : (
-              <>
-                <PixelIcon name="fish" size={14} />
-                {t("hide")}
-              </>
-            )}
+            <PixelIcon name={showFace ? "fish" : "face"} size={16} />
+            {waiting
+              ? header("loading")
+              : showFace
+                ? t("hide")
+                : tried && photoStatus === "error"
+                  ? t("retry")
+                  : t("show")}
           </button>
           <span className="koi-caption flex gap-x-2 bg-bg pl-1">
             <b className="font-semibold text-fg">
