@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { getScene, type SceneName } from "@/lib/ascii/scenes";
-import { COLS, stillKoi } from "@/lib/koi/engine";
+import { stillKoi } from "@/lib/koi/engine";
+import { COLS } from "@/lib/koi/grid";
 
 // Fixed ASCII art, rendered while the site builds. The characters fill their
 // box's width: the font size is the box width over the number of columns,

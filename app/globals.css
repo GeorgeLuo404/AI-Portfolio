@@ -6,6 +6,11 @@
 @import "./styles/terminal.css";
 @import "./styles/wechat.css";
 
+/* Keep prototype, documentation and tooling examples out of the inline CSS. */
+@source not "../design";
+@source not "../docs";
+@source not "../.agents";
+
 /* Measured against the hero at 360–1470px. The default 102.8% Arial
    fallback adds an extra line at 390px and 768px before Archivo loads. */
 @font-face {
@@ -632,20 +637,5 @@
 
   7.5% {
     transform: translateY(-1px);
-  }
-}
-
-/* The chat's thinking squares: each hops in turn, like a wave. */
-@keyframes wave {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.35;
-  }
-
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
   }
 }

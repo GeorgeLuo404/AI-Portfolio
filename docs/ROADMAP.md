@@ -36,6 +36,7 @@ Tasks are listed in the planned order. T2b keeps its number from an earlier plan
 | T20 | Navigation performance and loading feedback | Complete | `perf/t20-navigation` | `checkpoint/t20` |
 | T21 | Mainland mobile performance and image delivery | Complete | `perf/t21-mainland-mobile` | `checkpoint/t21` |
 | T22 | Cold loads and koi rendering | Complete | `perf/t22-cold-start` | `checkpoint/t22` |
+| T23 | Frontend delivery and runtime optimization | Protected preview, mainland verification pending | `perf/t23-frontend-delivery` | — |
 
 Optional work after launch is listed under [Later](#later).
 
@@ -357,6 +358,57 @@ Hong Kong browser verification on 16 December 2026. Medians in milliseconds from
 | Chinese phone 440 × 956 | 764 → 716 | 3156 → 3090 | 1691 → 925 |
 
 All six groups had a median of 60 frames in three seconds. The main improvement was lower drawing cost. These tests cannot establish faster delivery through mainland carriers.
+
+### T23: Frontend delivery and runtime optimization
+
+Keep Vercel, DNS, Hong Kong Functions, the original design and the koi animation. The first four phases cover the browser and local production builds. Regional testing and release remain separate.
+
+1. **Establish a baseline.** Profile T22 at `ce2c822` with chat enabled. The static poster painted before the first canvas draw. Chrome sampled canvas text drawing as the main recurring cost during swimming. Desktop and tablet also fetched the chat bundle when the form approached the viewport.
+2. **Reduce the initial document.** Keep critical styles inline. Exclude prototype, documentation and skill examples from Tailwind, load chat-specific CSS with the chat route and keep server-only translation groups out of the client provider. English HTML fell from 355,453 to 343,910 bytes before compression and from 68,650 to 66,088 bytes over local HTTP.
+3. **Reduce duplicate JavaScript.** Ship grid sizing to the page and the simulation to the worker. Load the main-thread simulation only for reduced motion, development or worker failure. Keep the existing locale and chat prefetch timing. Waiting for the Ask button saved about 133 KiB on an idle desktop but increased an immediate header click from 70 to 1,119 ms. Discard that variant.
+4. **Reduce per-frame work.** Encode contiguous background strips during the simulation's existing grid pass. The painter no longer scans every cell. A 785 × 482 example averaged 61 strips instead of scanning 9,780 cells per frame. Text, character counts and decoded coverage matched T22 for 4,080 frames across six hero and chat sizes, including the portrait transition. CI checks coverage through the transition.
+
+#### Local verification
+
+Compare production builds in Chrome with chat enabled. Alternate builds, use a fresh context, clear cookies and cache, disable the browser cache and block service workers for each run. Use 2× pixel density, 150 ms latency and 1.6 Mbps down. Observe LCP, the first canvas draw and main-thread task time for three seconds starting 1.8 seconds after that draw. Scroll the locale link and then the hero Ask button into view, waiting 2.2 seconds before each click. Measure from click to a visible destination. Require a single document navigation and exactly one question sent to a simulated stream. These timings exclude model latency.
+
+T22 → T23 in milliseconds. Medians of three fresh sessions per viewport and build. The last row switches from Chinese to English. The others switch from English to Chinese.
+
+| Viewport and CPU slowdown | LCP | First canvas draw | Main-thread tasks | Locale switch | Hero Ask |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| English desktop 1440 × 900, 1× | 400 → 392 | 2670 → 2623 | 131 → 147 | 87 → 87 | 46 → 36 |
+| English tablet 768 × 1024, 2× | 408 → 400 | 2686 → 2652 | 93 → 94 | 116 → 116 | 54 → 54 |
+| English phone 390 × 844, 4× | 464 → 452 | 2743 → 2710 | 155 → 137 | 189 → 183 | 80 → 90 |
+| Chinese phone 440 × 956, 4× | 500 → 492 | 2788 → 2751 | 171 → 166 | 153 → 157 | 83 → 94 |
+
+The measured page and subsequent prefetches transferred 12,983 fewer bytes on English desktop and tablet, 8,760 fewer on the English phone and 8,637 fewer on the Chinese phone. The first canvas draw came 33–47 ms earlier. The median frame count stayed at 60–61 over three seconds. Task time varied and rose on desktop, so these samples do not establish a general CPU improvement. All 24 journeys used one document and sent the question exactly once.
+
+In a separate quick-click check, open chat from the header or menu without hovering first, then close and switch language. Desktop chat opened in 63 → 64 ms and tablet in 57 → 57 ms. On a phone, opening the menu and immediately tapping chat took 1,040 ms on both builds. This path can still wait for the chat bundle. In a separate touch test, the T23 loading indicator became visible after 145 ms. Closing chat and retracing the journey with Back stayed in one document.
+
+Compared English dark and Chinese light screens at 1440 × 900, 768 × 1024, 390 × 844, 440 × 956 and 844 × 390 with reduced motion. Across 110 screenshot pairs covering all sections, portrait, chat and return navigation, 103 matched exactly. The other seven differed by at most 62 pixels each with a maximum channel difference of 7 out of 255. Moving koi passed separate checks with normal, missing and failing workers, theme changes, resizing and offscreen pause. Local throttling cannot predict a mainland carrier's connection time.
+
+#### Regional verification, 17 December 2026
+
+Hong Kong Chromium 143 ran three cold sessions per device on each protected preview and on public T22, rotating the order. Use the same CPU, network and sampling settings as the local checks. The table compares the two protected builds because both have chat disabled. The public deployment has chat enabled. The sandbox blocked the preview toolbar and API requests. Browser routing can affect the applied delay. Values are medians in milliseconds.
+
+| T22 → T23 | LCP | First canvas draw | Main-thread tasks | Locale switch |
+| --- | ---: | ---: | ---: | ---: |
+| English desktop 1440 × 900 | 496 → 484 | 2642 → 2624 | 289 → 291 | 138 → 124 |
+| English tablet 768 × 1024 | 576 → 572 | 2970 → 2936 | 296 → 303 | 247 → 242 |
+| Chinese phone 440 × 956 | 712 → 696 | 3099 → 3012 | 689 → 683 | 369 → 377 |
+
+All 27 sessions switched locale in one document and drew 60–61 frames in three seconds. The compressed HTML body shrank by 1,359 bytes in English and 1,535 in Chinese. The first draw came slightly earlier in this sample. Task time and locale results were mixed. Chat navigation remains a local check.
+
+Globalping used six mainland probes and two Hong Kong probes for three `/zh` requests and one `/en` request each to production and the T23 preview. Three additional mainland probes checked `/zh` once. Each probe also checked the protected T22 preview once. No credentials went to public probes.
+
+| Network | Production HTTP 200 | Median production TTFB (ms) | T22 preview redirects | T23 preview redirects |
+| --- | ---: | ---: | ---: | ---: |
+| China Telecom | 7/9 | 1124 | 0/3 | 0/9 |
+| China Unicom | 9/9 | 252 | 0/3 | 0/9 |
+| China Mobile | 6/9 | 346 | 0/3 | 0/9 |
+| Hong Kong | 8/8 | 54 | 2/2 | 8/8 |
+
+Every successful production response hit the cache. TTFB includes DNS, TCP and TLS and excludes failed attempts. Five production requests failed across Xi'an and Liuzhou. No mainland probe received an HTTP response from either preview host. Hong Kong probes reached the sign-in redirect. Hold production until a protected route and a trusted mainland browser can verify the page.
 
 ### Later
 

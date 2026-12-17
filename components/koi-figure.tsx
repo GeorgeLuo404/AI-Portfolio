@@ -3,9 +3,10 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
-import { type Art, koiGrid, POSTER_ROWS } from "@/lib/koi/engine";
+import type { Art } from "@/lib/koi/engine";
+import { koiGrid, POSTER_ROWS } from "@/lib/koi/grid";
 import { painter } from "@/lib/koi/paint";
-import { createScene, type Picture, type Step } from "@/lib/koi/scene";
+import type { createScene, Picture, Step } from "@/lib/koi/scene";
 import { PixelIcon } from "./pixel-icon";
 
 const FPS = 24;
@@ -98,10 +99,25 @@ export function KoiFigure({
       if (worker) {
         pending = true;
         worker.postMessage(step);
-      } else {
-        advance ??= createScene(step);
+      } else if (advance) {
         receive(advance(step));
       }
+    }
+    // Production workers already contain the simulation. Load a main-thread
+    // copy only for still frames, development or a missing/failed worker.
+    async function fallback() {
+      pending = true;
+      const scene = await import("@/lib/koi/scene").catch(() => null);
+      if (disposed) return;
+      pending = false;
+      if (!scene) {
+        // Keep the original poster if the fallback chunk is unreachable.
+        moving = false;
+        if (pre) pre.style.visibility = "";
+        return;
+      }
+      advance = scene.createScene(step);
+      draw(0, face || undefined);
     }
     if (
       !still &&
@@ -116,14 +132,15 @@ export function KoiFigure({
         worker.onerror = () => {
           worker?.terminate();
           worker = undefined;
-          pending = false;
-          draw(0, face || undefined);
+          void fallback();
         };
       } catch {
         // Restricted browsers use the same scene on the main thread.
         worker = undefined;
       }
     }
+    if (!worker) void fallback();
+
     function measure() {
       if (disposed || !box || !canvas || !pre) return;
       const width = box.clientWidth,

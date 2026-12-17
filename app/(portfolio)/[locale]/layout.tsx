@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { ChatProvider } from "@/components/chat/chat-provider";
 import { Header } from "@/components/header";
 import { ThemeScript } from "@/components/theme-script";
@@ -62,6 +62,15 @@ export default async function LocaleLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  // These sections render entirely on the server. Keep their translations
+  // out of the client provider on every route, including locale prefetches.
+  const {
+    meta: _meta,
+    hero: _hero,
+    skills: _skills,
+    footer: _footer,
+    ...clientMessages
+  } = await getMessages({ locale });
   return (
     <html
       lang={htmlLang[locale]}
@@ -72,7 +81,7 @@ export default async function LocaleLayout({
         <ThemeScript />
       </head>
       <body>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           <ChatProvider
             enabled={chatEnabled()}
             email={getContent(locale).contact.email}
