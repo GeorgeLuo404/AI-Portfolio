@@ -7,10 +7,13 @@
 | T23 Frontend delivery and koi rendering | Merged | `checkpoint/t23` |
 | T24 Simplify documentation and workflow | Complete | `checkpoint/t24` |
 | T25 Restore portfolio UX | Complete | `checkpoint/t25` |
+| T26 Start koi earlier and reduce repeat requests | Local review | `perf/t26-critical-resources` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
 **T25** keeps the headline visible while the still koi start swimming. The portrait and project images load ahead of interaction. Chat and language prefetching can start while images are still downloading.
+
+**T26** starts the koi independently of React and lets a ready portrait appear while the animation loads. It defers background navigation requests, combines seven organization logos in one lazy-loaded sheet and versions images for repeat visits.
 
 ## Current decisions
 

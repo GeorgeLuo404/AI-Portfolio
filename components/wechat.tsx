@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import wechat from "@/public/wechat.svg";
+import qr from "@/public/wechat-qr.svg";
 import { CopyButton } from "./copy-button";
 import { PixelIcon } from "./pixel-icon";
 
@@ -10,13 +12,7 @@ export function WeChat({ id }: { id: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const logo = (
-    <Image
-      className="wechat-logo"
-      alt=""
-      src="/wechat.svg"
-      width={18}
-      height={18}
-    />
+    <Image className="wechat-logo" alt="" src={wechat} width={18} height={18} />
   );
   return (
     <>
@@ -65,7 +61,7 @@ export function WeChat({ id }: { id: string }) {
             alt={t("wechat")}
             width={245}
             height={245}
-            src="/wechat-qr.svg"
+            src={qr}
           />
           <div className="wechat-id">
             <code>{id}</code>

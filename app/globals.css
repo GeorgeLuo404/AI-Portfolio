@@ -553,6 +553,11 @@
     user-select: none;
   }
 
+  /* The first paint can precede React hydration. Keep the HTML intact. */
+  canvas[data-painted] + .koi-poster {
+    visibility: hidden;
+  }
+
   /* Center the square first frame using the same short side as the canvas. */
   .koi-poster {
     position: absolute;

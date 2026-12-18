@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
+import { images } from "@/generated/marks/images";
 import { stillKoi } from "@/lib/koi/engine";
 import { POSTER_COLS, POSTER_ROWS } from "@/lib/koi/grid";
 import { KoiFigure } from "../koi-figure";
@@ -90,7 +91,7 @@ export function Hero() {
           </div>
           <KoiFigure
             poster={stillKoi(POSTER_ROWS, POSTER_COLS)}
-            photo={profile.photo}
+            photo={{ ...profile.photo, src: images[profile.photo.src] }}
             className="flex-1"
           />
         </div>

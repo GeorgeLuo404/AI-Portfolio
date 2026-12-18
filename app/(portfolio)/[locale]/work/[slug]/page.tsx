@@ -6,6 +6,7 @@ import { Jellyfish } from "@/components/jellyfish";
 import { PixelIcon } from "@/components/pixel-icon";
 import { ProjectLinks } from "@/components/project-links";
 import { content, getContent } from "@/content";
+import { images } from "@/generated/marks/images";
 import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -66,7 +67,7 @@ export default async function ProjectPage({ params }: Props) {
             slides={[
               { ...image, caption: study.caption },
               ...(study.extra ?? []),
-            ]}
+            ].map((slide) => ({ ...slide, src: images[slide.src] }))}
           />
         </div>
         <div className="case-facts">

@@ -2,23 +2,14 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
-import bit from "@/generated/marks/bit.webp";
-import krakow from "@/generated/marks/krakow.webp";
-import meizu from "@/generated/marks/meizu.webp";
-import outlier from "@/generated/marks/outlier.webp";
-import seasun from "@/generated/marks/seasun.webp";
-import starose from "@/generated/marks/starose.webp";
-import unsw from "@/generated/marks/unsw.webp";
+import names from "@/generated/marks/organizations.json";
+import sheet from "@/generated/marks/organizations.webp";
 
-const marks: Record<string, typeof starose> = {
-  bit,
-  krakow,
-  meizu,
-  outlier,
-  seasun,
-  starose,
-  unsw,
-};
+function organizationPosition(id: string) {
+  const index = names.indexOf(id);
+  if (index < 0) throw new Error(`Missing organization mark: ${id}`);
+  return `center ${(100 * index) / Math.max(1, names.length - 1)}%`;
+}
 export type RoleRow = {
   id: string;
   start: string;
@@ -124,10 +115,11 @@ export function RoleList({
             <summary>
               <span className="career-mark">
                 <Image
-                  src={marks[r.id]}
+                  src={sheet}
                   unoptimized
-                  loading="eager"
+                  loading="lazy"
                   fetchPriority="low"
+                  style={{ objectPosition: organizationPosition(r.id) }}
                   alt=""
                 />
               </span>

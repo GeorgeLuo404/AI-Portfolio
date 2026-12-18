@@ -41,5 +41,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Content-hashed image sources prepared by Next config
+# Build-time assets prepared by Next config
 /generated/marks/
+/public/_koi/

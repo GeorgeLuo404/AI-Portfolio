@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Project, Resolved } from "@/content";
 import { Link } from "@/i18n/navigation";
+import documentIcon from "@/public/document.svg";
 import { ExternalLink } from "./external-link";
 import { GitHubMark } from "./github-mark";
 import { PixelIcon } from "./pixel-icon";
@@ -49,7 +50,7 @@ export function ProjectLinks({
             className="size-4 invert"
             width={16}
             height={16}
-            src="/document.svg"
+            src={documentIcon}
             alt=""
           />
           {t("details")}

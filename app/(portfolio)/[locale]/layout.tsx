@@ -10,6 +10,8 @@ import { getContent } from "@/content";
 import { alternates } from "@/i18n/alternates";
 import { htmlLang, routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
+import icon from "@/public/icon.svg";
+import appleIcon from "../../apple-icon.png";
 import "../../globals.css";
 
 // Self-hosted, so no visitor's browser fetches fonts from another host. The
@@ -51,6 +53,10 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
     alternates: alternates(),
+    icons: {
+      icon: { url: icon.src, type: "image/svg+xml", sizes: "32x32" },
+      apple: { url: appleIcon.src, type: "image/png", sizes: "180x180" },
+    },
     title: t("title"),
     description: t("description"),
   };
