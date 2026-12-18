@@ -8,7 +8,7 @@
 | T24 Simplify documentation and workflow | Complete | `checkpoint/t24` |
 | T25 Restore portfolio UX | Complete | `checkpoint/t25` |
 | T26 Start koi earlier and reduce repeat requests | Complete | `checkpoint/t26` |
-| T27 Preserve navigation position and reuse images | Local review | `perf/t27-navigation-reuse` |
+| T27 Preserve navigation position and reuse images | Complete | `checkpoint/t27` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
