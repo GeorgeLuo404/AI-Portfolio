@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
+import documentIcon from "@/public/document.svg";
+import linkedin from "@/public/linkedin.svg";
 import { ExternalLink } from "../external-link";
 import { GitHubMark } from "../github-mark";
 import { PixelIcon } from "../pixel-icon";
@@ -35,7 +37,7 @@ export function Experience({ education = false }: { education?: boolean }) {
       <Image
         className="size-[15px]"
         alt=""
-        src="/document.svg"
+        src={documentIcon}
         width={15}
         height={15}
       />
@@ -86,7 +88,7 @@ export function Experience({ education = false }: { education?: boolean }) {
                 <Image
                   className="size-[15px]"
                   alt=""
-                  src="/linkedin.svg"
+                  src={linkedin}
                   width={15}
                   height={15}
                 />

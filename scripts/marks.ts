@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
+import { profile } from "../content/profile";
 import { projects } from "../content/projects";
 import { toolbox } from "../content/skills";
 import { buildPixels } from "../lib/pixel/image";
@@ -9,22 +10,70 @@ import { buildPixels } from "../lib/pixel/image";
 export async function buildMarks() {
   const dir = "generated/marks";
   await mkdir(dir, { recursive: true });
+  // Keep content paths usable by sharp and the AI twin. Resolve them to
+  // Next's content-hashed static imports only when rendering the pages.
+  const paths = [
+    ...new Set([
+      profile.photo.src,
+      ...projects.flatMap((p) => [
+        ...(p.image ? [p.image.src] : []),
+        ...(p.study?.extra ?? []).map((item) => item.src),
+      ]),
+    ]),
+  ];
+  const imports = paths.map(
+    (path, i) => `import img${i} from ${JSON.stringify(`@/public${path}`)};`,
+  );
+  const entries = paths.map(
+    (path, i) => `${JSON.stringify(path)}: img${i}.src,`,
+  );
+  await writeFile(
+    `${dir}/images.ts`,
+    [
+      ...imports,
+      "export const images: Record<string, string> = {",
+      ...entries,
+      "};",
+    ].join("\n"),
+  );
   await buildPixels(
     dir,
     projects.flatMap((p) => (p.featured && p.image ? [p.image.src] : [])),
   );
-  const logos = (await readdir("public/org")).filter((name) =>
-    name.endsWith(".webp"),
-  );
-  await Promise.all(
-    logos.map(async (name) => {
-      const bytes = await sharp(`public/org/${name}`)
-        // The largest slot is 54 × 40.32 CSS pixels.
-        .resize(108, 81, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 85 })
-        .toBuffer();
-      await writeFile(`${dir}/${name}`, bytes);
+  // One 2x tile per organization. Even dimensions align WebP chroma blocks.
+  const logos = (await readdir("public/org"))
+    .filter((name) => name.endsWith(".webp"))
+    .sort();
+  const width = 108;
+  const tileHeight = 82;
+  const background = { r: 255, g: 255, b: 255, alpha: 1 };
+  const tiles = await Promise.all(
+    logos.map(async (name, i) => {
+      const { data, info } = await sharp(`public/org/${name}`)
+        .resize(width, 81, { fit: "inside", withoutEnlargement: true })
+        .png()
+        .toBuffer({ resolveWithObject: true });
+      return {
+        input: data,
+        left: Math.floor((width - info.width) / 2),
+        top: i * tileHeight + Math.floor((tileHeight - info.height) / 2),
+      };
     }),
+  );
+  await sharp({
+    create: {
+      width,
+      height: tileHeight * logos.length,
+      channels: 3,
+      background,
+    },
+  })
+    .composite(tiles)
+    .webp({ quality: 85 })
+    .toFile(`${dir}/organizations.webp`);
+  await writeFile(
+    `${dir}/organizations.json`,
+    JSON.stringify(logos.map((name) => name.slice(0, -5))),
   );
 
   // One square per tool, in the same order as the localized toolbox.

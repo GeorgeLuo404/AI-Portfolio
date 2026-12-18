@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { getContent } from "@/content";
+import { images } from "@/generated/marks/images";
 import { Link } from "@/i18n/navigation";
 import type { SceneName } from "@/lib/ascii/scenes";
 import { AsciiScene } from "../ascii-art";
@@ -155,7 +156,7 @@ export function Work() {
                       className="shot group relative block"
                     >
                       <ProjectShot
-                        src={project.image.src}
+                        src={images[project.image.src]}
                         alt={project.image.alt}
                         first={project === screens[0]}
                         position={
