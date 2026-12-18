@@ -4,15 +4,18 @@ import Image from "next/image";
 import { useState } from "react";
 import dark from "@/generated/marks/projects-dark.png";
 import light from "@/generated/marks/projects-light.png";
+import { cappedLoader } from "@/lib/image-widths";
 
 export function ProjectShot({
   src,
+  originalWidth,
   alt,
   position,
   sizes,
   first,
 }: {
   src: string;
+  originalWidth: number;
   alt: string;
   position: number;
   sizes: string;
@@ -44,6 +47,7 @@ export function ProjectShot({
           until next/image finishes decoding the real screenshot. */}
       <Image
         src={src}
+        loader={cappedLoader(originalWidth)}
         alt={alt}
         width={1200}
         height={750}

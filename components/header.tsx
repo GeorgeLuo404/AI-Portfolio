@@ -5,6 +5,7 @@ import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
 import { PixelIcon } from "./pixel-icon";
+import { closingChat, useReadingPosition } from "./reading-position";
 import { SectionLinks } from "./section-links";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -13,6 +14,7 @@ import { ThemeToggle } from "./theme-toggle";
 export function Header() {
   const t = useTranslations("header");
   const pathname = usePathname();
+  const returnTo = useReadingPosition();
   const chat = pathname === "/chat";
   const label = useTranslations("chat");
   const tool = "flex items-center border-l border-rule";
@@ -63,7 +65,9 @@ export function Header() {
           <ThemeToggle className={`${tool} w-12 justify-center`} />
           {chat ? (
             <Link
-              href="/"
+              href={returnTo}
+              scroll={false}
+              onNavigate={closingChat}
               className={`${tool} exit-chat justify-center gap-2 px-5 text-sm font-semibold uppercase tracking-chip text-signal-text`}
               aria-label={label("close")}
             >

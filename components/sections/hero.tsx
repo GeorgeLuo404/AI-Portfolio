@@ -91,7 +91,7 @@ export function Hero() {
           </div>
           <KoiFigure
             poster={stillKoi(POSTER_ROWS, POSTER_COLS)}
-            photo={{ ...profile.photo, src: images[profile.photo.src] }}
+            photo={{ ...profile.photo, ...images[profile.photo.src] }}
             className="flex-1"
           />
         </div>

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
 import { schedulePrefetch } from "./prefetch";
+import { changingLanguage } from "./reading-position";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
 // header, sized so both stand 11px tall (see docs/DESIGN.md).
@@ -26,7 +27,7 @@ export function LangSwitch({
   // The intl router updates NEXT_LOCALE even on prefetch with a locale.
   // Warm the explicit URL with Next instead. Only a click changes language.
   useEffect(() => {
-    if (!short) return;
+    if (!short || pathname !== "/") return;
     const other = routing.locales.find((code) => code !== locale);
     if (!other) return;
     return schedulePrefetch(() =>
@@ -44,7 +45,11 @@ export function LangSwitch({
             key={code}
             href={pathname}
             locale={code}
-            onNavigate={current ? (event) => event.preventDefault() : undefined}
+            scroll={false}
+            onNavigate={(event) => {
+              if (current) event.preventDefault();
+              else changingLanguage(pathname, code);
+            }}
             lang={current ? undefined : htmlLang[code]}
             aria-current={current ? "page" : undefined}
             className={`${current ? "text-fg" : "text-muted hover:text-signal-text"} ${

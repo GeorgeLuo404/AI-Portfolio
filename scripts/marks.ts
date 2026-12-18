@@ -25,13 +25,14 @@ export async function buildMarks() {
     (path, i) => `import img${i} from ${JSON.stringify(`@/public${path}`)};`,
   );
   const entries = paths.map(
-    (path, i) => `${JSON.stringify(path)}: img${i}.src,`,
+    (path, i) =>
+      `${JSON.stringify(path)}: { src: img${i}.src, originalWidth: img${i}.width },`,
   );
   await writeFile(
     `${dir}/images.ts`,
     [
       ...imports,
-      "export const images: Record<string, string> = {",
+      "export const images: Record<string, { src: string; originalWidth: number }> = {",
       ...entries,
       "};",
     ].join("\n"),

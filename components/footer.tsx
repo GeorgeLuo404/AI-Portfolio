@@ -22,7 +22,7 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
   const { profile, contact } = getContent(locale);
   const [ai, frontend, open] = profile.chips;
   return (
-    <footer className="site-footer">
+    <footer id="footer" className="site-footer">
       <div className={mail ? "frame" : "frame pt-16 sm:pt-[88px]"}>
         <div
           id={mail ? "write" : undefined}
