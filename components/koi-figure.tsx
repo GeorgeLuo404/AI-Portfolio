@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { src } from "@/generated/marks/koi.json";
+import { cappedLoader } from "@/lib/image-widths";
 import type { Art } from "@/lib/koi/engine";
 import { POSTER_ROWS } from "@/lib/koi/grid";
 import type { Caption, createPlayer } from "@/lib/koi/player";
@@ -19,7 +20,7 @@ export function KoiFigure({
 }: {
   poster?: { text: string; count: number };
   thinking?: boolean;
-  photo?: { src: string; alt: string };
+  photo?: { src: string; alt: string; originalWidth: number };
   className?: string;
 }) {
   const t = useTranslations("koi");
@@ -132,6 +133,7 @@ export function KoiFigure({
         {photo && photoStatus !== "error" && (
           <Image
             src={photo.src}
+            loader={cappedLoader(photo.originalWidth)}
             alt={photo.alt}
             fill
             loading="eager"

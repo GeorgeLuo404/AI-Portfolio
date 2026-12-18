@@ -1,8 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { PixelIcon } from "../pixel-icon";
+import { openingChat } from "../reading-position";
 import { useTwin } from "./chat-provider";
 
 // "Ask my AI twin": a link to the chat page. While the chat is off, it goes
@@ -23,6 +24,7 @@ export function AskLink({
 }) {
   const [intent, setIntent] = useState(false);
   const { enabled } = useTwin();
+  const path = usePathname();
   return (
     <Link
       href={enabled ? "/chat" : "/#twin"}
@@ -31,6 +33,7 @@ export function AskLink({
       onMouseEnter={() => setIntent(true)}
       onFocus={() => setIntent(true)}
       onClick={onOpen}
+      onNavigate={enabled ? () => openingChat(path) : undefined}
       className={className}
     >
       {children}

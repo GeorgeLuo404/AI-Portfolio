@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Gallery } from "@/components/gallery";
 import { Jellyfish } from "@/components/jellyfish";
 import { PixelIcon } from "@/components/pixel-icon";
+import { ProjectLink } from "@/components/project-link";
 import { ProjectLinks } from "@/components/project-links";
 import { content, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
@@ -67,10 +68,10 @@ export default async function ProjectPage({ params }: Props) {
             slides={[
               { ...image, caption: study.caption },
               ...(study.extra ?? []),
-            ].map((slide) => ({ ...slide, src: images[slide.src] }))}
+            ].map((slide) => ({ ...slide, ...images[slide.src] }))}
           />
         </div>
-        <div className="case-facts">
+        <div id="case-facts" className="case-facts">
           <section className="case-stack">
             <h2>{t("builtWith")}</h2>
             <ul className="chips">
@@ -97,11 +98,11 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         <div className="case-next">
-          <Link href={`/work/${next.id}`}>
+          <ProjectLink href={`/work/${next.id}`}>
             <span>{t("next")}</span>
             <strong>{next.study?.name ?? next.title}</strong>
             <PixelIcon name="send" size={18} />
-          </Link>
+          </ProjectLink>
         </div>
       </article>
     </main>

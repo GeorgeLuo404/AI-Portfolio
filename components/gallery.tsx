@@ -2,9 +2,15 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { cappedLoader, screenshotSizes } from "@/lib/image-widths";
 import { PixelIcon } from "./pixel-icon";
 
-type Slide = { src: string; alt: string; caption: string };
+type Slide = {
+  src: string;
+  originalWidth: number;
+  alt: string;
+  caption: string;
+};
 export function Gallery({ slides }: { slides: Slide[] }) {
   const t = useTranslations("work");
   const [index, setIndex] = useState(0);
@@ -70,11 +76,12 @@ export function Gallery({ slides }: { slides: Slide[] }) {
           >
             <Image
               src={s.src}
+              loader={cappedLoader(s.originalWidth)}
               alt={s.alt}
               width={1200}
               height={750}
               loading={i === 0 ? "eager" : "lazy"}
-              sizes="(min-width: 1024px) 58vw, 96vw"
+              sizes={screenshotSizes}
             />
           </button>
         ))}
@@ -104,6 +111,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
         <div className="case-zoom-image">
           <Image
             src={selected.src}
+            loader={cappedLoader(selected.originalWidth)}
             alt={selected.alt}
             width={1200}
             height={750}

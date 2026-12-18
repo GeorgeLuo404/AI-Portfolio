@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { ProjectLink } from "@/components/project-link";
 import type { Project, Resolved } from "@/content";
-import { Link } from "@/i18n/navigation";
 import documentIcon from "@/public/document.svg";
 import { ExternalLink } from "./external-link";
 import { GitHubMark } from "./github-mark";
@@ -45,7 +45,7 @@ export function ProjectLinks({
       }
     >
       {!detail ? (
-        <Link href={`/work/${project.id}`} className={primary}>
+        <ProjectLink href={`/work/${project.id}`} className={primary}>
           <Image
             className="size-4 invert"
             width={16}
@@ -54,7 +54,7 @@ export function ProjectLinks({
             alt=""
           />
           {t("details")}
-        </Link>
+        </ProjectLink>
       ) : (
         project.links.live && (
           <Destination project={project} className={primary}>
