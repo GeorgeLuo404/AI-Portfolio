@@ -15,7 +15,7 @@ import appleIcon from "../../apple-icon.png";
 import "../../globals.css";
 
 // Self-hosted, so no visitor's browser fetches fonts from another host. The
-// grid depends on Archivo's exact metrics (see docs/DESIGN.md).
+// grid depends on Archivo's exact metrics (see design/README.md).
 const archivo = localFont({
   src: "../../fonts/archivo-latin-wght.woff2",
   variable: "--font-archivo",

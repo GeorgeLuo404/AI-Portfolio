@@ -13,6 +13,8 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). The home route selects a language from the browser’s preferences. Both languages have a switch in the header.
 
+For design review, use `pnpm design` in place of `pnpm dev`. It runs the same React pages with live updates at [English](http://127.0.0.1:4321/en) and [中文](http://127.0.0.1:4321/zh). The [design guide](design/README.md) covers the grid, components and review workflow.
+
 Chat is optional for local development. To enable it, copy `.env.example` to `.env.local`, set `CHAT_ENABLED=true`, add your server-side `DEEPSEEK_API_KEY`, and restart the server. See [the chat guide](docs/CHAT.md) for the API contract and production switch.
 
 ## Edit and verify
@@ -27,7 +29,7 @@ pnpm lint
 
 After editing the profile or chat instructions, run `pnpm chat:test` against a chat-enabled local dev server. Each test sends a real request to DeepSeek.
 
-The [design notes](docs/DESIGN.md) explain the grid and koi animation. The [roadmap](docs/ROADMAP.md) tracks releases, and the [mainland test guide](docs/MAINLAND-TEST.md) links to [carrier results](docs/archive/MAINLAND-RESULTS.md).
+The [roadmap](docs/ROADMAP.md) tracks releases, and the [mainland test guide](docs/MAINLAND-TEST.md) links to [carrier results](docs/archive/MAINLAND-RESULTS.md).
 
 ## Troubleshooting
 

@@ -10,6 +10,9 @@ import { buildMarks } from "./scripts/marks";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // Keep the Next.js badge out of design reviews. Normal dev keeps its tools.
+  devIndicators:
+    process.env.npm_lifecycle_event === "design" ? false : undefined,
   async headers() {
     return [
       {

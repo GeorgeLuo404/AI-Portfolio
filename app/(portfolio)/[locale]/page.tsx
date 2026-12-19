@@ -11,8 +11,7 @@ import { Work } from "@/components/sections/work";
 import { routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
 
-// The home page: every section from docs/DESIGN.md, in order, and the
-// footer. The header comes from the layout.
+// The shared layout supplies the header.
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

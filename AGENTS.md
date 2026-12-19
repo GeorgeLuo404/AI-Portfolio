@@ -23,7 +23,7 @@ Read [the current roadmap](docs/ROADMAP.md) first. Open only relevant guide sect
 
 ## UI
 
-- Follow [the design guide](docs/DESIGN.md) for the grid, both themes and locales. Keep Faza Dzikrulloh’s credit. Never copy the reference artwork, wording or logos.
+- Follow [the design guide](design/README.md) for the grid, both themes and locales. Preview the shared React pages with `pnpm design`. Keep Faza Dzikrulloh’s credit. Never copy the reference artwork, wording or logos.
 - Recalculate display sizes from the hero grid when heading words change. In Chinese sections, pair the English graphic (`aria-hidden`, `lang="en"`) with a Chinese `h2`.
 - Prefer equivalent Tailwind utilities and named theme tokens. Preserve measured grid and header pixels, locale line heights and the iOS 16px field minimum in `app/globals.css`.
 

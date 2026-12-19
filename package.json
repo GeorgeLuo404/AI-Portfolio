@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "design": "next dev --hostname 127.0.0.1 --port 4321",
     "build": "next build",
     "start": "next start",
     "lint": "biome check && markdownlint-cli2",

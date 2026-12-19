@@ -11,6 +11,7 @@
 | T27 Preserve navigation position and reuse images | Complete | `checkpoint/t27` |
 | T28 Adapt background loading to page speed | Complete | `checkpoint/t28` |
 | T29A Compare static asset delivery | Closed | [Carrier results](archive/MAINLAND-RESULTS.md#t29a-static-asset-delivery) |
+| T30 Share the React app for design review | Local review | `chore/t30-shared-design-preview` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -26,7 +27,7 @@
 
 - Keep one production deployment on Vercel Hobby at `georgeluo.dev`, with Functions in Hong Kong (`hkg1`). Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
 - Serve both languages and all browser assets from the same site. The static portfolio and AI twin share typed public content. Chat and contact share the production `/api/` rate limit.
-- Use the [design guide](DESIGN.md) and [approved T18 prototype](../design/refactor/index.html) for UI work. The original Figma captures predate T18.
+- Use the [design guide](../design/README.md) and `pnpm design` to review the current branch. The T3 and T18 prototypes are preserved in `checkpoint/t28`.
 
 ## Later
 
