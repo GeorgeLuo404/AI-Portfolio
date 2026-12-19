@@ -16,7 +16,7 @@ export function Hero() {
   const { profile } = getContent(locale);
   const [beforeRole, afterRole] = profile.intro.split("{role}");
   // The display words are an English graphic on both pages, solved against
-  // the grid (docs/DESIGN.md), so only English has them.
+  // the grid (design/README.md), so only English has them.
   const [ai, rest] = t("display").split(" / ");
   const [web, engineer] = rest.split(" ");
   const line = "w-px justify-self-start bg-rule";

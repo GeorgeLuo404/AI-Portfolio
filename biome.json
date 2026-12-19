@@ -13,8 +13,7 @@
       "!.next",
       "!.agents/skills/vercel-react-best-practices",
       "!dist",
-      "!build",
-      "!design/ascii.js"
+      "!build"
     ]
   },
   "formatter": {

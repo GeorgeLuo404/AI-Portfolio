@@ -9,7 +9,7 @@ import { canPrefetch, schedulePrefetch } from "./prefetch";
 import { changingLanguage } from "./reading-position";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
-// header, sized so both stand 11px tall (see docs/DESIGN.md).
+// header, sized so both stand 11px tall (see design/README.md).
 export function LangSwitch({
   short = false,
   className,

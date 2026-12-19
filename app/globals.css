@@ -6,7 +6,7 @@
 @import "./styles/terminal.css";
 @import "./styles/wechat.css";
 
-/* Keep prototype, documentation and tooling examples out of the inline CSS. */
+/* Keep design notes, documentation and tooling examples out of inline CSS. */
 @source not "../design";
 @source not "../docs";
 @source not "../.agents";
@@ -22,7 +22,7 @@
   line-gap-override: 0%;
 }
 
-/* Tokens from docs/DESIGN.md. Colors are CSS variables, so one class such as
+/* Colors are CSS variables, so one class such as
    `bg-panel` follows the light and dark themes, and the `.ink` sections. */
 
 :root {
@@ -136,7 +136,7 @@
   --tracking-button: 0.05em;
 }
 
-/* The grid is measured from the hero headline (see docs/DESIGN.md). These
+/* The grid is measured from the hero headline (see design/README.md). These
    lengths are registered, so each one resolves where it's declared, against
    the page, even inside an element that is a container itself. */
 @property --C {

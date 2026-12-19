@@ -1,7 +1,7 @@
 import type { SkillArea, ToolGroup } from "./types";
 
 // One area per line of the skills stack, whose giant words are English
-// graphics in the section itself, solved against the grid (docs/DESIGN.md).
+// graphics in the section itself, solved against the grid (design/README.md).
 // Each tool here is backed by a role or a project.
 export const skills: readonly SkillArea[] = [
   {

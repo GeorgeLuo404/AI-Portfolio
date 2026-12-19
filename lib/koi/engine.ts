@@ -8,7 +8,7 @@ import { COLS } from "./grid";
 
 // The hero's koi, drawn in characters: one fish in solid ink and one in
 // outline, circling each other clockwise like a yin-yang, inside a brushed
-// ring that turns with them. Ported from the T3 prototype, design/koi.js.
+// ring that turns with them.
 // This file holds no DOM code, so the server can draw the footer's still
 // pair while the site builds, and `components/koi-figure.tsx` animates the
 // hero's pair in the browser.

@@ -3,9 +3,7 @@ import { CELL_ASPECT, clamp, RAMP } from "./tones";
 
 // The fixed ASCII art, rendered while the site builds: pond ripples for the
 // contact panel, and small objects for the project wells and the skills
-// section. Ported from design/scripts/render-ascii.mjs, which still renders
-// the T3 prototype's copy. Everything is deterministic, so the output only
-// changes when this code does.
+// section. Each scene is deterministic for a given grid.
 
 type Vec = [number, number, number];
 

@@ -6,7 +6,6 @@ import { toolbox } from "../content/skills";
 import { buildPixels } from "../lib/pixel/image";
 
 // Static imports give these files content hashes and immutable caching.
-// Keep the originals in public for the standalone design prototypes.
 export async function buildMarks() {
   const dir = "generated/marks";
   await mkdir(dir, { recursive: true });
