@@ -10,8 +10,8 @@
 | T26 Start koi earlier and reduce repeat requests | Complete | `checkpoint/t26` |
 | T27 Preserve navigation position and reuse images | Complete | `checkpoint/t27` |
 | T28 Adapt background loading to page speed | Complete | `checkpoint/t28` |
-| T29A Compare static asset delivery | Closed | [Carrier results](archive/MAINLAND-RESULTS.md#t29a-static-asset-delivery) |
-| T30 Share the React app for design review | Local review | `chore/t30-shared-design-preview` |
+| T29A [Compare static asset delivery](archive/MAINLAND-RESULTS.md#t29a-static-asset-delivery) | Closed | `checkpoint/t29a` |
+| T30 Share the React app for design review | Complete | `checkpoint/t30` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
