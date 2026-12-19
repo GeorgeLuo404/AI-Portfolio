@@ -13,8 +13,14 @@ export function canPrefetch() {
 
 // Even a reported 4G connection can have a slow route to this site.
 // Give the document, scripts and eager images three seconds to finish.
-// After a slower start, wait for intent instead of fetching another page.
-function fastStart() {
+// After a slow start even a hover or touch can race the actual navigation.
+export function canWarmRoute() {
+  if (
+    !canPrefetch() ||
+    document.hidden ||
+    document.querySelector("[data-route-pending]")
+  )
+    return false;
   const [navigation] = performance.getEntriesByType(
     "navigation",
   ) as PerformanceNavigationTiming[];
@@ -37,13 +43,7 @@ export function schedulePrefetch(run: () => void) {
   }
   function prepare() {
     cancel();
-    if (
-      canPrefetch() &&
-      fastStart() &&
-      !document.hidden &&
-      !document.querySelector("[data-route-pending]")
-    )
-      run();
+    if (canWarmRoute()) run();
   }
   function schedule() {
     cancel();

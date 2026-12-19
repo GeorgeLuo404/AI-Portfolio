@@ -1,10 +1,12 @@
 "use client";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { useEffect } from "react";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
 import { PixelIcon } from "./pixel-icon";
+import { schedulePrefetch } from "./prefetch";
 import { closingChat, useReadingPosition } from "./reading-position";
 import { SectionLinks } from "./section-links";
 import { ThemeToggle } from "./theme-toggle";
@@ -16,6 +18,12 @@ export function Header() {
   const pathname = usePathname();
   const returnTo = useReadingPosition();
   const chat = pathname === "/chat";
+  const router = useRouter();
+  // Warm one return route on fast starts, even when several links lead back.
+  useEffect(() => {
+    if (pathname !== "/")
+      return schedulePrefetch(() => router.prefetch(chat ? returnTo : "/"));
+  }, [chat, pathname, returnTo, router]);
   const label = useTranslations("chat");
   const tool = "flex items-center border-l border-rule";
   return (
@@ -26,7 +34,6 @@ export function Header() {
           className="pointer-events-none absolute inset-y-0 left-(--L3) z-1 hidden w-px bg-rule lg:block"
         />
         <Link
-          prefetch={pathname === "/" ? false : null}
           href="/"
           className="brand flex items-center gap-2.5 pl-3 text-nav tracking-[-0.01em] whitespace-nowrap uppercase sm:pr-4 lg:pr-0"
         >
@@ -36,18 +43,26 @@ export function Header() {
           >
             <PixelIcon name="mark" size={12} />
           </span>
-          <span>
-            {t.rich("brand", {
-              b: (chunks) => <b className="font-extrabold">{chunks}</b>,
-              zh: (chunks) => (
-                <b
-                  lang="zh-CN"
-                  className="text-[16px] font-black tracking-[0.04em]"
-                >
-                  {chunks}
-                </b>
-              ),
-            })}
+          <span className="relative">
+            <span className="brand-name">
+              {t.rich("brand", {
+                b: (chunks) => <b className="font-extrabold">{chunks}</b>,
+                zh: (chunks) => (
+                  <b
+                    lang="zh-CN"
+                    className="text-[16px] font-black tracking-[0.04em]"
+                  >
+                    {chunks}
+                  </b>
+                ),
+              })}
+            </span>
+            <span
+              aria-hidden="true"
+              className="route-label absolute top-1/2 left-0 -translate-y-1/2 font-bold text-signal-text"
+            >
+              {t("loading")}
+            </span>
           </span>
         </Link>
         <nav

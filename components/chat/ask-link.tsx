@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PixelIcon } from "../pixel-icon";
-import { canPrefetch, schedulePrefetch } from "../prefetch";
+import { canWarmRoute, schedulePrefetch } from "../prefetch";
 import { openingChat } from "../reading-position";
 import { useTwin } from "./chat-provider";
 
@@ -31,7 +31,7 @@ export function AskLink({
       return schedulePrefetch(() => setIntent(true));
   }, [enabled, prefetchOnView]);
   function prepare() {
-    if (enabled && canPrefetch()) setIntent(true);
+    if (enabled && canWarmRoute()) setIntent(true);
   }
   return (
     <Link

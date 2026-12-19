@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
-import { canPrefetch, schedulePrefetch } from "./prefetch";
+import { canWarmRoute, schedulePrefetch } from "./prefetch";
 import { changingLanguage } from "./reading-position";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
@@ -28,7 +28,7 @@ export function LangSwitch({
   // Warm the explicit URL with Next instead. Only a click changes language.
   const other = routing.locales.find((code) => code !== locale);
   const prepare = useCallback(() => {
-    if (other && canPrefetch())
+    if (other && canWarmRoute())
       router.prefetch(getPathname({ href: pathname, locale: other }));
   }, [other, pathname, router]);
   useEffect(() => {

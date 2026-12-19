@@ -197,6 +197,28 @@ section[id] {
   }
 }
 
+/* Short transitions stay quiet. Keep the page usable during longer waits. */
+.site-header:has([data-route-pending])::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 3px;
+  background: var(--signal);
+  animation: route-show 0s 120ms backwards;
+}
+.route-label {
+  opacity: 0;
+}
+.brand:has([data-route-pending]) :is(.brand-name, .route-label) {
+  transition: opacity 0s 800ms;
+}
+.brand:has([data-route-pending]) .brand-name {
+  opacity: 0;
+}
+.brand:has([data-route-pending]) .route-label {
+  opacity: 1;
+}
 /* Cover the 22px G without shifting the header or blocking another click. */
 .route-feedback {
   pointer-events: none;
@@ -221,6 +243,14 @@ section[id] {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .site-header:has([data-route-pending])::after {
+    background:
+      linear-gradient(90deg, transparent, var(--signal) 35% 65%, transparent) 0
+      0 / 42% 100% no-repeat;
+    animation:
+      route-show 0s 120ms backwards,
+      route-sweep 1.4s ease-in-out 120ms infinite alternate;
+  }
   .route-feedback {
     animation-duration: 90ms;
   }
@@ -230,6 +260,11 @@ section[id] {
   .route-tail {
     transform-origin: 48px 75px;
     animation: route-flick 1.4s ease-in-out 120ms infinite alternate;
+  }
+}
+@keyframes route-sweep {
+  to {
+    background-position: 100% 0;
   }
 }
 @keyframes route-flick {

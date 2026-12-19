@@ -20,7 +20,7 @@ import { KoiFigure } from "../koi-figure";
 import { PixelIcon } from "../pixel-icon";
 import { PENDING_KEY } from "./chat-provider";
 import { ReplyText } from "./reply-text";
-import { Suggestions } from "./twin-window";
+import { Suggestions } from "./suggestions";
 
 // The browser keeps the conversation in this tab. Elapsed time is local
 // to the current view and stops as soon as the first text is rendered.
