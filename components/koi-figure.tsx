@@ -137,7 +137,6 @@ export function KoiFigure({
             alt={photo.alt}
             fill
             loading="eager"
-            fetchPriority="low"
             sizes="(min-width: 1024px) 50vw, calc(100vw - 72px)"
             onLoad={(event) => {
               if (event.currentTarget.naturalWidth) setPhotoStatus("ready");

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import {
   type FormEvent,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -11,7 +12,7 @@ import {
 import { useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
 import { PixelIcon } from "../pixel-icon";
-import { schedulePrefetch } from "../prefetch";
+import { canPrefetch, schedulePrefetch } from "../prefetch";
 import { RouteFeedback } from "../route-feedback";
 import { useTwin } from "./chat-provider";
 
@@ -28,6 +29,9 @@ export function TwinWindow({ className = "" }: { className?: string }) {
 
   const form = useRef<HTMLFormElement>(null);
   const router = useRouter();
+  const prepare = useCallback(() => {
+    if (canPrefetch()) router.prefetch("/chat");
+  }, [router]);
   // Wait until the visitor approaches the form, especially on small screens.
   useEffect(() => {
     const node = form.current;
@@ -36,7 +40,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
       ([entry]) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
-        router.prefetch("/chat");
+        prepare();
       },
       { rootMargin: "120px" },
     );
@@ -45,7 +49,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
       cancel();
       observer.disconnect();
     };
-  }, [router]);
+  }, [prepare]);
 
   function openChat(question: string) {
     if (!pending) startTransition(() => ask(question));
@@ -77,7 +81,13 @@ export function TwinWindow({ className = "" }: { className?: string }) {
         </span>
       </div>
       {enabled ? (
-        <form ref={form} onSubmit={submit} className={body}>
+        <form
+          ref={form}
+          onSubmit={submit}
+          onFocus={prepare}
+          onTouchStart={prepare}
+          className={body}
+        >
           <label className={`${prompt} cursor-text`}>
             <span aria-hidden="true" className="text-signal-text">
               &gt;
@@ -102,6 +112,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
             <span>{t("note")}</span>
             <button
               type="submit"
+              onMouseEnter={prepare}
               disabled={pending}
               className="btn btn-signal flex-none"
             >

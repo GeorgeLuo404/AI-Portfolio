@@ -9,6 +9,7 @@
 | T25 Restore portfolio UX | Complete | `checkpoint/t25` |
 | T26 Start koi earlier and reduce repeat requests | Complete | `checkpoint/t26` |
 | T27 Preserve navigation position and reuse images | Complete | `checkpoint/t27` |
+| T28 Adapt background loading to page speed | Local review | `perf/t28-loading-strategy` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -17,6 +18,8 @@
 **T26** starts the koi independently of React and lets a ready portrait appear while the animation loads. It defers background navigation requests, combines seven organization logos in one lazy-loaded sheet and versions images for repeat visits.
 
 **T27** keeps the current section, expanded roles and selected screenshot across language changes and chat returns. Project links prefetch on intent. Previews and galleries share image widths and respect the source resolution.
+
+**T28** waits for the koi and eager images before preparing chat and the other language. After a slow first load, those routes wait for visitor intent. Keep CSS inline for early text and send fewer translations to the browser.
 
 ## Current decisions
 

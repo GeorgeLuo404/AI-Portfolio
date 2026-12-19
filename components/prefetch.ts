@@ -1,28 +1,59 @@
-// Let the koi claim the connection first. Bound the wait if the worker
-// cannot start. Explicit navigation never waits for this idle preparation.
+function network() {
+  return (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+}
+
+export function canPrefetch() {
+  const connection = network();
+  return !connection?.saveData && !connection?.effectiveType?.includes("2g");
+}
+
+// Even a reported 4G connection can have a slow route to this site.
+// Give the document, scripts and eager images three seconds to finish.
+// After a slower start, wait for intent instead of fetching another page.
+function fastStart() {
+  const [navigation] = performance.getEntriesByType(
+    "navigation",
+  ) as PerformanceNavigationTiming[];
+  return (
+    network()?.effectiveType !== "3g" &&
+    navigation?.loadEventEnd > 0 &&
+    navigation.loadEventEnd <= 3000
+  );
+}
+
+// Wait for the koi and the page load, with a fallback for a failed worker.
 export function schedulePrefetch(run: () => void) {
-  const { connection } = navigator as Navigator & {
-    connection?: { saveData?: boolean; effectiveType?: string };
-  };
-  if (connection?.saveData || connection?.effectiveType?.includes("2g"))
-    return () => {};
+  if (!canPrefetch()) return () => {};
   const canvas = document.querySelector(".koi-figure canvas, .pond canvas");
   let timer: number;
   function cancel() {
+    window.removeEventListener("load", schedule);
     canvas?.removeEventListener("koi:paint", schedule);
     clearTimeout(timer);
   }
   function prepare() {
     cancel();
-    if (!document.querySelector("[data-route-pending]")) run();
+    if (
+      canPrefetch() &&
+      fastStart() &&
+      !document.hidden &&
+      !document.querySelector("[data-route-pending]")
+    )
+      run();
   }
   function schedule() {
     cancel();
-    timer = window.setTimeout(prepare, 300);
+    if (document.readyState === "complete")
+      timer = window.setTimeout(prepare, 300);
+    else window.addEventListener("load", schedule, { once: true });
   }
   if (canvas && !canvas.hasAttribute("data-painted")) {
     canvas.addEventListener("koi:paint", schedule, { once: true });
-    timer = window.setTimeout(prepare, 2500);
+    timer = window.setTimeout(schedule, 2500);
   } else {
     schedule();
   }

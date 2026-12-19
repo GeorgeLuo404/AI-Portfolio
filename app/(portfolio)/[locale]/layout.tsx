@@ -68,13 +68,16 @@ export default async function LocaleLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  // These sections render entirely on the server. Keep their translations
-  // out of the client provider on every route, including locale prefetches.
+  // These sections need only their interactive controls translated on the
+  // client. Leave server-rendered headings and copy out of route payloads.
   const {
     meta: _meta,
     hero: _hero,
     skills: _skills,
     footer: _footer,
+    work: { gallery, showShot, prevShot, nextShot, close },
+    experience: { used, courses },
+    contact: { wechat, scan, copyId, copiedId, close: closeWeChat },
     ...clientMessages
   } = await getMessages({ locale });
   return (
@@ -87,7 +90,14 @@ export default async function LocaleLayout({
         <ThemeScript />
       </head>
       <body>
-        <NextIntlClientProvider messages={clientMessages}>
+        <NextIntlClientProvider
+          messages={{
+            ...clientMessages,
+            work: { gallery, showShot, prevShot, nextShot, close },
+            experience: { used, courses },
+            contact: { wechat, scan, copyId, copiedId, close: closeWeChat },
+          }}
+        >
           <ChatProvider
             enabled={chatEnabled()}
             email={getContent(locale).contact.email}
