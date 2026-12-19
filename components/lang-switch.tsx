@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
-import { schedulePrefetch } from "./prefetch";
+import { canPrefetch, schedulePrefetch } from "./prefetch";
 import { changingLanguage } from "./reading-position";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
@@ -26,14 +26,14 @@ export function LangSwitch({
   const router = useRouter();
   // The intl router updates NEXT_LOCALE even on prefetch with a locale.
   // Warm the explicit URL with Next instead. Only a click changes language.
+  const other = routing.locales.find((code) => code !== locale);
+  const prepare = useCallback(() => {
+    if (other && canPrefetch())
+      router.prefetch(getPathname({ href: pathname, locale: other }));
+  }, [other, pathname, router]);
   useEffect(() => {
-    if (!short || pathname !== "/") return;
-    const other = routing.locales.find((code) => code !== locale);
-    if (!other) return;
-    return schedulePrefetch(() =>
-      router.prefetch(getPathname({ href: pathname, locale: other })),
-    );
-  }, [locale, pathname, router, short]);
+    if (short && pathname === "/") return schedulePrefetch(prepare);
+  }, [pathname, prepare, short]);
 
   return (
     <nav aria-label={header("language")} className={className}>
@@ -46,6 +46,9 @@ export function LangSwitch({
             href={pathname}
             locale={code}
             scroll={false}
+            onMouseEnter={current ? undefined : prepare}
+            onFocus={current ? undefined : prepare}
+            onTouchStart={current ? undefined : prepare}
             onNavigate={(event) => {
               if (current) event.preventDefault();
               else changingLanguage(pathname, code);

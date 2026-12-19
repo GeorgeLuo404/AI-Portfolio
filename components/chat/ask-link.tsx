@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PixelIcon } from "../pixel-icon";
+import { canPrefetch, schedulePrefetch } from "../prefetch";
 import { openingChat } from "../reading-position";
 import { useTwin } from "./chat-provider";
 
@@ -25,13 +26,21 @@ export function AskLink({
   const [intent, setIntent] = useState(false);
   const { enabled } = useTwin();
   const path = usePathname();
+  useEffect(() => {
+    if (enabled && prefetchOnView)
+      return schedulePrefetch(() => setIntent(true));
+  }, [enabled, prefetchOnView]);
+  function prepare() {
+    if (enabled && canPrefetch()) setIntent(true);
+  }
   return (
     <Link
       href={enabled ? "/chat" : "/#twin"}
       title={title}
-      prefetch={enabled && (prefetchOnView || intent) ? null : false}
-      onMouseEnter={() => setIntent(true)}
-      onFocus={() => setIntent(true)}
+      prefetch={enabled && intent ? null : false}
+      onMouseEnter={prepare}
+      onFocus={prepare}
+      onTouchStart={prepare}
       onClick={onOpen}
       onNavigate={enabled ? () => openingChat(path) : undefined}
       className={className}
