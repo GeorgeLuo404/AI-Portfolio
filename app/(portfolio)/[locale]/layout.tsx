@@ -75,7 +75,7 @@ export default async function LocaleLayout({
     hero: _hero,
     skills: _skills,
     footer: _footer,
-    work: { gallery, showShot, prevShot, nextShot, close },
+    work: { gallery, showShot, prevShot, nextShot, retryZoom, close },
     experience: { used, courses },
     contact: { wechat, scan, copyId, copiedId, close: closeWeChat },
     ...clientMessages
@@ -93,7 +93,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider
           messages={{
             ...clientMessages,
-            work: { gallery, showShot, prevShot, nextShot, close },
+            work: { gallery, showShot, prevShot, nextShot, retryZoom, close },
             experience: { used, courses },
             contact: { wechat, scan, copyId, copiedId, close: closeWeChat },
           }}

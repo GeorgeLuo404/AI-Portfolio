@@ -12,9 +12,10 @@ import {
 import { useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
 import { PixelIcon } from "../pixel-icon";
-import { canPrefetch, schedulePrefetch } from "../prefetch";
+import { canPrefetch, canWarmRoute, schedulePrefetch } from "../prefetch";
 import { RouteFeedback } from "../route-feedback";
 import { useTwin } from "./chat-provider";
+import { Suggestions } from "./suggestions";
 
 // The AI twin's window in the hero: a title and status, a prompt with a
 // blinking caret, suggested questions, a note that answers can be wrong, and
@@ -30,7 +31,7 @@ export function TwinWindow({ className = "" }: { className?: string }) {
   const form = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const prepare = useCallback(() => {
-    if (canPrefetch()) router.prefetch("/chat");
+    if (canWarmRoute()) router.prefetch("/chat");
   }, [router]);
   // Wait until the visitor approaches the form, especially on small screens.
   useEffect(() => {
@@ -81,19 +82,17 @@ export function TwinWindow({ className = "" }: { className?: string }) {
         </span>
       </div>
       {enabled ? (
-        <form
-          ref={form}
-          onSubmit={submit}
-          onFocus={prepare}
-          onTouchStart={prepare}
-          className={body}
-        >
+        <form ref={form} onSubmit={submit} className={body}>
           <label className={`${prompt} cursor-text`}>
             <span aria-hidden="true" className="text-signal-text">
               &gt;
             </span>
             <input
               id="twin-question"
+              onFocus={() => {
+                // Typing gives the route a head start even on slower pages.
+                if (canPrefetch()) router.prefetch("/chat");
+              }}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_QUESTION}
@@ -140,31 +139,6 @@ export function TwinWindow({ className = "" }: { className?: string }) {
           </p>
         </div>
       )}
-    </div>
-  );
-}
-
-export function Suggestions({
-  ask,
-  disabled = false,
-}: {
-  ask: (question: string) => void;
-  disabled?: boolean;
-}) {
-  const t = useTranslations("twin");
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {(["projects", "stack", "start"] as const).map((key) => (
-        <button
-          key={key}
-          type="button"
-          disabled={disabled}
-          onClick={() => ask(t(`questions.${key}`))}
-          className="h-[26px] border border-rule bg-panel px-2 text-xs font-medium text-signal-text hover:border-signal"
-        >
-          {t(`suggest.${key}`)}
-        </button>
-      ))}
     </div>
   );
 }

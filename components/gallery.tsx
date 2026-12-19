@@ -14,6 +14,8 @@ type Slide = {
 export function Gallery({ slides }: { slides: Slide[] }) {
   const t = useTranslations("work");
   const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const selected = slides[index];
@@ -71,6 +73,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
             aria-haspopup="dialog"
             onClick={() => {
               setIndex(i);
+              setOpen(true);
               dialog.current?.showModal();
             }}
           >
@@ -82,6 +85,11 @@ export function Gallery({ slides }: { slides: Slide[] }) {
               height={750}
               loading={i === 0 ? "eager" : "lazy"}
               sizes={screenshotSizes}
+              onLoad={({ currentTarget }) => {
+                // Reuse the exact candidate the browser has already decoded.
+                const url = currentTarget.currentSrc;
+                setPreviews((prev) => ({ ...prev, [s.src]: url }));
+              }}
             />
           </button>
         ))}
@@ -91,6 +99,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
         className="case-lightbox"
         aria-label={t("gallery")}
         ref={dialog}
+        onClose={() => setOpen(false)}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             e.preventDefault();
@@ -108,18 +117,67 @@ export function Gallery({ slides }: { slides: Slide[] }) {
             <PixelIcon name="close" size={14} />
           </button>
         </div>
-        <div className="case-zoom-image">
+        {open && (
+          <Zoom
+            key={selected.src}
+            slide={selected}
+            preview={previews[selected.src]}
+          />
+        )}
+      </dialog>
+    </figure>
+  );
+}
+
+// Keyed per slide so a late download cannot replace the current screenshot.
+function Zoom({ slide, preview }: { slide: Slide; preview?: string }) {
+  const t = useTranslations("work");
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  return (
+    <div className="relative">
+      <div className="case-zoom-image" aria-busy={status === "loading"}>
+        {preview && status !== "ready" && (
           <Image
-            src={selected.src}
-            loader={cappedLoader(selected.originalWidth)}
-            alt={selected.alt}
+            unoptimized
+            src={preview}
+            alt={slide.alt}
+            width={1200}
+            height={750}
+            loading="eager"
+          />
+        )}
+        {status !== "failed" && (
+          <Image
+            src={slide.src}
+            loader={cappedLoader(slide.originalWidth)}
+            alt={slide.alt}
             width={1200}
             height={750}
             sizes="100vw"
-            className="h-auto"
+            loading="eager"
+            className={status === "ready" ? "" : "invisible"}
+            onLoad={() => setStatus("ready")}
+            onError={() => setStatus("failed")}
           />
-        </div>
-      </dialog>
-    </figure>
+        )}
+      </div>
+      {status === "failed" && (
+        <button
+          type="button"
+          className="btn btn-signal absolute bottom-3 left-1/2 -translate-x-1/2"
+          onClick={(event) => {
+            // Keep arrow keys inside the dialog as the retry button unmounts.
+            event.currentTarget
+              .closest("dialog")
+              ?.focus({ preventScroll: true });
+            setStatus("loading");
+          }}
+        >
+          {t("retryZoom")}
+        </button>
+      )}
+    </div>
   );
 }
