@@ -10,6 +10,7 @@
 | T26 Start koi earlier and reduce repeat requests | Complete | `checkpoint/t26` |
 | T27 Preserve navigation position and reuse images | Complete | `checkpoint/t27` |
 | T28 Adapt background loading to page speed | Complete | `checkpoint/t28` |
+| T29A Compare static asset delivery | Ready for carrier tests | `perf/t29-delivery-comparison` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -20,6 +21,8 @@
 **T27** keeps the current section, expanded roles and selected screenshot across language changes and chat returns. Project links prefetch on intent. Previews and galleries share image widths and respect the source resolution.
 
 **T28** waits for the koi and eager images before preparing chat and the other language. After a slow first load, those routes wait for visitor intent. Keep CSS inline for early text and send fewer translations to the browser.
+
+**T29A** compares five identical public files on Vercel and a temporary Cloudflare endpoint in paired carrier tests. Keep the runner and results local. Production hosting and DNS stay unchanged.
 
 ## Current decisions
 
