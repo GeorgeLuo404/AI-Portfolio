@@ -2,6 +2,21 @@
 
 See the [test guide](../MAINLAND-TEST.md) for the method and the [roadmap](../ROADMAP.md) for the current hosting decision. These snapshots describe specific networks and releases.
 
+## T29A static asset delivery
+
+**Keep Vercel Hobby and defer migration.** On 2026-12-19, all 80 Vercel downloads passed size and SHA-256 checks. The temporary Cloudflare `workers.dev` endpoint returned no usable responses in 32 attempts. There were 30 timeouts at 30 seconds and two other fetch failures. After two consecutive failures per run, the runner skipped the remaining 48 Cloudflare requests.
+
+| Mainland connection | Runs | Verified Vercel downloads | Median per file | Cloudflare successes / attempts |
+| --- | ---: | ---: | ---: | ---: |
+| China Telecom | 10 | 50/50 | 1,405 ms | 0/20 |
+| China Mobile | 2 | 10/10 | 507 ms | 0/4 |
+| China Unicom | 2 | 10/10 | 160 ms | 0/4 |
+| Other mainland reference | 2 | 10/10 | 2,779 ms | 0/4 |
+
+The runner alternated providers and fetched five public files from T28 (`d1239d5`) sequentially with browser caching bypassed. Timings cover individual requests through the last byte. Nine Telecom downloads exceeded five seconds, all after 19:00 Beijing time that day. The two runs labeled “Global reference” also used a mainland connection.
+
+The test establishes a reachability problem for this hostname. It cannot rank provider speeds, establish the cause of the failures or predict results on a Cloudflare custom domain. The temporary Worker and local runner were retired. Production hosting and DNS stayed unchanged.
+
 ## T13 launch checks
 
 On 2026-12-08 GitHub reported a successful Vercel deployment for `38d6f54`. Checks from the development client against `georgeluo.dev` established the following baseline for the carrier tests.
