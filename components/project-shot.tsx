@@ -5,6 +5,7 @@ import { useState } from "react";
 import dark from "@/generated/marks/projects-dark.png";
 import light from "@/generated/marks/projects-light.png";
 import { cappedLoader } from "@/lib/image-widths";
+import { projectPreviews } from "./project-previews";
 
 export function ProjectShot({
   src,
@@ -54,7 +55,11 @@ export function ProjectShot({
         sizes={sizes}
         loading={first ? "eager" : "lazy"}
         fetchPriority={first ? "low" : "auto"}
-        onLoad={(event) => setReady(event.currentTarget.naturalWidth > 0)}
+        onLoad={({ currentTarget }) => {
+          if (!currentTarget.naturalWidth) return;
+          projectPreviews.set(src, currentTarget.currentSrc);
+          setReady(true);
+        }}
         onError={() => setReady(false)}
         className={`absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300 motion-reduce:transition-none ${ready ? "group-hover:opacity-100 group-focus-visible:opacity-100 pointer-coarse:opacity-100" : ""}`}
       />

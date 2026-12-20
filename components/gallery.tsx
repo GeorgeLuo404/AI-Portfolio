@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { cappedLoader, screenshotSizes } from "@/lib/image-widths";
 import { PixelIcon } from "./pixel-icon";
+import { projectPreviews } from "./project-previews";
 
 type Slide = {
   src: string;
@@ -15,6 +16,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
   const t = useTranslations("work");
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
+  const [home] = useState(() => new Map(projectPreviews));
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -65,18 +67,34 @@ export function Gallery({ slides }: { slides: Slide[] }) {
         }
       >
         {slides.map((s, i) => (
-          <button
-            type="button"
+          <a
+            href={s.src}
             className="case-slide"
             key={s.src}
             aria-label={t("showShot", { title: s.caption })}
             aria-haspopup="dialog"
-            onClick={() => {
+            onKeyDown={(event) => {
+              if (event.key === " ") {
+                event.preventDefault();
+                event.currentTarget.click();
+              }
+            }}
+            onClick={(event) => {
+              // Before hydration, the link opens the source screenshot.
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return;
+              event.preventDefault();
               setIndex(i);
               setOpen(true);
               dialog.current?.showModal();
             }}
           >
+            {!previews[s.src] && <Preview src={home.get(s.src)} alt="" />}
             <Image
               src={s.src}
               loader={cappedLoader(s.originalWidth)}
@@ -85,13 +103,14 @@ export function Gallery({ slides }: { slides: Slide[] }) {
               height={750}
               loading={i === 0 ? "eager" : "lazy"}
               sizes={screenshotSizes}
+              className={home.has(s.src) && !previews[s.src] ? "opacity-0" : ""}
               onLoad={({ currentTarget }) => {
                 // Reuse the exact candidate the browser has already decoded.
                 const url = currentTarget.currentSrc;
                 setPreviews((prev) => ({ ...prev, [s.src]: url }));
               }}
             />
-          </button>
+          </a>
         ))}
       </div>
       <figcaption>{controls}</figcaption>
@@ -121,12 +140,39 @@ export function Gallery({ slides }: { slides: Slide[] }) {
           <Zoom
             key={selected.src}
             slide={selected}
-            preview={previews[selected.src]}
+            preview={previews[selected.src] ?? home.get(selected.src)}
           />
         )}
       </dialog>
     </figure>
   );
+}
+
+function Preview({ src, alt }: { src?: string; alt: string }) {
+  if (!src) return null;
+  return (
+    <Image
+      unoptimized
+      src={src}
+      alt={alt}
+      width={1200}
+      height={750}
+      loading="eager"
+    />
+  );
+}
+
+// Removing an img alone can leave its request competing with the next route.
+// Check after React commits so ref reassignment never cancels a mounted image.
+function cancelOnRemoval(image: HTMLImageElement | null) {
+  if (!image) return;
+  return () => {
+    queueMicrotask(() => {
+      if (image.isConnected || image.complete) return;
+      image.removeAttribute("srcset");
+      image.removeAttribute("src");
+    });
+  };
 }
 
 // Keyed per slide so a late download cannot replace the current screenshot.
@@ -138,18 +184,10 @@ function Zoom({ slide, preview }: { slide: Slide; preview?: string }) {
   return (
     <div className="relative">
       <div className="case-zoom-image" aria-busy={status === "loading"}>
-        {preview && status !== "ready" && (
-          <Image
-            unoptimized
-            src={preview}
-            alt={slide.alt}
-            width={1200}
-            height={750}
-            loading="eager"
-          />
-        )}
+        {status !== "ready" && <Preview src={preview} alt={slide.alt} />}
         {status !== "failed" && (
           <Image
+            ref={cancelOnRemoval}
             src={slide.src}
             loader={cappedLoader(slide.originalWidth)}
             alt={slide.alt}
@@ -157,6 +195,7 @@ function Zoom({ slide, preview }: { slide: Slide; preview?: string }) {
             height={750}
             sizes="100vw"
             loading="eager"
+            fetchPriority="low"
             className={status === "ready" ? "" : "invisible"}
             onLoad={() => setStatus("ready")}
             onError={() => setStatus("failed")}

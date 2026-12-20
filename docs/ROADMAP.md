@@ -13,6 +13,7 @@
 | T29A [Compare static asset delivery](archive/MAINLAND-RESULTS.md#t29a-static-asset-delivery) | Closed | `checkpoint/t29a` |
 | T30 Share the React app for design review | Complete | `checkpoint/t30` |
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
+| T32 Reuse homepage routes and screenshot previews | Local review | `perf/t32-route-reuse` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -25,6 +26,8 @@
 **T28** waits for the koi and eager images before preparing chat and the other language. After a slow first load, those routes wait for visitor intent. Keep CSS inline for early text and send fewer translations to the browser.
 
 **T31** skips speculative project, chat and language requests after slow starts. The header indicates pending navigation and galleries keep the current preview visible while a larger screenshot loads. Chat shares suggestion buttons independently of the homepage form.
+
+**T32** prepares the return route after leaving home. Galleries reuse decoded homepage previews, cancel abandoned zoom requests and provide a direct image link before React is ready.
 
 ## Current decisions
 
