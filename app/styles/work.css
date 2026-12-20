@@ -208,6 +208,7 @@ a.rw-mobile-link {
   outline-offset: -5px;
 }
 .case-slide img {
+  grid-area: 1 / 1;
   width: 100%;
   max-width: 1060px;
   display: block;

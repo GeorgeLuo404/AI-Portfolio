@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect } from "react";
 import { getPathname, Link, usePathname } from "@/i18n/navigation";
 import { htmlLang, routing } from "@/i18n/routing";
-import { canWarmRoute, schedulePrefetch } from "./prefetch";
+import { canPrepareReturn, canWarmRoute, schedulePrefetch } from "./prefetch";
 import { changingLanguage } from "./reading-position";
 
 // Links to the same page in each language. `short` gives EN and 中文 for the
@@ -32,8 +32,13 @@ export function LangSwitch({
       router.prefetch(getPathname({ href: pathname, locale: other }));
   }, [other, pathname, router]);
   useEffect(() => {
-    if (short && pathname === "/") return schedulePrefetch(prepare);
-  }, [pathname, prepare, short]);
+    if (!short || pathname !== "/") return;
+    if (other && canPrepareReturn(other)) {
+      router.prefetch(getPathname({ href: pathname, locale: other }));
+      return;
+    }
+    return schedulePrefetch(prepare);
+  }, [other, pathname, prepare, router, short]);
 
   return (
     <nav aria-label={header("language")} className={className}>

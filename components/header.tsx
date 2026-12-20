@@ -1,12 +1,16 @@
 "use client";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
 import { PixelIcon } from "./pixel-icon";
-import { schedulePrefetch } from "./prefetch";
+import {
+  canPrepareReturn,
+  markHomeVisited,
+  schedulePrefetch,
+} from "./prefetch";
 import { closingChat, useReadingPosition } from "./reading-position";
 import { SectionLinks } from "./section-links";
 import { ThemeToggle } from "./theme-toggle";
@@ -19,11 +23,21 @@ export function Header() {
   const returnTo = useReadingPosition();
   const chat = pathname === "/chat";
   const router = useRouter();
-  // Warm one return route on fast starts, even when several links lead back.
+  const locale = useLocale();
+  // Next can reuse prefetched homepage segments across all return links.
+  // Wait until departure so the initial page and outbound click go first.
   useEffect(() => {
-    if (pathname !== "/")
-      return schedulePrefetch(() => router.prefetch(chat ? returnTo : "/"));
-  }, [chat, pathname, returnTo, router]);
+    if (pathname === "/") {
+      markHomeVisited(locale);
+      return;
+    }
+    const destination = chat ? returnTo : "/";
+    if (destination === "/" && canPrepareReturn(locale)) {
+      router.prefetch("/");
+      return;
+    }
+    return schedulePrefetch(() => router.prefetch(destination));
+  }, [chat, locale, pathname, returnTo, router]);
   const label = useTranslations("chat");
   const tool = "flex items-center border-l border-rule";
   return (

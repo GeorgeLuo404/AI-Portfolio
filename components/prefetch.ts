@@ -11,6 +11,17 @@ export function canPrefetch() {
   return !connection?.saveData && !connection?.effectiveType?.includes("2g");
 }
 
+// Track visits only for this document. Next owns the route data and expiry.
+const visitedHomes = new Set<string>();
+
+export function markHomeVisited(locale: string) {
+  visitedHomes.add(locale);
+}
+
+export function canPrepareReturn(locale: string) {
+  return visitedHomes.has(locale) && canPrefetch() && !document.hidden;
+}
+
 // Even a reported 4G connection can have a slow route to this site.
 // Give the document, scripts and eager images three seconds to finish.
 // After a slow start even a hover or touch can race the actual navigation.
