@@ -13,7 +13,7 @@
 | T29A [Compare static asset delivery](archive/MAINLAND-RESULTS.md#t29a-static-asset-delivery) | Closed | `checkpoint/t29a` |
 | T30 Share the React app for design review | Complete | `checkpoint/t30` |
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
-| T32 Reuse homepage routes and screenshot previews | Local review | `perf/t32-route-reuse` |
+| T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
