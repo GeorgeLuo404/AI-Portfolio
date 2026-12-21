@@ -14,7 +14,7 @@
 | T30 Share the React app for design review | Complete | `checkpoint/t30` |
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
-| T33 Simplify background loading and CSS delivery | Local review | `perf/t33-simplify-prefetch` |
+| T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
