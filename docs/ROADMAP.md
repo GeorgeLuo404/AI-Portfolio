@@ -15,7 +15,7 @@
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
 | T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
-| T34 Remove the unused chat stylesheet preload | Local review | `fix/t34-chat-css-preload` |
+| T34 Remove the unused chat stylesheet preload | Complete | `checkpoint/t34` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
