@@ -4,7 +4,6 @@ import { getTranslations } from "next-intl/server";
 import { Gallery } from "@/components/gallery";
 import { Jellyfish } from "@/components/jellyfish";
 import { PixelIcon } from "@/components/pixel-icon";
-import { ProjectLink } from "@/components/project-link";
 import { ProjectLinks } from "@/components/project-links";
 import { content, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
@@ -98,11 +97,11 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
         <div className="case-next">
-          <ProjectLink href={`/work/${next.id}`}>
+          <Link href={`/work/${next.id}`}>
             <span>{t("next")}</span>
             <strong>{next.study?.name ?? next.title}</strong>
             <PixelIcon name="send" size={18} />
-          </ProjectLink>
+          </Link>
         </div>
       </article>
     </main>

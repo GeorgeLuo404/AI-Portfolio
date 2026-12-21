@@ -2,7 +2,7 @@
 
 The AI twin answers visitors' questions about George from the content files, and declines anything else. It runs on DeepSeek through the AI SDK, in `app/api/chat/route.ts`.
 
-The hero, navigation and Contact section open `/en/chat` or `/zh/chat`. Next.js can prefetch the chat page and its SDK when the hero form approaches the viewport, the mobile menu opens or a visitor hovers over or focuses a chat link. Prefetching never sends a question.
+The hero, navigation and Contact section open `/en/chat` or `/zh/chat`. Next.js can prefetch the chat page and its SDK when a chat link enters the viewport or the visitor focuses the hero input. Data Saver and 2G connections skip route prefetching when the browser reports them. Prefetching never sends a question.
 
 The hero and chat share three suggestions and an example question that disappears on focus. Enter sends and Shift+Enter inserts a new line, except during input method composition. On touch screens Return inserts a new line and the Send button sends.
 

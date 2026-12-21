@@ -1,8 +1,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { ProjectLink } from "@/components/project-link";
 import { getContent } from "@/content";
 import { images } from "@/generated/marks/images";
+import { Link } from "@/i18n/navigation";
 import type { SceneName } from "@/lib/ascii/scenes";
 import { screenshotSizes } from "@/lib/image-widths";
 import { AsciiScene } from "../ascii-art";
@@ -122,12 +122,12 @@ export function Work() {
                 className={`col-start-2 row-start-1 flex max-w-[560px] flex-col gap-4 py-8 pr-1 pl-2 sm:gap-5 sm:py-10 sm:pr-6 sm:pl-0 lg:-mb-4 lg:pt-5 lg:pr-4 lg:pb-0 ${flip ? "lg:col-start-3 lg:max-w-[480px]" : "lg:max-w-none"}`}
               >
                 <h3 className="text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[26px] lg:text-[30px]">
-                  <ProjectLink
+                  <Link
                     className="hover:text-signal-text"
                     href={`/work/${project.id}`}
                   >
                     {project.title}
-                  </ProjectLink>
+                  </Link>
                 </h3>
                 <p className="max-w-[26em] text-[17px] leading-[1.45] lg:text-[18px]">
                   {project.summary}

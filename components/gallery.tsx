@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { cappedLoader, screenshotSizes } from "@/lib/image-widths";
 import { PixelIcon } from "./pixel-icon";
+import { useCanPrefetch } from "./prefetch";
 import { projectPreviews } from "./project-previews";
 
 type Slide = {
@@ -17,7 +18,9 @@ export function Gallery({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const [home] = useState(() => new Map(projectPreviews));
-  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const prepareNext = useCanPrefetch();
+  // Missing means pending. On failure, keep the homepage preview or alt text.
+  const [previews, setPreviews] = useState<Record<string, string | null>>({});
   const rail = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const selected = slides[index];
@@ -95,15 +98,22 @@ export function Gallery({ slides }: { slides: Slide[] }) {
             }}
           >
             {!previews[s.src] && <Preview src={home.get(s.src)} alt="" />}
+            {!home.has(s.src) && previews[s.src] === undefined && (
+              <LoadingShot />
+            )}
             <Image
               src={s.src}
               loader={cappedLoader(s.originalWidth)}
               alt={s.alt}
               width={1200}
               height={750}
-              loading={i === 0 ? "eager" : "lazy"}
+              loading={i === 0 || (i === 1 && prepareNext) ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "auto" : "low"}
               sizes={screenshotSizes}
               className={home.has(s.src) && !previews[s.src] ? "opacity-0" : ""}
+              onError={() =>
+                setPreviews((prev) => ({ ...prev, [s.src]: null }))
+              }
               onLoad={({ currentTarget }) => {
                 // Reuse the exact candidate the browser has already decoded.
                 const url = currentTarget.currentSrc;
@@ -148,6 +158,15 @@ export function Gallery({ slides }: { slides: Slide[] }) {
   );
 }
 
+function LoadingShot() {
+  const t = useTranslations("header");
+  return (
+    <span className="place-self-center text-sm text-muted [grid-area:1/1]">
+      {t("loading")}
+    </span>
+  );
+}
+
 function Preview({ src, alt }: { src?: string; alt: string }) {
   if (!src) return null;
   return (
@@ -184,6 +203,7 @@ function Zoom({ slide, preview }: { slide: Slide; preview?: string }) {
   return (
     <div className="relative">
       <div className="case-zoom-image" aria-busy={status === "loading"}>
+        {status === "loading" && !preview && <LoadingShot />}
         {status !== "ready" && <Preview src={preview} alt={slide.alt} />}
         {status !== "failed" && (
           <Image
