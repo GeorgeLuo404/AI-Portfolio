@@ -37,7 +37,6 @@ export function MobileMenu() {
       >
         <SectionLinks className={row} onClick={() => setOpen(false)} />
         <AskLink
-          prefetchOnView={open}
           onOpen={() => setOpen(false)}
           className={`${row} w-full gap-2.5 border-b-0 bg-panel text-signal-text`}
         >

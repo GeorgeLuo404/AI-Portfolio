@@ -14,20 +14,23 @@
 | T30 Share the React app for design review | Complete | `checkpoint/t30` |
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
+| T33 Simplify background loading and CSS delivery | Local review | `perf/t33-simplify-prefetch` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
 **T25** keeps the headline visible while the still koi start swimming. The portrait and project images load ahead of interaction. Chat and language prefetching can start while images are still downloading.
 
-**T26** starts the koi independently of React and lets a ready portrait appear while the animation loads. It defers background navigation requests, combines seven organization logos in one lazy-loaded sheet and versions images for repeat visits.
+**T26** starts the koi independently of React and lets a ready portrait appear while the animation loads. It combines seven organization logos in one sheet and versions images for repeat visits.
 
-**T27** keeps the current section, expanded roles and selected screenshot across language changes and chat returns. Project links prefetch on intent. Previews and galleries share image widths and respect the source resolution.
+**T27** keeps the current section, expanded roles and selected screenshot across language changes and chat returns. Previews and galleries share image widths and respect the source resolution.
 
-**T28** waits for the koi and eager images before preparing chat and the other language. After a slow first load, those routes wait for visitor intent. Keep CSS inline for early text and send fewer translations to the browser.
+**T28** reduced the translations sent to the browser and tried inline CSS and page speed checks for prefetching. T33 revisits those delivery choices.
 
-**T31** skips speculative project, chat and language requests after slow starts. The header indicates pending navigation and galleries keep the current preview visible while a larger screenshot loads. Chat shares suggestion buttons independently of the homepage form.
+**T31** added pending navigation feedback in the header and kept previews visible while larger screenshots load. Chat shares suggestion buttons independently of the homepage form.
 
 **T32** prepares the return route after leaving home. Galleries reuse decoded homepage previews, cancel abandoned zoom requests and provide a direct image link before React is ready.
+
+**T33** restores Next.js prefetching for visible links and cacheable stylesheets. The [connection check](../components/prefetch.ts) skips route prefetching on Data Saver and 2G and resumes when conditions improve. Logo sheets load early at low priority. Galleries prepare the second screenshot and show loading feedback when no preview is available.
 
 ## Current decisions
 

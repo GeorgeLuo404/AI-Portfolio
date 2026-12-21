@@ -101,6 +101,9 @@ export function Skills() {
                       className="toolbox-mark"
                       src={sheet}
                       unoptimized
+                      loading="eager"
+                      decoding="sync"
+                      fetchPriority="low"
                       style={{
                         objectPosition: `center ${(100 * icons.indexOf(tool.icon)) / Math.max(1, icons.length - 1)}%`,
                       }}

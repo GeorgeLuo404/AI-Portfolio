@@ -117,7 +117,8 @@ export function RoleList({
                 <Image
                   src={sheet}
                   unoptimized
-                  loading="lazy"
+                  loading="eager"
+                  decoding="sync"
                   fetchPriority="low"
                   style={{ objectPosition: organizationPosition(r.id) }}
                   alt=""

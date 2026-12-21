@@ -31,10 +31,7 @@ export function createPlayer(canvas: HTMLCanvasElement) {
       return;
     if (paint) {
       paint(frame);
-      if (!previous) {
-        canvas.dataset.painted = "";
-        canvas.dispatchEvent(new Event("koi:paint"));
-      }
+      if (!previous) canvas.dataset.painted = "";
     }
     moving = frame.moving;
     // Only changes to the label need to reach React.
