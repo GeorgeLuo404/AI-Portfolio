@@ -4,9 +4,10 @@
 @import "./styles/skills.css";
 @import "./styles/career.css";
 @import "./styles/terminal.css";
+@import "./styles/chat.css";
 @import "./styles/wechat.css";
 
-/* Keep design notes, documentation and tooling examples out of inline CSS. */
+/* Keep design notes, documentation and tooling examples out of generated CSS. */
 @source not "../design";
 @source not "../docs";
 @source not "../.agents";

@@ -8,7 +8,6 @@ import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { chatEnabled } from "@/lib/chat/config";
-import "./chat.css";
 
 // The AI twin's own page. A page rather than a pop-up, so phones scroll it
 // like any other page, the back button leaves it, and only this route

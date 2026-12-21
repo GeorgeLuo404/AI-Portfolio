@@ -15,6 +15,7 @@
 | T31 Navigation feedback and progressive zoom | Complete | `checkpoint/t31` |
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
 | T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
+| T34 Remove the unused chat stylesheet preload | Local review | `fix/t34-chat-css-preload` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -31,6 +32,8 @@
 **T32** prepares the return route after leaving home. Galleries reuse decoded homepage previews, cancel abandoned zoom requests and provide a direct image link before React is ready.
 
 **T33** restores Next.js prefetching for visible links and cacheable stylesheets. The [connection check](../components/prefetch.ts) skips route prefetching on Data Saver and 2G and resumes when conditions improve. Logo sheets load early at low priority. Galleries prepare the second screenshot and show loading feedback when no preview is available.
+
+**T34** includes the small chat styles in the shared stylesheet so prefetching chat no longer preloads a separate CSS file. Chat JavaScript stays route-specific.
 
 ## Current decisions
 
