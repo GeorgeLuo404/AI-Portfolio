@@ -16,6 +16,7 @@
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
 | T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
 | T34 Remove the unused chat stylesheet preload | Complete | `checkpoint/t34` |
+| T35 Reduce project image and initial JavaScript downloads | Local review | `perf/t35-project-images` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -34,6 +35,8 @@
 **T33** restores Next.js prefetching for visible links and cacheable stylesheets. The [connection check](../components/prefetch.ts) skips route prefetching on Data Saver and 2G and resumes when conditions improve. Logo sheets load early at low priority. Galleries prepare the second screenshot and show loading feedback when no preview is available.
 
 **T34** includes the small chat styles in the shared stylesheet so prefetching chat no longer preloads a separate CSS file. Chat JavaScript stays route-specific.
+
+**T35** shows responsive screenshots without pixel masks, reuses homepage previews in galleries and embeds tiny placeholders for extra slides. Precompiling English and Chinese messages reduces the initial JavaScript bundle. Shared CSS stays cacheable.
 
 ## Current decisions
 

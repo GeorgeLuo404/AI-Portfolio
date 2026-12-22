@@ -3,7 +3,6 @@ import sharp from "sharp";
 import { profile } from "../content/profile";
 import { projects } from "../content/projects";
 import { toolbox } from "../content/skills";
-import { buildPixels } from "../lib/pixel/image";
 
 // Static imports give these files content hashes and immutable caching.
 export async function buildMarks() {
@@ -20,25 +19,37 @@ export async function buildMarks() {
       ]),
     ]),
   ];
+  // Embed a tiny preview only in the detail route for each extra slide.
+  // It can be shown immediately even when the image request takes seconds.
+  const thumbnails = new Map<string, string>();
+  for (const project of projects) {
+    for (const slide of project.study?.extra ?? []) {
+      const thumb = await sharp(`public${slide.src}`)
+        .resize({ width: 224, withoutEnlargement: true })
+        .webp({ quality: 48 })
+        .toBuffer();
+      thumbnails.set(
+        slide.src,
+        `data:image/webp;base64,${thumb.toString("base64")}`,
+      );
+    }
+  }
   const imports = paths.map(
     (path, i) => `import img${i} from ${JSON.stringify(`@/public${path}`)};`,
   );
   const entries = paths.map(
     (path, i) =>
-      `${JSON.stringify(path)}: { src: img${i}.src, originalWidth: img${i}.width },`,
+      `${JSON.stringify(path)}: { src: img${i}.src, originalWidth: img${i}.width, thumbnail: ${JSON.stringify(thumbnails.get(path))} },`,
   );
   await writeFile(
     `${dir}/images.ts`,
     [
+      'import type { SiteImage } from "@/lib/image-widths";',
       ...imports,
-      "export const images: Record<string, { src: string; originalWidth: number }> = {",
+      "export const images: Record<string, SiteImage> = {",
       ...entries,
       "};",
     ].join("\n"),
-  );
-  await buildPixels(
-    dir,
-    projects.flatMap((p) => (p.featured && p.image ? [p.image.src] : [])),
   );
   // One 2x tile per organization. Even dimensions align WebP chroma blocks.
   const logos = (await readdir("public/org"))
