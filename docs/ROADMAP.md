@@ -16,6 +16,7 @@
 | T32 Reuse homepage routes and screenshot previews | Complete | `checkpoint/t32` |
 | T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
 | T34 Remove the unused chat stylesheet preload | Complete | `checkpoint/t34` |
+| T35 Reduce project image and initial JavaScript downloads | Complete | `checkpoint/t35` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -35,9 +36,12 @@
 
 **T34** includes the small chat styles in the shared stylesheet so prefetching chat no longer preloads a separate CSS file. Chat JavaScript stays route-specific.
 
+**T35** shows responsive screenshots without pixel masks, reuses homepage previews in galleries and embeds tiny placeholders for extra slides. Precompiling English and Chinese messages reduces the initial JavaScript bundle. Shared CSS stays cacheable.
+
 ## Current decisions
 
-- Keep one production deployment on Vercel Hobby at `georgeluo.dev`, with Functions in Hong Kong (`hkg1`). Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
+- Keep one production deployment on Vercel Hobby at `georgeluo.dev`. Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
+- T35 sets the [Function region](../vercel.json) to Singapore (`sin1`) for an experiment. Compare chat and contact API timing with Hong Kong (`hkg1`) separately from static pages and CDN image delivery.
 - Serve both languages and all browser assets from the same site. The static portfolio and AI twin share typed public content. Chat and contact share the production `/api/` rate limit.
 - Use the [design guide](../design/README.md) and `pnpm design` to review the current branch. The T3 and T18 prototypes are preserved in `checkpoint/t28`.
 

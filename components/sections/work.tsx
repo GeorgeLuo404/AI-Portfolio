@@ -15,7 +15,7 @@ import { ProjectShot } from "../project-shot";
 // Without a screenshot, a project's well shows one of these objects.
 const OBJECTS: SceneName[] = ["orbit", "cube", "slabs"];
 
-// A screen in a project's well: the screenshot in pixels, filling the well,
+// A screen in a project's well: the screenshot, filling the well,
 // or a smaller one with an object in characters. Plain, as in the concept:
 // the page color on the well, with no frame.
 function Screen({
@@ -154,16 +154,12 @@ export function Work() {
                   {project.image ? (
                     <Destination
                       project={project}
-                      className="shot group relative block"
+                      className="shot relative block"
                     >
                       <ProjectShot
                         {...images[project.image.src]}
                         alt={project.image.alt}
                         first={project === screens[0]}
-                        position={
-                          (100 * screens.indexOf(project)) /
-                          Math.max(1, screens.length - 1)
-                        }
                         sizes={
                           flip
                             ? "(min-width: 1440px) 439px, (min-width: 1024px) 29vw, (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"

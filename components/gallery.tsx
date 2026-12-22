@@ -2,14 +2,19 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { cappedLoader, screenshotSizes } from "@/lib/image-widths";
+import {
+  cappedLoader,
+  previewLoader,
+  previewQuality,
+  type SiteImage,
+  screenshotSizes,
+  secondarySizes,
+} from "@/lib/image-widths";
 import { PixelIcon } from "./pixel-icon";
 import { useCanPrefetch } from "./prefetch";
 import { projectPreviews } from "./project-previews";
 
-type Slide = {
-  src: string;
-  originalWidth: number;
+type Slide = SiteImage & {
   alt: string;
   caption: string;
 };
@@ -97,29 +102,41 @@ export function Gallery({ slides }: { slides: Slide[] }) {
               dialog.current?.showModal();
             }}
           >
-            {!previews[s.src] && <Preview src={home.get(s.src)} alt="" />}
-            {!home.has(s.src) && previews[s.src] === undefined && (
-              <LoadingShot />
+            {home.has(s.src) ? (
+              <Preview src={home.get(s.src)} alt={s.alt} />
+            ) : (
+              <>
+                {!s.thumbnail && previews[s.src] === undefined && (
+                  <LoadingShot />
+                )}
+                <Image
+                  src={s.src}
+                  placeholder={s.thumbnail}
+                  loader={
+                    i === 0
+                      ? previewLoader(s.originalWidth)
+                      : cappedLoader(s.originalWidth)
+                  }
+                  quality={i === 0 ? previewQuality : 75}
+                  alt={s.alt}
+                  width={1200}
+                  height={750}
+                  loading={
+                    i === 0 || (i === 1 && prepareNext) ? "eager" : "lazy"
+                  }
+                  fetchPriority={i === 0 ? "auto" : "low"}
+                  sizes={i === 0 ? screenshotSizes : secondarySizes}
+                  onError={() =>
+                    setPreviews((prev) => ({ ...prev, [s.src]: null }))
+                  }
+                  onLoad={({ currentTarget }) => {
+                    // Reuse the exact candidate the browser has already decoded.
+                    const url = currentTarget.currentSrc;
+                    setPreviews((prev) => ({ ...prev, [s.src]: url }));
+                  }}
+                />
+              </>
             )}
-            <Image
-              src={s.src}
-              loader={cappedLoader(s.originalWidth)}
-              alt={s.alt}
-              width={1200}
-              height={750}
-              loading={i === 0 || (i === 1 && prepareNext) ? "eager" : "lazy"}
-              fetchPriority={i === 0 ? "auto" : "low"}
-              sizes={screenshotSizes}
-              className={home.has(s.src) && !previews[s.src] ? "opacity-0" : ""}
-              onError={() =>
-                setPreviews((prev) => ({ ...prev, [s.src]: null }))
-              }
-              onLoad={({ currentTarget }) => {
-                // Reuse the exact candidate the browser has already decoded.
-                const url = currentTarget.currentSrc;
-                setPreviews((prev) => ({ ...prev, [s.src]: url }));
-              }}
-            />
           </a>
         ))}
       </div>
@@ -150,7 +167,11 @@ export function Gallery({ slides }: { slides: Slide[] }) {
           <Zoom
             key={selected.src}
             slide={selected}
-            preview={previews[selected.src] ?? home.get(selected.src)}
+            preview={
+              previews[selected.src] ??
+              home.get(selected.src) ??
+              selected.thumbnail
+            }
           />
         )}
       </dialog>

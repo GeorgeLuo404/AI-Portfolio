@@ -14,7 +14,7 @@ Local settings apply. [Chat](../docs/CHAT.md) and email can contact live service
 | --- | --- | --- |
 | Layout | [Global CSS](../app/globals.css), [section styles](../app/styles/), [header](../components/header.tsx) | Typography sets the grid. Align the sticky header, content and footer to the same hairlines. |
 | Home | [Sections](../components/sections/), [footer](../components/footer.tsx) | Hero, skills, selected work, experience, education, contact and footer. Keep the design credit visible. |
-| Work | [Project previews](../components/project-shot.tsx), [gallery](../components/gallery.tsx), [image widths](../lib/image-widths.ts) | Match image widths across the preview and detail page. Preserve the 8:5 gallery, swipe, arrows and zoom. |
+| Work | [Project previews](../components/project-shot.tsx), [gallery](../components/gallery.tsx), [image widths](../lib/image-widths.ts) | Reuse the decoded preview on the detail page. Preserve the 8:5 gallery, swipe, arrows and full-resolution zoom. |
 | Navigation | [Language switch](../components/lang-switch.tsx), [reading position](../components/reading-position.ts), [prefetch policy](../components/prefetch.ts) | Keep the section, expanded roles and selected screenshot across language changes and chat returns. |
 | Chat | [Hero prompt](../components/chat/twin-window.tsx), [chat view](../components/chat/chat-view.tsx) | The prompt leads into a dedicated chat page. Keep its divider aligned to L3 and the floating shortcut clear of forms. |
 | Copy | [Public facts](../content/), [interface text](../messages/) | Update English and Chinese together. Both the portfolio and AI twin use the same profile. |
@@ -54,8 +54,8 @@ When display words or font metrics change, measure the glyph edges at the actual
 
 - The [koi engine](../lib/koi/) draws the solid and outlined fish inside a brushed ring. The HTML poster and first frame share a pose. The animation starts independently of React, takes 26 seconds per idle lap and pauses offscreen or in a hidden tab.
 - The [portrait](../components/koi-figure.tsx) loads eagerly at browser-selected priority. A ready photo can appear before the first moving frame. Keep cancellation, retry, alt text and the return to swimming available.
-- Keep [fixed ASCII scenes](../lib/ascii/scenes.ts) deterministic. Edit originals in [public](../public/) and their content references. The [asset generator](../scripts/marks.ts) builds the shared logo sheets and project artwork.
-- Load the first project screenshot eagerly at low priority and others near the viewport. Keep pixel art visible while loading. Reveal decoded screenshots on hover and keyboard focus, or automatically on touch.
+- Keep [fixed ASCII scenes](../lib/ascii/scenes.ts) deterministic. Edit originals in [public](../public/) and their content references. The [asset generator](../scripts/marks.ts) builds the shared logo sheets and small placeholders for extra gallery slides.
+- Show project screenshots as soon as they load. Fetch the first eagerly at low priority and the rest near the viewport. Keep preview downloads capped at 1040px and use the original width limit for zoom.
 - Respect reduced motion. Keep the koi still and suppress decorative animation. Preserve visible keyboard focus, native disclosures, descriptive controls, dialog dismissal and new-tab announcements.
 
 ## Review workflow
