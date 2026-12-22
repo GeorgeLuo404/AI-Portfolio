@@ -40,7 +40,8 @@
 
 ## Current decisions
 
-- Keep one production deployment on Vercel Hobby at `georgeluo.dev`, with Functions in Hong Kong (`hkg1`). Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
+- Keep one production deployment on Vercel Hobby at `georgeluo.dev`. Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
+- The [Function region](../vercel.json) experiment switches from Hong Kong (`hkg1`) to Singapore (`sin1`) on the next deployment. Compare chat and contact API timing separately from static pages and CDN image delivery.
 - Serve both languages and all browser assets from the same site. The static portfolio and AI twin share typed public content. Chat and contact share the production `/api/` rate limit.
 - Use the [design guide](../design/README.md) and `pnpm design` to review the current branch. The T3 and T18 prototypes are preserved in `checkpoint/t28`.
 
