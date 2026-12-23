@@ -98,7 +98,6 @@ export function Work() {
   const locale = useLocale();
   const { projects: all, contact } = getContent(locale);
   const projects = all.filter((project) => project.featured);
-  const screens = projects.filter((p) => p.image);
   return (
     <section id="work" aria-labelledby="work-title">
       <div className="frame pb-[120px]">
@@ -159,7 +158,6 @@ export function Work() {
                       <ProjectShot
                         {...images[project.image.src]}
                         alt={project.image.alt}
-                        first={project === screens[0]}
                         sizes={
                           flip
                             ? "(min-width: 1440px) 439px, (min-width: 1024px) 29vw, (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"

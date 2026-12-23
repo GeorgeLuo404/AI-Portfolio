@@ -1,22 +1,37 @@
 "use client";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
-import wechat from "@/public/wechat.svg";
+import { useEffect, useRef, useState } from "react";
 import qr from "@/public/wechat-qr.svg";
 import { CopyButton } from "./copy-button";
+import { WeChatMark } from "./interface-icons";
 import { PixelIcon } from "./pixel-icon";
 
 export function WeChat({ id }: { id: string }) {
   const t = useTranslations("contact");
   const ref = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const logo = (
-    <Image className="wechat-logo" alt="" src={wechat} width={18} height={18} />
-  );
+  const [nearby, setNearby] = useState(false);
+
+  // The QR image inside the closed dialog has no visible layout box.
+  useEffect(() => {
+    if (!trigger.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNearby(true);
+        observer.disconnect();
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(trigger.current);
+    return () => observer.disconnect();
+  }, []);
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -27,7 +42,7 @@ export function WeChat({ id }: { id: string }) {
           setOpen(true);
         }}
       >
-        {logo}
+        <WeChatMark />
         {t("wechat")}
       </button>
       <dialog
@@ -43,7 +58,7 @@ export function WeChat({ id }: { id: string }) {
       >
         <div className="wechat-head">
           <h3 id="wechat-title">
-            {logo}
+            <WeChatMark />
             {t("wechat")}
           </h3>
           <button
@@ -62,6 +77,7 @@ export function WeChat({ id }: { id: string }) {
             width={245}
             height={245}
             src={qr}
+            loading={nearby || open ? "eager" : "lazy"}
           />
           <div className="wechat-id">
             <code>{id}</code>

@@ -20,6 +20,8 @@ const archivo = localFont({
   src: "../../fonts/archivo-latin-wght.woff2",
   variable: "--font-archivo",
   weight: "100 900",
+  // Keep the measured fallback for this visit if Archivo misses first paint.
+  display: "optional",
   adjustFontFallback: false,
   fallback: ["Archivo Metrics"],
 });

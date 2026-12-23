@@ -1,11 +1,10 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Project, Resolved } from "@/content";
 import { Link } from "@/i18n/navigation";
-import documentIcon from "@/public/document.svg";
 import { ExternalLink } from "./external-link";
 import { GitHubMark } from "./github-mark";
+import { DocumentIcon } from "./interface-icons";
 import { PixelIcon } from "./pixel-icon";
 
 type Props = { project: Resolved<Project> };
@@ -46,13 +45,7 @@ export function ProjectLinks({
     >
       {!detail ? (
         <Link href={`/work/${project.id}`} className={primary}>
-          <Image
-            className="size-4 invert"
-            width={16}
-            height={16}
-            src={documentIcon}
-            alt=""
-          />
+          <DocumentIcon />
           {t("details")}
         </Link>
       ) : (

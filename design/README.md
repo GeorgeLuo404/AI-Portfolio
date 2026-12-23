@@ -47,6 +47,7 @@ When display words or font metrics change, measure the glyph edges at the actual
 
 - Use `bg`, `fg`, `panel`, `well`, `rule`, `muted` and `dot` from [the theme tokens](../app/globals.css). Use `signal` for large type and fills, and `signal-text` for small blue text. In dark mode these are `#4352ff` and `#6874ff`. Follow the system theme until the visitor chooses one.
 - Keep [fonts and OFL notices](../app/fonts/) together. Archivo sets the Latin grid, JetBrains Mono draws ASCII and terminal text, and the Noto Sans SC 900 subset covers Chinese headings. Check new Chinese heading characters against the subset, including Education.
+- Archivo uses optional display to prevent late swaps. Check the [local fallback metrics](../app/globals.css) with a delayed font response when changing the headline.
 - Keep the English headline as a graphic in both languages. Supply a localized accessible heading. On Chinese sections, pair each English display graphic (`aria-hidden`, `lang="en"`) with a Chinese `h2`. Use `zh-CN`, system body fonts and the Chinese line heights. Avoid negative tracking on Chinese text.
 - The header aligns EN at 16px and 中文 at 12px, raised 1px. Both appear about 11px tall. Keep form fields at least 16px on iOS.
 
@@ -55,7 +56,8 @@ When display words or font metrics change, measure the glyph edges at the actual
 - The [koi engine](../lib/koi/) draws the solid and outlined fish inside a brushed ring. The HTML poster and first frame share a pose. The animation starts independently of React, takes 26 seconds per idle lap and pauses offscreen or in a hidden tab.
 - The [portrait](../components/koi-figure.tsx) loads eagerly at browser-selected priority. A ready photo can appear before the first moving frame. Keep cancellation, retry, alt text and the return to swimming available.
 - Keep [fixed ASCII scenes](../lib/ascii/scenes.ts) deterministic. Edit originals in [public](../public/) and their content references. The [asset generator](../scripts/marks.ts) builds the shared logo sheets and small placeholders for extra gallery slides.
-- Show project screenshots as soon as they load. Fetch the first eagerly at low priority and the rest near the viewport. Keep preview downloads capped at 1040px and use the original width limit for zoom.
+- Load unseen project previews near the viewport. On return, load previously seen previews eagerly with responsive sizing. Keep preview downloads capped at 1040px and use the original width limit for zoom.
+- Keep the document, LinkedIn and WeChat icons [inline](../components/interface-icons.tsx). Prepare the QR code as the WeChat button approaches the viewport.
 - Respect reduced motion. Keep the koi still and suppress decorative animation. Preserve visible keyboard focus, native disclosures, descriptive controls, dialog dismissal and new-tab announcements.
 
 ## Review workflow

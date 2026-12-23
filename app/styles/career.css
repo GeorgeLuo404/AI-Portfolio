@@ -3,9 +3,6 @@
 #education {
   --f-exp: calc(var(--L3) / 2.69);
 }
-.exp__chip img {
-  filter: invert(1);
-}
 .exp__chip[title] {
   cursor: help;
 }

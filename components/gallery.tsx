@@ -132,6 +132,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
                   onLoad={({ currentTarget }) => {
                     // Reuse the exact candidate the browser has already decoded.
                     const url = currentTarget.currentSrc;
+                    if (i === 0) projectPreviews.set(s.src, url);
                     setPreviews((prev) => ({ ...prev, [s.src]: url }));
                   }}
                 />

@@ -173,7 +173,6 @@ section[id] {
     background: var(--signal);
     border-color: var(--signal);
     color: white;
-    --logo-filter: invert(1);
   }
   .btn-signal:hover,
   .exp__chip[href]:hover {
