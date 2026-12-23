@@ -6,13 +6,14 @@ export type SiteImage = {
   thumbnail?: `data:image/${string}`;
 };
 
-// Shared by the Next optimizer and the browser. Include each original's
-// full width so enlarging a screenshot never throws away available detail.
+// The lightbox is at most 1600 CSS pixels wide. Keep extra detail for
+// dense displays without sending a 2400px screenshot.
 export const imageWidths = [
-  640, 750, 828, 960, 1040, 1200, 1280, 1440, 1536, 1920, 2400,
+  640, 750, 828, 960, 1040, 1200, 1280, 1440, 1536, 1920,
 ];
 
-// Limit preview downloads on high-density screens. Zoom uses the original cap.
+// Gallery slides and zoom share a quality so identical widths reuse a URL.
+export const galleryQuality = 70;
 export const previewQuality = 65;
 export function previewLoader(originalWidth: number) {
   return cappedLoader(Math.min(originalWidth, 1040));
