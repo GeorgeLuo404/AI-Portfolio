@@ -32,6 +32,8 @@ const jetbrainsMono = localFont({
   src: "../../fonts/jetbrains-mono-latin-wght.woff2",
   variable: "--font-jetbrains",
   weight: "100 800",
+  // Let CSS and the headline font start first. The koi can draw in system monospace.
+  preload: false,
   adjustFontFallback: false,
 });
 

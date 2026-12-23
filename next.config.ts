@@ -4,7 +4,11 @@ import {
   PHASE_PRODUCTION_BUILD,
 } from "next/constants";
 import createNextIntlPlugin from "next-intl/plugin";
-import { imageWidths, previewQuality } from "./lib/image-widths";
+import {
+  galleryQuality,
+  imageWidths,
+  previewQuality,
+} from "./lib/image-widths";
 import { buildKoi } from "./scripts/koi";
 import { buildMarks } from "./scripts/marks";
 
@@ -30,7 +34,7 @@ const nextConfig: NextConfig = {
   // mainland mobile networks. Browsers without it get WebP.
   images: {
     deviceSizes: imageWidths,
-    qualities: [previewQuality, 75],
+    qualities: [previewQuality, galleryQuality, 75],
     // Small fixed icons are SVGs. Keep their widths out of photo srcsets.
     imageSizes: [16, 32, 48, 64, 96, 128],
     formats: ["image/avif", "image/webp"],

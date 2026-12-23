@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import {
   cappedLoader,
+  galleryQuality,
   previewLoader,
   previewQuality,
   type SiteImage,
@@ -117,7 +118,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
                       ? previewLoader(s.originalWidth)
                       : cappedLoader(s.originalWidth)
                   }
-                  quality={i === 0 ? previewQuality : 75}
+                  quality={i === 0 ? previewQuality : galleryQuality}
                   alt={s.alt}
                   width={1200}
                   height={750}
@@ -232,6 +233,7 @@ function Zoom({ slide, preview }: { slide: Slide; preview?: string }) {
             ref={cancelOnRemoval}
             src={slide.src}
             loader={cappedLoader(slide.originalWidth)}
+            quality={galleryQuality}
             alt={slide.alt}
             width={1200}
             height={750}
