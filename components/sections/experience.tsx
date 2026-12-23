@@ -1,10 +1,8 @@
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { getContent } from "@/content";
-import documentIcon from "@/public/document.svg";
-import linkedin from "@/public/linkedin.svg";
 import { ExternalLink } from "../external-link";
 import { GitHubMark } from "../github-mark";
+import { DocumentIcon, LinkedInMark } from "../interface-icons";
 import { PixelIcon } from "../pixel-icon";
 import { RoleList, type RoleRow } from "../role-list";
 export function Experience({ education = false }: { education?: boolean }) {
@@ -34,13 +32,7 @@ export function Experience({ education = false }: { education?: boolean }) {
   const display = "display relative z-1 text-(length:--f-exp) text-fg";
   const resume = (
     <>
-      <Image
-        className="size-[15px]"
-        alt=""
-        src={documentIcon}
-        width={15}
-        height={15}
-      />
+      <DocumentIcon size={15} />
       {t("resume")}
       <PixelIcon name="download" size={10} />
     </>
@@ -85,13 +77,7 @@ export function Experience({ education = false }: { education?: boolean }) {
                 href={contact.linkedin}
                 className={`${chip} sm:top-[78%] sm:left-(--L3)`}
               >
-                <Image
-                  className="size-[15px]"
-                  alt=""
-                  src={linkedin}
-                  width={15}
-                  height={15}
-                />
+                <LinkedInMark />
                 {t("linkedin")}
                 <PixelIcon name="external" size={10} />
               </ExternalLink>

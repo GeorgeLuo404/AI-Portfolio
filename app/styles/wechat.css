@@ -1,8 +1,3 @@
-.wechat-logo {
-  width: 18px;
-  height: 18px;
-  filter: var(--logo-filter);
-}
 .wechat-panel {
   width: min(342px, calc(100vw - 44px));
   color: var(--fg);
@@ -28,7 +23,6 @@ html:has(.wechat-panel:modal) {
   padding-left: 18px;
   background: var(--signal);
   color: white;
-  --logo-filter: invert(1);
 }
 .wechat-head h3 {
   display: flex;

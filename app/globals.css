@@ -23,6 +23,19 @@
   line-gap-override: 0%;
 }
 
+/* Match the width and cap height of Archivo 800 without widening body text. */
+@font-face {
+  font-family: "Archivo Metrics";
+  src:
+    local("Arial Black"), local("Arial-Black"), local("Verdana Bold"),
+    local("Verdana-Bold");
+  font-weight: 800;
+  size-adjust: 94.5%;
+  ascent-override: 93%;
+  descent-override: 22.2%;
+  line-gap-override: 0%;
+}
+
 /* Colors are CSS variables, so one class such as
    `bg-panel` follows the light and dark themes, and the `.ink` sections. */
 

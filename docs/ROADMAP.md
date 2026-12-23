@@ -17,6 +17,7 @@
 | T33 Simplify background loading and CSS delivery | Complete | `checkpoint/t33` |
 | T34 Remove the unused chat stylesheet preload | Complete | `checkpoint/t34` |
 | T35 Reduce project image and initial JavaScript downloads | Complete | `checkpoint/t35` |
+| T36 Stabilize previews, icons and headline typography | Complete | `checkpoint/t36` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -37,6 +38,8 @@
 **T34** includes the small chat styles in the shared stylesheet so prefetching chat no longer preloads a separate CSS file. Chat JavaScript stays route-specific.
 
 **T35** shows responsive screenshots without pixel masks, reuses homepage previews in galleries and embeds tiny placeholders for extra slides. Precompiling English and Chinese messages reduces the initial JavaScript bundle. Shared CSS stays cacheable.
+
+**T36** loads new screenshots near the viewport and shows previously loaded previews immediately on return. Small interface icons render inline. The WeChat button prepares its QR code nearby, and the headline keeps its first visible font on slow connections.
 
 ## Current decisions
 
