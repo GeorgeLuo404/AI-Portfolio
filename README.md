@@ -22,10 +22,13 @@ Chat is optional for local development. To enable it, copy `.env.example` to `.e
 The Next.js site and the AI twin share the typed English and Chinese profile in `content/`. Interface text lives in `messages/`. Fonts and images are served from the site’s own domain.
 
 ```bash
+pnpm test
 pnpm build
 pnpm exec tsc --noEmit
 pnpm lint
 ```
+
+`pnpm test` runs the chat, contact and koi tests offline. CI runs the same checks.
 
 After editing the profile or chat instructions, run `pnpm chat:test` against a chat-enabled local dev server. Each test sends a real request to DeepSeek.
 

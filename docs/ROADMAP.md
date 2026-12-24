@@ -21,7 +21,7 @@
 | T37 Project images, font loading and network testing | Complete | `checkpoint/t37` |
 | T38 Homepage delivery and first project navigation | Complete | `checkpoint/t38` |
 | T39 Hero headline typography | Complete | `checkpoint/t39` |
-| T40 Codebase cleanup and organization | In progress | `refactor/t40-codebase-cleanup` |
+| T40 Codebase cleanup and organization | Local review | `refactor/t40-codebase-cleanup` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -50,6 +50,8 @@
 **T38** prepares timeline dates and positions at build time and prefetches one approaching project route to load the shared gallery script earlier. Chat prefetching and the cacheable stylesheet stay unchanged. The local panel waits for React to enable the contact form before testing the theme button.
 
 **T39** embeds the hero's Archivo characters in the stylesheet so the headline can render while the full font downloads. The local panel checks the rendered font separately from changes in text width.
+
+**T40** groups components by feature and simplifies localized routes. Featured projects require a preview and case study. Run `pnpm test` for all offline tests.
 
 ## Current decisions
 
