@@ -3,6 +3,9 @@ import type { TwinMessage } from "./shared";
 
 export const KEEP_MESSAGES = 40;
 
+export const textOf = (message: TwinMessage) =>
+  message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
+
 // These are the parts emitted by the text-only twin, including the SDK's
 // step boundaries. Strip provider metadata before restoring a saved tab.
 const savedMessages = z.array(

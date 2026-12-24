@@ -14,9 +14,9 @@ Local settings apply. [Chat](../docs/CHAT.md) and email can contact live service
 | --- | --- | --- |
 | Layout | [Global CSS](../app/globals.css), [section styles](../app/styles/), [header](../components/layout/header.tsx) | Typography sets the grid. Align the sticky header, content and footer to the same hairlines. |
 | Home | [Sections](../components/sections/), [footer](../components/layout/footer.tsx) | Hero, skills, selected work, experience, education, contact and footer. Keep the design credit visible. |
-| Work | [Project previews](../components/projects/project-shot.tsx), [gallery](../components/projects/gallery.tsx), [image widths](../lib/image-widths.ts) | Reuse the decoded preview on the detail page. Preserve the 8:5 gallery, swipe, arrows and progressive zoom. |
+| Work | [Project previews](../components/projects/project-shot.tsx), [gallery](../components/projects/gallery.tsx), [lightbox](../components/projects/gallery-lightbox.tsx), [image widths](../lib/image-widths.ts) | Reuse the decoded preview on the detail page. Preserve the 8:5 gallery, swipe, arrows and progressive zoom. |
 | Navigation | [Language switch](../components/layout/lang-switch.tsx), [reading position](../components/layout/reading-position.ts), [prefetch policy](../components/layout/prefetch.ts) | Keep the section, expanded roles and selected screenshot across language changes and chat returns. |
-| Chat | [Hero prompt](../components/chat/twin-window.tsx), [chat view](../components/chat/chat-view.tsx) | The prompt leads into a dedicated chat page. Keep its divider aligned to L3 and the floating shortcut clear of forms. |
+| Chat | [Hero prompt](../components/chat/twin-window.tsx), [chat view](../components/chat/chat-view.tsx), [messages](../components/chat/chat-messages.tsx), [composer](../components/chat/chat-composer.tsx), [session](../components/chat/use-chat-session.ts) | The prompt leads into a dedicated chat page. Keep its divider aligned to L3 and the floating shortcut clear of forms. |
 | Copy | [Public facts](../content/), [interface text](../messages/) | Update English and Chinese together. Both the portfolio and AI twin use the same profile. |
 
 ## Layout and typography
