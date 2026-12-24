@@ -1,59 +1,20 @@
 "use client";
 import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { type CSSProperties, useState } from "react";
-import names from "@/generated/marks/organizations.json";
 import sheet from "@/generated/marks/organizations.webp";
-
-function organizationPosition(id: string) {
-  const index = names.indexOf(id);
-  if (index < 0) throw new Error(`Missing organization mark: ${id}`);
-  return `center ${(100 * index) / Math.max(1, names.length - 1)}%`;
-}
-export type RoleRow = {
-  id: string;
-  start: string;
-  end?: string;
-  title: string;
-  org: string;
-  results: readonly string[];
-  courses?: readonly string[];
-  stack: readonly string[];
-};
-function month(date: string) {
-  const [y, m] = date.split("-");
-  return Number(y) * 12 + Number(m ?? 1) - 1;
-}
+import type { Timeline } from "./role-timeline";
 
 export function RoleList({
   rows,
+  first,
+  last,
   titleId,
-}: {
-  rows: RoleRow[];
+}: Timeline & {
   titleId: string;
 }) {
   const t = useTranslations("experience");
-  const locale = useLocale();
   const [expanded, setExpanded] = useState([rows[0].id]);
-  const first = Math.min(...rows.map((r) => Number(r.start.slice(0, 4))));
-  const last = Math.max(
-    ...rows.map((r) =>
-      r.end ? Number(r.end.slice(0, 4)) : new Date().getFullYear(),
-    ),
-  );
-  const years = last - first + 1;
-  const format = new Intl.DateTimeFormat(locale, {
-    year: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
-  function date(value: string) {
-    return (
-      <time dateTime={value}>
-        {format.format(new Date(`${value}-01T00:00:00Z`))}
-      </time>
-    );
-  }
   function sync(id: string, open: boolean) {
     setExpanded((prev) =>
       prev.includes(id) === open
@@ -70,37 +31,28 @@ export function RoleList({
           <span>{first}</span>
           <span>{last}</span>
         </div>
-        <div style={{ "--timeline-years": years } as CSSProperties}>
-          {rows.map((r) => {
-            const start = month(r.start) - first * 12;
-            const end = r.end ? month(r.end) - first * 12 + 1 : years * 12;
-            return (
-              <button
-                key={r.id}
-                type="button"
-                className="career-track text-left"
-                aria-controls={r.id}
-                aria-expanded={expanded.includes(r.id)}
-                onClick={() => {
-                  const item = document.getElementById(r.id);
-                  if (!(item instanceof HTMLDetailsElement)) return;
-                  item.open = !item.open;
-                  item.querySelector("summary")?.focus({ preventScroll: true });
-                  item.scrollIntoView({ block: "nearest" });
-                }}
-              >
-                {r.org}
-                <span aria-hidden="true" className="career-lane">
-                  <i
-                    style={{
-                      left: `${(100 * start) / (years * 12)}%`,
-                      width: `${(100 * (end - start)) / (years * 12)}%`,
-                    }}
-                  />
-                </span>
-              </button>
-            );
-          })}
+        <div style={{ "--timeline-years": last - first + 1 } as CSSProperties}>
+          {rows.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="career-track text-left"
+              aria-controls={r.id}
+              aria-expanded={expanded.includes(r.id)}
+              onClick={() => {
+                const item = document.getElementById(r.id);
+                if (!(item instanceof HTMLDetailsElement)) return;
+                item.open = !item.open;
+                item.querySelector("summary")?.focus({ preventScroll: true });
+                item.scrollIntoView({ block: "nearest" });
+              }}
+            >
+              {r.org}
+              <span aria-hidden="true" className="career-lane">
+                <i style={{ left: r.left, width: r.width }} />
+              </span>
+            </button>
+          ))}
         </div>
       </nav>
       <div className="min-w-0 border-b border-rule">
@@ -120,7 +72,7 @@ export function RoleList({
                   loading="eager"
                   decoding="sync"
                   fetchPriority="low"
-                  style={{ objectPosition: organizationPosition(r.id) }}
+                  style={{ objectPosition: r.position }}
                   alt=""
                 />
               </span>
@@ -133,8 +85,13 @@ export function RoleList({
                 </span>
               </span>
               <span className="role__dates text-[14px] text-muted">
-                {date(r.start)}
-                {r.end && <> – {date(r.end)}</>}
+                <time dateTime={r.start}>{r.startLabel}</time>
+                {r.end && (
+                  <>
+                    {" "}
+                    – <time dateTime={r.end}>{r.endLabel}</time>
+                  </>
+                )}
               </span>
               <span className="role__toggle" aria-hidden="true" />
             </summary>
