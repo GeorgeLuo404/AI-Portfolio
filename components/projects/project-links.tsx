@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { ExternalLink } from "@/components/ui/external-link";
+import { GitHubMark } from "@/components/ui/github-mark";
+import { DocumentIcon } from "@/components/ui/interface-icons";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import type { Project, Resolved } from "@/content";
 import { Link } from "@/i18n/navigation";
-import { ExternalLink } from "./external-link";
-import { GitHubMark } from "./github-mark";
-import { DocumentIcon } from "./interface-icons";
-import { PixelIcon } from "./pixel-icon";
 
 type Props = { project: Resolved<Project> };
 export function Destination({

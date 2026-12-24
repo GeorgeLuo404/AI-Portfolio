@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { AskLink } from "./chat/ask-link";
-import { PixelIcon } from "./pixel-icon";
+import { AskLink } from "@/components/chat/ask-link";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { SectionLinks } from "./section-links";
 
 // Phones only: a menu button, and a sheet that drops below the header.

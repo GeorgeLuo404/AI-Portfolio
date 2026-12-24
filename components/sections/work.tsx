@@ -1,17 +1,17 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { AsciiScene } from "@/components/artwork/ascii-art";
+import { Destination, ProjectLinks } from "@/components/projects/project-links";
+import { ProjectPrefetch } from "@/components/projects/project-prefetch";
+import { ProjectShot } from "@/components/projects/project-shot";
+import { ExternalLink } from "@/components/ui/external-link";
+import { GitHubMark } from "@/components/ui/github-mark";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { Link } from "@/i18n/navigation";
 import type { SceneName } from "@/lib/ascii/scenes";
 import { screenshotSizes } from "@/lib/image-widths";
-import { AsciiScene } from "../ascii-art";
-import { ExternalLink } from "../external-link";
-import { GitHubMark } from "../github-mark";
-import { PixelIcon } from "../pixel-icon";
-import { Destination, ProjectLinks } from "../project-links";
-import { ProjectPrefetch } from "../project-prefetch";
-import { ProjectShot } from "../project-shot";
 
 // Without a screenshot, a project's well shows one of these objects.
 const OBJECTS: SceneName[] = ["orbit", "cube", "slabs"];

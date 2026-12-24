@@ -1,10 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
+import { AskLink } from "@/components/chat/ask-link";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Link, usePathname } from "@/i18n/navigation";
-import { AskLink } from "./chat/ask-link";
 import { LangSwitch } from "./lang-switch";
 import { MobileMenu } from "./mobile-menu";
-import { PixelIcon } from "./pixel-icon";
 import { closingChat, useReadingPosition } from "./reading-position";
 import { SectionLinks } from "./section-links";
 import { ThemeToggle } from "./theme-toggle";

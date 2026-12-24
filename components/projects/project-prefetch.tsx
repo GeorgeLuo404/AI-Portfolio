@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useCanPrefetch } from "./prefetch";
+import { useCanPrefetch } from "@/components/layout/prefetch";
 
 // One route brings in the gallery code shared by all projects. Let Next
 // handle visible links and use the actual localized URL for the early one.

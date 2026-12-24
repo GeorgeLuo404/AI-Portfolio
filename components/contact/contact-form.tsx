@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { PixelIcon } from "./pixel-icon";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 
 type Status = "ready" | "sending" | "sent" | "invalid" | "busy" | "error";
 

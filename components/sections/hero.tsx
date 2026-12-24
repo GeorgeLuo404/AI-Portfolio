@@ -1,11 +1,11 @@
 import { useLocale, useTranslations } from "next-intl";
+import { KoiFigure } from "@/components/artwork/koi-figure";
+import { TwinStage } from "@/components/chat/twin-stage";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { stillKoi } from "@/lib/koi/engine";
 import { POSTER_COLS, POSTER_ROWS } from "@/lib/koi/grid";
-import { KoiFigure } from "../koi-figure";
-import { PixelIcon } from "../pixel-icon";
-import { TwinStage } from "../twin-stage";
 
 // The hero, on the grid measured from its own headline: "AI / Web Engineer"
 // in giant type, three chips in a staircase, the intro with the logo mark in

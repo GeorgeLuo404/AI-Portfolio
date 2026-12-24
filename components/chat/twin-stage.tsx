@@ -1,5 +1,5 @@
-import { TwinWindow } from "./chat/twin-window";
-import { PixelIcon } from "./pixel-icon";
+import { PixelIcon } from "@/components/ui/pixel-icon";
+import { TwinWindow } from "./twin-window";
 
 type Room = { win: number; top: number; panel: number; signal: number };
 

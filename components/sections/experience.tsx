@@ -1,11 +1,11 @@
 import { useLocale, useTranslations } from "next-intl";
+import { ExternalLink } from "@/components/ui/external-link";
+import { GitHubMark } from "@/components/ui/github-mark";
+import { DocumentIcon, LinkedInMark } from "@/components/ui/interface-icons";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
-import { ExternalLink } from "../external-link";
-import { GitHubMark } from "../github-mark";
-import { DocumentIcon, LinkedInMark } from "../interface-icons";
-import { PixelIcon } from "../pixel-icon";
-import { RoleList } from "../role-list";
-import { type RoleRow, timeline } from "../role-timeline";
+import { RoleList } from "./role-list";
+import { type RoleRow, timeline } from "./role-timeline";
 
 export function Experience({ education = false }: { education?: boolean }) {
   const t = useTranslations("experience");

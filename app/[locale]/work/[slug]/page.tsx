@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Gallery } from "@/components/gallery";
-import { Jellyfish } from "@/components/jellyfish";
-import { PixelIcon } from "@/components/pixel-icon";
-import { ProjectLinks } from "@/components/project-links";
+import { Jellyfish } from "@/components/artwork/jellyfish";
+import { Gallery } from "@/components/projects/gallery";
+import { ProjectLinks } from "@/components/projects/project-links";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { content, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { alternates } from "@/i18n/alternates";

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ChatShortcut } from "@/components/chat/ask-link";
-import { Footer } from "@/components/footer";
+import { Footer } from "@/components/layout/footer";
 import { Contact } from "@/components/sections/contact";
 import { Experience } from "@/components/sections/experience";
 import { Hero } from "@/components/sections/hero";

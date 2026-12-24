@@ -10,7 +10,7 @@ import { COLS } from "./grid";
 // outline, circling each other clockwise like a yin-yang, inside a brushed
 // ring that turns with them.
 // This file holds no DOM code, so the server can draw the footer's still
-// pair while the site builds, and `components/koi-figure.tsx` animates the
+// pair while the site builds, and `components/artwork/koi-figure.tsx` animates the
 // hero's pair in the browser.
 //
 // The koi are drawn from scratch. George's reference images set the mood

@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
+import { StillKoi } from "@/components/artwork/ascii-art";
+import { ContactForm } from "@/components/contact/contact-form";
+import { ExternalLink } from "@/components/ui/external-link";
 import { getContent } from "@/content";
 import { paperPlane } from "@/lib/ascii/plane";
 import { contactConfig } from "@/lib/contact/config";
-import { StillKoi } from "./ascii-art";
-import { ContactForm } from "./contact-form";
-import { ExternalLink } from "./external-link";
 import { LangSwitch } from "./lang-switch";
 
 const SECTIONS = ["skills", "work", "experience", "contact"] as const;

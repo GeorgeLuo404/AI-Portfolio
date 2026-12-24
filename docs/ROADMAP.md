@@ -21,6 +21,7 @@
 | T37 Project images, font loading and network testing | Complete | `checkpoint/t37` |
 | T38 Homepage delivery and first project navigation | Complete | `checkpoint/t38` |
 | T39 Hero headline typography | Complete | `checkpoint/t39` |
+| T40 Codebase cleanup and organization | In progress | `refactor/t40-codebase-cleanup` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -36,7 +37,7 @@
 
 **T32** prepares the return route after leaving home. Galleries reuse decoded homepage previews, cancel abandoned zoom requests and provide a direct image link before React is ready.
 
-**T33** restores Next.js prefetching for visible links and cacheable stylesheets. The [connection check](../components/prefetch.ts) skips route prefetching on Data Saver and 2G and resumes when conditions improve. Logo sheets load early at low priority. Galleries prepare the second screenshot and show loading feedback when no preview is available.
+**T33** restores Next.js prefetching for visible links and cacheable stylesheets. The [connection check](../components/layout/prefetch.ts) skips route prefetching on Data Saver and 2G and resumes when conditions improve. Logo sheets load early at low priority. Galleries prepare the second screenshot and show loading feedback when no preview is available.
 
 **T34** includes the small chat styles in the shared stylesheet so prefetching chat no longer preloads a separate CSS file. Chat JavaScript stays route-specific.
 

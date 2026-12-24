@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { src } from "@/generated/marks/koi.json";
 import { cappedLoader } from "@/lib/image-widths";
 import type { Art } from "@/lib/koi/engine";
 import { POSTER_ROWS } from "@/lib/koi/grid";
 import type { Caption, createPlayer } from "@/lib/koi/player";
-import { PixelIcon } from "./pixel-icon";
 
 // Both views draw the same koi and ripples. Only the hero loads a photo.
 // Pause off screen and in a hidden tab, and hold still with reduced motion.

@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
+import { useCanPrefetch } from "@/components/layout/prefetch";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import {
   cappedLoader,
   galleryQuality,
@@ -11,8 +13,6 @@ import {
   screenshotSizes,
   secondarySizes,
 } from "@/lib/image-widths";
-import { PixelIcon } from "./pixel-icon";
-import { useCanPrefetch } from "./prefetch";
 import { projectPreviews } from "./project-previews";
 
 type Slide = SiteImage & {
