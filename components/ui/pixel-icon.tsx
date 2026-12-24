@@ -95,24 +95,6 @@ const ICONS = {
     "..###..",
     "...#...",
   ],
-  plus: [
-    "...#...",
-    "...#...",
-    "...#...",
-    "#######",
-    "...#...",
-    "...#...",
-    "...#...",
-  ],
-  minus: [
-    ".......",
-    ".......",
-    ".......",
-    "#######",
-    ".......",
-    ".......",
-    ".......",
-  ],
   spark: [
     "....#....",
     ".#..#..#.",
@@ -131,16 +113,6 @@ const ICONS = {
     "#######",
     ".....#.",
     "....#..",
-    "...#...",
-  ],
-  // Send, pointing up: the chat's question goes up into the log.
-  up: [
-    "...#...",
-    "..###..",
-    ".#.#.#.",
-    "#..#..#",
-    "...#...",
-    "...#...",
     "...#...",
   ],
   copy: [
@@ -191,7 +163,7 @@ const ICONS = {
   ],
 } as const;
 
-export type PixelIconName = keyof typeof ICONS;
+type PixelIconName = keyof typeof ICONS;
 
 export function PixelIcon({
   name,

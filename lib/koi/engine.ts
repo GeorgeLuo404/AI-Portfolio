@@ -10,7 +10,7 @@ import { COLS } from "./grid";
 // outline, circling each other clockwise like a yin-yang, inside a brushed
 // ring that turns with them.
 // This file holds no DOM code, so the server can draw the footer's still
-// pair while the site builds, and `components/koi-figure.tsx` animates the
+// pair while the site builds, and `components/artwork/koi-figure.tsx` animates the
 // hero's pair in the browser.
 //
 // The koi are drawn from scratch. George's reference images set the mood
@@ -286,9 +286,9 @@ function pointAt(pts: Point[], l: number) {
  * A grid of character cells. Positions are in units with y up and the
  * ring's center in the middle of the grid; `s` is one unit in em.
  */
-export type Field = ReturnType<typeof makeField>;
+type Field = ReturnType<typeof makeField>;
 
-export function makeField(cols: number, rows: number) {
+function makeField(cols: number, rows: number) {
   const w = cols * CELL_W;
   const s = 0.47 * Math.min(w, rows);
   const n = cols * rows;
@@ -718,7 +718,7 @@ type Scene = {
   ripples?: boolean;
 };
 
-export type Frame = {
+type Frame = {
   text: string;
   /** Row, starting column and length of each strip of opaque water. */
   mask: number[];

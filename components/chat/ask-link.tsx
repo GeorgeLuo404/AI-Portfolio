@@ -1,9 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
+import { openingChat } from "@/components/layout/reading-position";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Link, usePathname } from "@/i18n/navigation";
-import { PixelIcon } from "../pixel-icon";
-import { openingChat } from "../reading-position";
 import { useTwin } from "./chat-provider";
 
 // "Ask my AI twin": a link to the chat page. While the chat is off, it goes

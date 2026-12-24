@@ -2,11 +2,11 @@
 
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState, useTransition } from "react";
+import { canPrefetch } from "@/components/layout/prefetch";
+import { RouteFeedback } from "@/components/layout/route-feedback";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
-import { PixelIcon } from "../pixel-icon";
-import { canPrefetch } from "../prefetch";
-import { RouteFeedback } from "../route-feedback";
 import { useTwin } from "./chat-provider";
 import { Suggestions } from "./suggestions";
 

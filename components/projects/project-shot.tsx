@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useCanPrefetch } from "@/components/layout/prefetch";
 import { previewLoader, previewQuality } from "@/lib/image-widths";
-import { useCanPrefetch } from "./prefetch";
 import { projectPreviews } from "./project-previews";
 
 export function ProjectShot({

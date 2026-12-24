@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import { AsciiScene } from "@/components/artwork/ascii-art";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
 import sheet from "@/generated/marks/tools.svg";
-import { AsciiScene } from "../ascii-art";
-import { PixelIcon } from "../pixel-icon";
 
 // Center the display stack above the grid of tools.
 // The words are English graphics, solved against the grid, so on the Chinese

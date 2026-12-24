@@ -1,10 +1,10 @@
 import { useLocale, useTranslations } from "next-intl";
+import { AsciiScene } from "@/components/artwork/ascii-art";
+import { AskLink } from "@/components/chat/ask-link";
+import { WeChat } from "@/components/contact/wechat";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
 import { contactConfig } from "@/lib/contact/config";
-import { AsciiScene } from "../ascii-art";
-import { AskLink } from "../chat/ask-link";
-import { PixelIcon } from "../pixel-icon";
-import { WeChat } from "../wechat";
 
 // Contact panel: the question in braces over faint pond ripples, a
 // line on how to get in touch, and buttons to email, copy the WeChat ID, or

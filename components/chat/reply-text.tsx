@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import { ExternalLink } from "@/components/ui/external-link";
 import { Link } from "@/i18n/navigation";
-import { ExternalLink } from "../external-link";
 
 // A reply's text with its links made clickable. The twin writes links in
 // Markdown, [label](href), and may also write a bare URL or the email

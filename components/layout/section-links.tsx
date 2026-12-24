@@ -1,7 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
-
-const sections = ["skills", "work", "experience", "contact"] as const;
+import { sections } from "./sections";
 
 export function SectionLinks(props: {
   className: string;

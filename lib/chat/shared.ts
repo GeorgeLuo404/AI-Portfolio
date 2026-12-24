@@ -5,7 +5,7 @@ import type { UIMessage } from "ai";
 // replace this one.
 
 /** Set on the twin's reply when it declined an off-topic question. */
-export type TwinMetadata = { declined?: boolean };
+type TwinMetadata = { declined?: boolean };
 
 export type TwinMessage = UIMessage<TwinMetadata>;
 
@@ -13,7 +13,7 @@ export type TwinMessage = UIMessage<TwinMetadata>;
 export const MAX_QUESTION = 500;
 
 /** How many recent messages go to the model, the new question included. */
-export const MAX_HISTORY = 12;
+const MAX_HISTORY = 12;
 
 export function recentMessages<T>(messages: readonly T[]): T[] {
   return messages.slice(-MAX_HISTORY);

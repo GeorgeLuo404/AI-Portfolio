@@ -2,8 +2,8 @@
 
 import { createNavigation } from "next-intl/navigation";
 import type { ComponentProps } from "react";
-import { useCanPrefetch } from "@/components/prefetch";
-import { LinkFeedback } from "@/components/route-feedback";
+import { useCanPrefetch } from "@/components/layout/prefetch";
+import { LinkFeedback } from "@/components/layout/route-feedback";
 import { routing } from "./routing";
 
 const navigation = createNavigation(routing);

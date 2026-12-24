@@ -10,14 +10,14 @@ import {
   useRef,
   useState,
 } from "react";
+import { KoiFigure } from "@/components/artwork/koi-figure";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { KEEP_MESSAGES, restoreChat } from "@/lib/chat/session";
 import {
   MAX_QUESTION,
   recentMessages,
   type TwinMessage,
 } from "@/lib/chat/shared";
-import { KoiFigure } from "../koi-figure";
-import { PixelIcon } from "../pixel-icon";
 import { PENDING_KEY } from "./chat-provider";
 import { ReplyText } from "./reply-text";
 import { Suggestions } from "./suggestions";

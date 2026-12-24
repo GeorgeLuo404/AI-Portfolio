@@ -7,6 +7,7 @@ import { projects } from "./projects";
 import { skills, toolbox } from "./skills";
 import type { Content, Localized } from "./types";
 
+export { featuredProjects } from "./projects";
 export type * from "./types";
 
 export const content: Content = {

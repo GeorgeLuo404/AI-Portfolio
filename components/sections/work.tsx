@@ -1,39 +1,14 @@
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { getContent } from "@/content";
+import { Destination, ProjectLinks } from "@/components/projects/project-links";
+import { ProjectPrefetch } from "@/components/projects/project-prefetch";
+import { ProjectShot } from "@/components/projects/project-shot";
+import { ExternalLink } from "@/components/ui/external-link";
+import { GitHubMark } from "@/components/ui/github-mark";
+import { PixelIcon } from "@/components/ui/pixel-icon";
+import { featuredProjects, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { Link } from "@/i18n/navigation";
-import type { SceneName } from "@/lib/ascii/scenes";
 import { screenshotSizes } from "@/lib/image-widths";
-import { AsciiScene } from "../ascii-art";
-import { ExternalLink } from "../external-link";
-import { GitHubMark } from "../github-mark";
-import { PixelIcon } from "../pixel-icon";
-import { Destination, ProjectLinks } from "../project-links";
-import { ProjectPrefetch } from "../project-prefetch";
-import { ProjectShot } from "../project-shot";
-
-// Without a screenshot, a project's well shows one of these objects.
-const OBJECTS: SceneName[] = ["orbit", "cube", "slabs"];
-
-// A screen in a project's well: the screenshot, filling the well,
-// or a smaller one with an object in characters. Plain, as in the concept:
-// the page color on the well, with no frame.
-function Screen({
-  object = false,
-  children,
-}: {
-  object?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={`w-full bg-bg ${object ? "max-w-[480px] px-[22px] py-[18px]" : "max-w-[800px]"}`}
-    >
-      {children}
-    </div>
-  );
-}
 
 // The heading, in Archivo 500 like the skills stack: "Selected" over "Work",
 // which hangs from the stem of the T. The D of "Selected" ends on L3. On
@@ -98,7 +73,7 @@ export function Work() {
   const t = useTranslations("work");
   const locale = useLocale();
   const { projects: all, contact } = getContent(locale);
-  const projects = all.filter((project) => project.featured);
+  const projects = featuredProjects(all);
   return (
     <section id="work" aria-labelledby="work-title">
       <div className="frame pb-[120px]">
@@ -107,7 +82,6 @@ export function Work() {
         <ProjectPrefetch />
         {projects.map((project, n) => {
           const flip = n % 2 === 1;
-          const object = OBJECTS[n % OBJECTS.length];
           return (
             <article
               id={`project-${project.id}`}
@@ -152,29 +126,25 @@ export function Work() {
               <div
                 className={`col-span-full row-start-2 grid place-items-center self-start bg-well p-4 sm:p-10 lg:row-start-1 ${flip ? "lg:col-1" : "lg:col-3"}`}
               >
-                <Screen object={!project.image}>
-                  {project.image ? (
-                    <Destination
-                      project={project}
-                      className="shot relative block"
-                    >
-                      <ProjectShot
-                        {...images[project.image.src]}
-                        alt={project.image.alt}
-                        sizes={
-                          flip
-                            ? "(min-width: 1440px) 439px, (min-width: 1024px) 29vw, (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"
-                            : screenshotSizes
-                        }
-                      />
-                      <span className="absolute top-0 right-0 grid size-8 place-items-center bg-signal text-white">
-                        <PixelIcon name="external" size={12} />
-                      </span>
-                    </Destination>
-                  ) : (
-                    <AsciiScene scene={object} />
-                  )}
-                </Screen>
+                <div className="w-full bg-bg max-w-[800px]">
+                  <Destination
+                    project={project}
+                    className="shot relative block"
+                  >
+                    <ProjectShot
+                      {...images[project.image.src]}
+                      alt={project.image.alt}
+                      sizes={
+                        flip
+                          ? "(min-width: 1440px) 439px, (min-width: 1024px) 29vw, (min-width: 640px) calc(100vw - 128px), calc(100vw - 64px)"
+                          : screenshotSizes
+                      }
+                    />
+                    <span className="absolute top-0 right-0 grid size-8 place-items-center bg-signal text-white">
+                      <PixelIcon name="external" size={12} />
+                    </span>
+                  </Destination>
+                </div>
               </div>
             </article>
           );

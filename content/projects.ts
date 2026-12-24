@@ -426,3 +426,12 @@ export const projects: readonly Project[] = [
     },
   },
 ];
+
+/** Keep the same selection and order before and after localization. */
+export function featuredProjects<T extends { featured?: boolean }>(
+  items: readonly T[],
+) {
+  return items.filter(
+    (item): item is T & { featured: true } => item.featured === true,
+  );
+}

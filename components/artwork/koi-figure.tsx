@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { src } from "@/generated/marks/koi.json";
 import { cappedLoader } from "@/lib/image-widths";
 import type { Art } from "@/lib/koi/engine";
 import { POSTER_ROWS } from "@/lib/koi/grid";
 import type { Caption, createPlayer } from "@/lib/koi/player";
-import { PixelIcon } from "./pixel-icon";
 
 // Both views draw the same koi and ripples. Only the hero loads a photo.
 // Pause off screen and in a hidden tab, and hold still with reduced motion.
@@ -56,21 +56,21 @@ export function KoiFigure({
     let disposed = false;
     let release: (() => void) | undefined;
     // Reuse the early module and the running canvas without restarting the swim.
-    const module: Promise<typeof import("@/lib/koi/browser")> = import(
-      /* webpackIgnore: true */ src
-    );
-    module
-      .then(({ mount, unmount }) => {
+    async function connect(canvas: HTMLCanvasElement) {
+      try {
+        const { mount, unmount }: typeof import("@/lib/koi/browser") =
+          await import(/* webpackIgnore: true */ src);
         if (disposed) return;
         const current = mount(canvas);
         release = () => unmount(canvas);
         player.current = current;
         current.setThinking(fast.current);
         current.subscribe(setCaption);
-      })
-      .catch(() => {
+      } catch {
         // An unreachable module leaves the poster and the direct photo toggle.
-      });
+      }
+    }
+    void connect(canvas);
     return () => {
       disposed = true;
       release?.();

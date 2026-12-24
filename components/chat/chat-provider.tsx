@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, type ReactNode, useContext } from "react";
+import { openingChat } from "@/components/layout/reading-position";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { MAX_QUESTION } from "@/lib/chat/shared";
-import { openingChat } from "../reading-position";
 
 // What every page needs to know about the AI twin: whether it's switched on,
 // the email to offer while it's off, and a way to ask it something. The

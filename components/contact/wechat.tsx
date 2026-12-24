@@ -2,10 +2,10 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/components/ui/copy-button";
+import { WeChatMark } from "@/components/ui/interface-icons";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import qr from "@/public/wechat-qr.svg";
-import { CopyButton } from "./copy-button";
-import { WeChatMark } from "./interface-icons";
-import { PixelIcon } from "./pixel-icon";
 
 export function WeChat({ id }: { id: string }) {
   const t = useTranslations("contact");

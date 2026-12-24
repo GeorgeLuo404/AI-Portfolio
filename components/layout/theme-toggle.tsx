@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useLayoutEffect, useState } from "react";
-import { PixelIcon } from "./pixel-icon";
+import { PixelIcon } from "@/components/ui/pixel-icon";
 import { applySavedTheme } from "./theme";
 
 // The page follows the system setting until someone picks a theme here, and

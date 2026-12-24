@@ -394,7 +394,7 @@
     border: 0;
   }
 
-  /* Buttons: signal, line, light, and ghost. */
+  /* Signal and outline buttons. */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -466,17 +466,6 @@
 
   .btn-line {
     border-color: var(--fg);
-  }
-
-  /* Light stays white with the light theme's blue, even on dark panels. */
-  .btn-light {
-    color: #1b2bff;
-    background: #fff;
-  }
-
-  .btn-ghost {
-    padding-inline: 4px;
-    color: var(--signal-text);
   }
 
   /* A grid line through a section, at L1, L2, or L3. */

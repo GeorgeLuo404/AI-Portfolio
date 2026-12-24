@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Gallery } from "@/components/gallery";
-import { Jellyfish } from "@/components/jellyfish";
-import { PixelIcon } from "@/components/pixel-icon";
-import { ProjectLinks } from "@/components/project-links";
-import { content, getContent } from "@/content";
+import { Jellyfish } from "@/components/artwork/jellyfish";
+import { Gallery } from "@/components/projects/gallery";
+import { ProjectLinks } from "@/components/projects/project-links";
+import { PixelIcon } from "@/components/ui/pixel-icon";
+import { content, featuredProjects, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
@@ -13,21 +13,17 @@ import { routing } from "@/i18n/routing";
 
 type Props = PageProps<"/[locale]/work/[slug]">;
 export function generateStaticParams() {
-  return content.projects
-    .filter((p) => p.featured)
-    .map(({ id }) => ({ slug: id }));
+  return featuredProjects(content.projects).map(({ id }) => ({ slug: id }));
 }
 async function resolveProject(params: Props["params"]) {
   const { locale, slug } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   const { profile, projects } = getContent(locale);
-  const list = projects.filter((p) => p.featured);
+  const list = featuredProjects(projects);
   const project = list.find((p) => p.id === slug);
-  if (!project?.study || !project.image) notFound();
+  if (!project) notFound();
   return {
     project,
-    study: project.study,
-    image: project.image,
     profile,
     next: list[(list.indexOf(project) + 1) % list.length],
   };
@@ -41,7 +37,8 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function ProjectPage({ params }: Props) {
-  const { project, study, image, next } = await resolveProject(params);
+  const { project, next } = await resolveProject(params);
+  const { study, image } = project;
   const t = await getTranslations("work");
   return (
     <main>
@@ -99,7 +96,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="case-next">
           <Link href={`/work/${next.id}`}>
             <span>{t("next")}</span>
-            <strong>{next.study?.name ?? next.title}</strong>
+            <strong>{next.study.name ?? next.title}</strong>
             <PixelIcon name="send" size={18} />
           </Link>
         </div>
