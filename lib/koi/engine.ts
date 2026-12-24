@@ -286,9 +286,9 @@ function pointAt(pts: Point[], l: number) {
  * A grid of character cells. Positions are in units with y up and the
  * ring's center in the middle of the grid; `s` is one unit in em.
  */
-export type Field = ReturnType<typeof makeField>;
+type Field = ReturnType<typeof makeField>;
 
-export function makeField(cols: number, rows: number) {
+function makeField(cols: number, rows: number) {
   const w = cols * CELL_W;
   const s = 0.47 * Math.min(w, rows);
   const n = cols * rows;
@@ -718,7 +718,7 @@ type Scene = {
   ripples?: boolean;
 };
 
-export type Frame = {
+type Frame = {
   text: string;
   /** Row, starting column and length of each strip of opaque water. */
   mask: number[];

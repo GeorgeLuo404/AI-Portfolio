@@ -56,21 +56,21 @@ export function KoiFigure({
     let disposed = false;
     let release: (() => void) | undefined;
     // Reuse the early module and the running canvas without restarting the swim.
-    const module: Promise<typeof import("@/lib/koi/browser")> = import(
-      /* webpackIgnore: true */ src
-    );
-    module
-      .then(({ mount, unmount }) => {
+    async function connect(canvas: HTMLCanvasElement) {
+      try {
+        const { mount, unmount }: typeof import("@/lib/koi/browser") =
+          await import(/* webpackIgnore: true */ src);
         if (disposed) return;
         const current = mount(canvas);
         release = () => unmount(canvas);
         player.current = current;
         current.setThinking(fast.current);
         current.subscribe(setCaption);
-      })
-      .catch(() => {
+      } catch {
         // An unreachable module leaves the poster and the direct photo toggle.
-      });
+      }
+    }
+    void connect(canvas);
     return () => {
       disposed = true;
       release?.();

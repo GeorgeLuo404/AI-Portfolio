@@ -6,8 +6,7 @@ import { getContent } from "@/content";
 import { paperPlane } from "@/lib/ascii/plane";
 import { contactConfig } from "@/lib/contact/config";
 import { LangSwitch } from "./lang-switch";
-
-const SECTIONS = ["skills", "work", "experience", "contact"] as const;
+import { sections } from "./sections";
 
 // The email form and plane share the name grid. Without mail configured,
 // keep the original name and still koi.
@@ -85,7 +84,7 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
             <a href="#top" className="text-fg hover:text-signal-text">
               {t("home")}
             </a>
-            {SECTIONS.map((id) => (
+            {sections.map((id) => (
               <span key={id}>
                 <span aria-hidden="true" className="ml-1.5 font-extralight">
                   /

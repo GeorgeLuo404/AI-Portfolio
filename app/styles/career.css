@@ -206,9 +206,6 @@
 .exp__chip {
   line-height: 16px;
 }
-.exp__body {
-  margin-top: 32px;
-}
 @media (min-width: 640px) and (max-width: 1023px) {
   .exp__aside {
     padding-left: calc(var(--L3) + 12px);
