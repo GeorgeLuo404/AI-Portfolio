@@ -22,6 +22,7 @@
 | T38 Homepage delivery and first project navigation | Complete | `checkpoint/t38` |
 | T39 Hero headline typography | Complete | `checkpoint/t39` |
 | T40 Codebase cleanup and organization | Complete | `checkpoint/t40` |
+| T41 Chat and gallery refactor | Local review | `refactor/t41-chat-gallery` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -52,6 +53,8 @@
 **T39** embeds the hero's Archivo characters in the stylesheet so the headline can render while the full font downloads. The local panel checks the rendered font separately from changes in text width.
 
 **T40** groups components by feature and simplifies localized routes. Featured projects require a preview and case study. Run `pnpm test` for all offline tests.
+
+**T41** separates chat session handling, message rendering and composition. The gallery and lightbox share preview rendering and a single slide selection.
 
 ## Current decisions
 
