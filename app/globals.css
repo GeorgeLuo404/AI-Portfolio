@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fonts/archivo-hero.css";
 @import "./styles/site.css";
 @import "./styles/work.css";
 @import "./styles/skills.css";
@@ -333,6 +334,12 @@
     letter-spacing: var(--tracking-display);
     text-transform: uppercase;
     white-space: nowrap;
+  }
+
+  /* The nested spans also match :lang(en), including the light slash. */
+  #hero-title .display,
+  #hero-title .display span {
+    font-family: "Archivo Hero", var(--font-archivo), sans-serif;
   }
 
   /* Section headings in a staircase, such as "Selected work": Archivo 500,

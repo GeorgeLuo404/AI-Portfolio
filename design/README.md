@@ -47,7 +47,7 @@ When display words or font metrics change, measure the glyph edges at the actual
 
 - Use `bg`, `fg`, `panel`, `well`, `rule`, `muted` and `dot` from [the theme tokens](../app/globals.css). Use `signal` for large type and fills, and `signal-text` for small blue text. In dark mode these are `#4352ff` and `#6874ff`. Follow the system theme until the visitor chooses one.
 - Keep [fonts and OFL notices](../app/fonts/) together. Archivo sets the Latin grid, JetBrains Mono draws ASCII and terminal text, and the Noto Sans SC 900 subset covers Chinese headings. Check new Chinese heading characters against the subset, including Education.
-- Archivo uses optional display to prevent late swaps. Check the [local fallback metrics](../app/globals.css) with a delayed font response when changing the headline.
+- The hero uses an [embedded Archivo subset](../app/fonts/archivo-hero.css). Regenerate it for new uppercase letters or a font update, keeping the thin slash. Test both locales with the full Archivo file blocked. Other Latin text still uses optional display and [local fallback metrics](../app/globals.css).
 - Keep the English headline as a graphic in both languages. Supply a localized accessible heading. On Chinese sections, pair each English display graphic (`aria-hidden`, `lang="en"`) with a Chinese `h2`. Use `zh-CN`, system body fonts and the Chinese line heights. Avoid negative tracking on Chinese text.
 - The header aligns EN at 16px and 中文 at 12px, raised 1px. Both appear about 11px tall. Keep form fields at least 16px on iOS.
 
