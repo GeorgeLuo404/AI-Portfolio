@@ -21,7 +21,7 @@
 | T37 Project images, font loading and network testing | Complete | `checkpoint/t37` |
 | T38 Homepage delivery and first project navigation | Complete | `checkpoint/t38` |
 | T39 Hero headline typography | Complete | `checkpoint/t39` |
-| T40 Codebase cleanup and organization | Local review | `refactor/t40-codebase-cleanup` |
+| T40 Codebase cleanup and organization | Complete | `checkpoint/t40` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
