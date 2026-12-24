@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { profile } from "../content/profile";
-import { projects } from "../content/projects";
+import { featuredProjects, projects } from "../content/projects";
 import { toolbox } from "../content/skills";
 
 // Static imports give these files content hashes and immutable caching.
@@ -10,20 +10,21 @@ export async function buildMarks() {
   await mkdir(dir, { recursive: true });
   // Keep content paths usable by sharp and the AI twin. Resolve them to
   // Next's content-hashed static imports only when rendering the pages.
+  const featured = featuredProjects(projects);
   const paths = [
     ...new Set([
       profile.photo.src,
-      ...projects.flatMap((p) => [
-        ...(p.image ? [p.image.src] : []),
-        ...(p.study?.extra ?? []).map((item) => item.src),
+      ...featured.flatMap((p) => [
+        p.image.src,
+        ...(p.study.extra ?? []).map((item) => item.src),
       ]),
     ]),
   ];
   // Embed a tiny preview only in the detail route for each extra slide.
   // It can be shown immediately even when the image request takes seconds.
   const thumbnails = new Map<string, string>();
-  for (const project of projects) {
-    for (const slide of project.study?.extra ?? []) {
+  for (const project of featured) {
+    for (const slide of project.study.extra ?? []) {
       const thumb = await sharp(`public${slide.src}`)
         .resize({ width: 224, withoutEnlargement: true })
         .webp({ quality: 48 })

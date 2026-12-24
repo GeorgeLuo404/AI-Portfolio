@@ -29,22 +29,12 @@ export type Profile = {
   photo: { src: string; alt: Localized };
 };
 
-export type Project = {
+type BaseProject = {
   /** Used for anchors and image paths. */
   id: string;
   start: YearMonth;
   /** Leave out while the project is still going. */
   end?: YearMonth;
-  featured?: boolean;
-  study?: {
-    name?: Localized;
-    kind: Localized;
-    span: Localized;
-    caption: Localized;
-    extra?: readonly { src: string; caption: Localized; alt: Localized }[];
-    bullets: readonly Localized[];
-    details: readonly Localized[];
-  };
   title: Localized;
   /** One sentence on what the project is and does. */
   summary: Localized;
@@ -54,13 +44,27 @@ export type Project = {
   notes?: readonly Localized[];
   stack: readonly string[];
   links: { live?: string; mobile?: string; source?: string };
-  /**
-   * A desktop screenshot in `public/`, shown as pixel art in the project's
-   * well, with the real one on hover. Without a screenshot, the well shows
-   * an ASCII object. Strip a screenshot's metadata first.
-   */
-  image?: { src: string; alt: Localized };
 };
+
+export type FeaturedProject = BaseProject & {
+  featured: true;
+  /** Desktop screenshot in public/ with metadata stripped. */
+  image: { src: string; alt: Localized };
+  study: {
+    name?: Localized;
+    kind: Localized;
+    span: Localized;
+    caption: Localized;
+    extra?: readonly { src: string; caption: Localized; alt: Localized }[];
+    bullets: readonly Localized[];
+    details: readonly Localized[];
+  };
+};
+
+/** Extra context for the AI twin, without a public case study. */
+export type AdditionalProject = BaseProject & { featured?: false };
+
+export type Project = FeaturedProject | AdditionalProject;
 
 export type SkillArea = {
   id: string;

@@ -50,21 +50,11 @@ function torus(p: Vec, major: number, minor: number) {
   return Math.hypot(Math.hypot(p[0], p[2]) - major, p[1]) - minor;
 }
 
-// A sphere with a thin ring, standing in for the AI twin project.
 const orbit: Sdf = (p) =>
   Math.min(sphere(p, 0.48), torus(rotZ(rotX(p, 1.2), 0.32), 0.78, 0.06));
 
 const cube: Sdf = (p) =>
   roundBox(rotX(rotY(p, 0.62), 0.48), [0.42, 0.42, 0.42], 0.05);
-
-const slabs: Sdf = (p) => {
-  const q = rotX(rotY(p, 0.7), 0.5);
-  let d = Number.POSITIVE_INFINITY;
-  for (const y of [-0.34, 0, 0.34]) {
-    d = Math.min(d, roundBox(sub(q, [0, y, 0]), [0.55, 0.07, 0.4], 0.04));
-  }
-  return d;
-};
 
 const ring: Sdf = (p) => torus(rotZ(rotX(p, 1.05), 0.35), 0.66, 0.27);
 
@@ -199,7 +189,6 @@ const SCENES = {
   ripples: { cols: 240, rows: 40, draw: () => renderRipples(240, 40) },
   orbit: { cols: 72, rows: 30, draw: () => renderObject(orbit, 72, 30, 2.15) },
   cube: { cols: 72, rows: 30, draw: () => renderObject(cube, 72, 30, 2.15) },
-  slabs: { cols: 72, rows: 30, draw: () => renderObject(slabs, 72, 30, 2.15) },
   ring: { cols: 96, rows: 40, draw: () => renderObject(ring, 96, 40, 2.1) },
 };
 
