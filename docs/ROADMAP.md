@@ -19,6 +19,7 @@
 | T35 Reduce project image and initial JavaScript downloads | Complete | `checkpoint/t35` |
 | T36 Stabilize previews, icons and headline typography | Complete | `checkpoint/t36` |
 | T37 Project images, font loading and network testing | Complete | `checkpoint/t37` |
+| T38 Homepage delivery and first project navigation | Complete | `checkpoint/t38` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -43,6 +44,8 @@
 **T36** loads new screenshots near the viewport and shows previously loaded previews immediately on return. Small interface icons render inline. The WeChat button prepares its QR code nearby, and the headline keeps its first visible font on slow connections.
 
 **T37** starts low-priority previews as projects approach, caps zoom images at 1920px and removes the monospace font preload. The local test panel measures early taps, rotates the first project and identifies cached script reuse. Carrier performance remains unverified.
+
+**T38** prepares timeline dates and positions at build time and prefetches one approaching project route to load the shared gallery script earlier. Chat prefetching and the cacheable stylesheet stay unchanged. The local panel waits for React to enable the contact form before testing the theme button.
 
 ## Current decisions
 

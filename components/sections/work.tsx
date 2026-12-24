@@ -10,6 +10,7 @@ import { ExternalLink } from "../external-link";
 import { GitHubMark } from "../github-mark";
 import { PixelIcon } from "../pixel-icon";
 import { Destination, ProjectLinks } from "../project-links";
+import { ProjectPrefetch } from "../project-prefetch";
 import { ProjectShot } from "../project-shot";
 
 // Without a screenshot, a project's well shows one of these objects.
@@ -103,6 +104,7 @@ export function Work() {
       <div className="frame pb-[120px]">
         <span aria-hidden="true" className="vline left-(--L3) max-lg:hidden" />
         <Head />
+        <ProjectPrefetch />
         {projects.map((project, n) => {
           const flip = n % 2 === 1;
           const object = OBJECTS[n % OBJECTS.length];
@@ -123,6 +125,7 @@ export function Work() {
                 <h3 className="text-[24px] leading-[1.15] font-medium tracking-[-0.02em] sm:text-[26px] lg:text-[30px]">
                   <Link
                     className="hover:text-signal-text"
+                    data-project-detail=""
                     href={`/work/${project.id}`}
                   >
                     {project.title}

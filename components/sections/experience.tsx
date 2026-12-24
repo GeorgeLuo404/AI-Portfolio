@@ -4,7 +4,9 @@ import { ExternalLink } from "../external-link";
 import { GitHubMark } from "../github-mark";
 import { DocumentIcon, LinkedInMark } from "../interface-icons";
 import { PixelIcon } from "../pixel-icon";
-import { RoleList, type RoleRow } from "../role-list";
+import { RoleList } from "../role-list";
+import { type RoleRow, timeline } from "../role-timeline";
+
 export function Experience({ education = false }: { education?: boolean }) {
   const t = useTranslations("experience");
   const locale = useLocale();
@@ -102,7 +104,7 @@ export function Experience({ education = false }: { education?: boolean }) {
             <p>{t(education ? "study" : "aside")}</p>
           </div>
         </div>
-        <RoleList titleId={titleId} rows={rows} />
+        <RoleList titleId={titleId} {...timeline(rows, locale)} />
       </div>
     </section>
   );
