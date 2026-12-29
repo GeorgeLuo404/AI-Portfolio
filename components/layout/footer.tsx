@@ -23,10 +23,7 @@ export function Footer({ hasChatShortcut }: { hasChatShortcut: boolean }) {
   return (
     <footer id="footer" className="site-footer">
       <div className={mail ? "frame" : "frame pt-16 sm:pt-[88px]"}>
-        <div
-          id={mail ? "write" : undefined}
-          className={mail ? "letter-layout" : undefined}
-        >
+        <div className={mail ? "letter-layout" : undefined}>
           <div className="footer__head relative min-h-[calc(var(--f-name)*1.46+40px)]">
             <span
               aria-hidden="true"

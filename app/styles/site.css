@@ -32,6 +32,8 @@ html:lang(zh) {
 }
 article[id],
 #twin,
+#write,
+#gallery,
 section[id] {
   scroll-margin-top: calc(var(--nav-unit) + 1px);
 }

@@ -7,7 +7,9 @@ import { getContent } from "@/content";
 import { alternates } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { chatActions } from "@/lib/chat/actions";
 import { chatEnabled } from "@/lib/chat/config";
+import { getContactLinks } from "@/lib/contact/config";
 
 // The AI twin's own page. A page rather than a pop-up, so phones scroll it
 // like any other page, the back button leaves it, and only this route
@@ -36,9 +38,11 @@ export default async function ChatPage({
   const t = await getTranslations("chat");
   const { contact, projects } = getContent(locale);
   const email = contact.email;
+  const destinations = getContactLinks();
   // The twin's replies may link to these, and to the home page's sections.
   const links = [
     contact.github,
+    destinations.repositories,
     contact.linkedin,
     contact.resume,
     ...projects.flatMap((project) => [
@@ -47,10 +51,15 @@ export default async function ChatPage({
       project.links.mobile,
     ]),
   ].filter((link): link is string => !!link && /^https?:\/\//.test(link));
+  if (destinations.email === "#write") links.push("/#write");
   return (
     <main className="frame twin-page">
       {chatEnabled() ? (
-        <ChatView links={links} email={email} />
+        <ChatView
+          links={links}
+          email={email}
+          actions={chatActions({ contact, projects }, locale, destinations)}
+        />
       ) : (
         <div className="flex flex-col gap-3 px-4 py-6">
           <p className="text-muted">{twin("resting")}</p>

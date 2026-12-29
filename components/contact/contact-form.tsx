@@ -51,6 +51,7 @@ export function ContactForm({ email }: { email: string }) {
 
   return (
     <form
+      id="write"
       className="letter"
       aria-labelledby="mail-title"
       method="post"

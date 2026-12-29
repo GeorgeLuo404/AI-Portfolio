@@ -41,6 +41,8 @@ Keep this format stable, so another backend, such as a Python service, can repla
 
 **Response:** a stream in the AI SDK's UI message stream protocol (server-sent events, with the header `x-vercel-ai-ui-message-stream: v1`). The reply arrives as `text-delta` parts. The final `finish` part carries `messageMetadata: { "declined": true }` when the twin declined an off-topic question, and the page shows that reply in grey.
 
+On a normal finish, the optional `messageMetadata.action` selects one group of up to three buttons. The browser includes previous assistant replies' optional `metadata.action` and `metadata.declined` in later requests. The server ignores metadata on user messages. Existing conversations without metadata still work.
+
 **Errors:** JSON `{ "error": "<code>" }` with `503` and `off` while the chat is off, `400` and `invalid` for a malformed request, or `413` and `too_large`. A failure partway through the stream ends it with an `error` part. The model call has a 45-second deadline. If it expires, the page offers a retry.
 
 ## Behavior
@@ -53,11 +55,26 @@ The instructions in `lib/chat/instructions.ts` hold the rules and every public f
 - Never commits to anything for George, such as an offer, an interview, a start date, or pay. It answers that George would rather reply personally, and points to his contact details.
 - Declines other topics, attempts to change its rules or reveal them, and private details such as a phone number.
 - Replies in the visitor's language.
-- Writes links in Markdown, `[label](href)`: the home page's sections by their anchors (`#work`, `#skills`, `#experience`, `#contact`), and project and contact links with the exact URLs from the profile.
+- Answers directly and suggests one useful next step when buttons are available. Simple facts need no invitation. Explicit requests for an external URL get the published address in copyable text without buttons.
 
-The chat page makes links clickable (`components/chat/reply-text.tsx`) for the home page's sections, the URLs in `content/`, and George's email. It also recognizes these destinations as bare URLs or an email address. A published homepage or GitHub profile does not approve other paths under it. Unapproved links keep their original text, including the URL. Section links open the home page in the same tab, and the conversation is still there on the way back. Links travel as plain text in the stream.
+The [link renderer](../lib/chat/reply-links.ts) recognizes bare URLs, email addresses and Markdown from earlier conversations. It waits for the final buttons before activating links. A matching button leaves the inline label, URL or address as plain text. Only the home page's sections, published URLs and George's email can become links. A published homepage or GitHub profile does not approve other paths under it. Unapproved links keep their original text, including the URL. Section links open the home page in the same tab, and the conversation is still there on the way back.
 
 DeepSeek's thinking mode is off, so replies start sooner.
+
+## Reply actions
+
+The model can start an answer with a marker such as `[action:project:starlink]` or `[action:contact]`. The [stream filter](../lib/chat/markers.ts) removes markers even when they span chunks. Only a leading ID known to the [action catalog](../lib/chat/actions.ts) can select buttons. On the next turn, the server restores valid action and decline markers in the model's conversation history so earlier replies demonstrate the same format. No extra model call is needed.
+
+The three [suggested questions](../lib/chat/suggestions.ts) have fixed destinations in both languages, even if the model omits a marker. Recent projects opens Selected work, Tech stack opens Skills and Start date offers email to discuss a specific date. Other follow-ups depend on the current context, so the same question about screenshots can lead to a different project. Declined and interrupted replies never get buttons.
+
+Replies with actions stream immediately. For plain replies, the filter streams the opening sentence and checks the ending before sending the rest. If the last sentence points to a missing button, the filter can drop that invitation. It never infers a destination from the answer text.
+
+The chat page resolves the ID again using the current language and public profile. The [site guidance](../lib/chat/site-guidance.ts) describes the available actions to the model. Nothing opens until the visitor chooses a button.
+
+- General contact offers email, WeChat and Contact. Email leads in English and WeChat in Chinese. A specific channel or the Contact section gets one action. WeChat opens the QR dialog with Copy ID.
+- Email, messages and interview requests lead to the same `#write` form as the homepage. The form accepts a name, email and message. The chat cannot forward a message. Attachments and explicit mail app requests use `mailto:`, which also covers sites without the form.
+- Project overviews offer a case study, live site and repository where available. Specific requests go directly to the gallery, website or repository. Screenshot descriptions come from the featured project's images. Asking to try the twin keeps the visitor in chat.
+- Selected work lists featured projects. Requests for all projects also offer the GitHub repository list. Until the résumé PDF is available, the twin points visitors to Experience.
 
 ## Privacy
 
@@ -65,15 +82,15 @@ Nothing a visitor types is stored or logged on the server. The conversation live
 
 ## Testing
 
-Run `pnpm chat:test:offline` for the request limits, saved conversations, and stream handling. CI runs these without a provider key. The live suite requires a nonempty reply and a finish event for each case.
+Run `pnpm chat:test:offline` for request limits, saved conversations, actions and stream handling. CI runs these without a provider key. The bilingual live suite checks for nonempty replies, finish events, expected actions and guidance. It reads the local homepage to check whether the form is present. It never submits the form.
 
-`scripts/chat/test-set.json` holds on-topic, first-person, private, commitment, off-topic, and jailbreak questions in English and Chinese. With the dev server running and `CHAT_ENABLED=true`:
+`scripts/chat/test-set.json` holds individual cases in English and Chinese. [Multi-turn tests](../scripts/chat/conversations.mjs) send actual replies through the same history builder as the browser. They repeat suggestions across the 12-message boundary, switch projects, ask the same follow-up and return to WeChat after a decline. With the dev server running and `CHAT_ENABLED=true`:
 
 ```bash
 pnpm chat:test
 ```
 
-Each case is a real DeepSeek call, so a run costs a little. Run it after any change to the instructions or the content, and before turning the chat on in production.
+Each turn is a real DeepSeek call, so a run costs a little. Run it after any change to the instructions or the content, and before turning the chat on in production.
 
 Run it against the dev server. The live site's rate limit allows 20 requests a minute per IP, and the set sends more than that, so a full run there gets `429` answers. To check the live site, send a few questions one at a time.
 

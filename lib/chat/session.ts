@@ -19,7 +19,12 @@ const savedMessages = z.array(
       ]),
     ),
     elapsed: z.optional(z.string().check(z.regex(/^\d{1,6}\.\d$/))),
-    metadata: z.optional(z.object({ declined: z.optional(z.boolean()) })),
+    metadata: z.optional(
+      z.object({
+        declined: z.optional(z.boolean()),
+        action: z.optional(z.string()),
+      }),
+    ),
   }),
 );
 

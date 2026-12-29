@@ -24,7 +24,13 @@
 | T40 Codebase cleanup and organization | Complete | `checkpoint/t40` |
 | T41 Chat and gallery refactor | Complete | `checkpoint/t41` |
 | T42 Mobile chat layout | Complete | `checkpoint/t42` |
-| T43 AI chat actions | Planned | `feat/t43-chat-actions` |
+| T43 AI chat actions | In review | `feat/t43-chat-actions` |
+| T44 Structured chat response prototype | Planned | — |
+| T45 Session memory and page context | Planned | — |
+| T46 Contextual follow-up suggestions | Planned | — |
+| T47 Project evidence and comparisons | Planned | — |
+| T48 Recruiter assistant | Planned | — |
+| T49 Contact message preparation | Optional | — |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -60,7 +66,19 @@
 
 **T42** moves the koi into the [chat header](../app/styles/chat.css) on phones below 640px, aligned under the theme and close buttons. The title and online status share the remaining space. Keep the tablet and desktop layouts, thinking animation and reduced motion behavior.
 
-**T43** adds up to three actions below a reply. Validate action IDs against public content. Link to project details, live sites and source code where available. For general contact questions, offer email, the [WeChat QR dialog](../components/contact/wechat.tsx) with Copy ID and the contact section. Lead with email in English and WeChat in Chinese. For a specific channel such as LinkedIn, show just that action.
+**T43** adds up to three [chat actions](CHAT.md#reply-actions) per reply. Email opens the [website form](../components/contact/contact-form.tsx) when available. WeChat opens its QR dialog. Visitors can jump to a project gallery, browse selected work or find more projects on GitHub. Replies guide visitors to the relevant action without duplicating links. Bilingual conversations test repeated suggestions and follow-ups as the topic changes.
+
+**T44** prototypes a typed response for answers, declines and actions behind the existing [chat API](CHAT.md#request-and-response). Compare it with T43 on repeated bilingual conversations, including invalid or incomplete responses. Measure factual accuracy, button consistency, time to first visible text and cost before deciding whether to migrate.
+
+**T45** keeps the current project and topic in the browser tab. Use the public project ID when chat opens from a case study, follow topic and language changes and let visitors reset the conversation. Do not store visitor history on the server.
+
+**T46** offers relevant follow-up questions using bilingual templates and the current topic. Keep the default suggestions for new conversations and avoid an extra model call.
+
+**T47** links claims to published project evidence and lets visitors compare projects by contribution, technology and scope. Use the same typed content as the portfolio and identify missing details.
+
+**T48** helps recruiters compare a job description with the public profile. Show relevant experience, supporting projects and requirements without published evidence. Review input limits and privacy first. Do not retain job descriptions or make hiring commitments.
+
+**T49** optionally prepares a message from relevant conversation details at the visitor's request. Let the visitor review and edit it in the Write form. Only the visitor can send it.
 
 ## Current decisions
 

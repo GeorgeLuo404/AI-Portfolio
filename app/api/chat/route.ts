@@ -1,22 +1,26 @@
 import { type DeepSeekChatOptions, deepSeek } from "@ai-sdk/deepseek";
 import {
-  convertToModelMessages,
   createUIMessageStreamResponse,
   streamText,
   type ToolSet,
   toUIMessageStream,
 } from "ai";
 import { z } from "zod";
+import { getContent } from "@/content";
 import { routing } from "@/i18n/routing";
+import { chatActions } from "@/lib/chat/actions";
 import { chatEnabled, chatModel } from "@/lib/chat/config";
-import { stripDeclineMarker } from "@/lib/chat/decline";
 import { chatInstructions } from "@/lib/chat/instructions";
+import { assistantHistory, stripReplyMarkers } from "@/lib/chat/markers";
 import { reportDeadline } from "@/lib/chat/request";
 import {
   MAX_QUESTION,
   recentMessages,
   type TwinMessage,
+  type TwinMetadata,
 } from "@/lib/chat/shared";
+import { suggestionAction } from "@/lib/chat/suggestions";
+import { getContactLinks } from "@/lib/contact/config";
 import { readBody as readChatBody } from "@/lib/read-body";
 
 // The AI twin. See docs/CHAT.md for the request and response format, which
@@ -31,6 +35,12 @@ const body = z.object({
       z.object({
         id: z.string().max(200),
         role: z.enum(["user", "assistant"]),
+        metadata: z
+          .object({
+            action: z.string().optional(),
+            declined: z.boolean().optional(),
+          })
+          .optional(),
         parts: z
           .array(
             z.object({
@@ -60,11 +70,11 @@ export async function POST(request: Request) {
     return fail(400, "invalid");
   }
 
-  // Keep the recent text only. Nothing a visitor sends is stored or logged.
+  // Nothing a visitor sends is stored or logged.
   const recent = recentMessages(parsed.messages)
     .map((message) => ({
-      id: message.id,
       role: message.role,
+      metadata: message.metadata,
       text: message.parts
         .flatMap((part) =>
           part.type === "text" && part.text ? [part.text] : [],
@@ -76,18 +86,25 @@ export async function POST(request: Request) {
   if (question?.role !== "user" || question.text.length > MAX_QUESTION) {
     return fail(400, "invalid");
   }
-  const messages: TwinMessage[] = recent.map(({ id, role, text }) => ({
-    id,
+  const actions = chatActions(
+    getContent(parsed.locale),
+    parsed.locale,
+    getContactLinks(),
+  );
+  const messages = recent.map(({ role, text, metadata }) => ({
     role,
-    parts: [{ type: "text", text }],
+    content:
+      role === "assistant" ? assistantHistory(text, metadata, actions) : text,
   }));
-
-  const state = { declined: false };
+  // Pin the built-in suggestions even when the model omits its prefix.
+  // A decline clears the action and only a normal finish can publish it.
+  const suggested = suggestionAction(question.text, actions);
+  const state: TwinMetadata = { declined: false, action: suggested };
   const deadline = AbortSignal.timeout(MODEL_DEADLINE_MS);
   const result = streamText({
     model: deepSeek(chatModel()),
-    instructions: chatInstructions(parsed.locale),
-    messages: await convertToModelMessages(messages),
+    instructions: chatInstructions(parsed.locale, actions, suggested),
+    messages,
     maxOutputTokens: 400,
     temperature: 0.3,
     // Thinking mode is on by default for V4 models. Short answers from a
@@ -97,7 +114,7 @@ export async function POST(request: Request) {
         thinking: { type: "disabled" },
       } satisfies DeepSeekChatOptions,
     },
-    experimental_transform: stripDeclineMarker(state),
+    experimental_transform: stripReplyMarkers(state, actions),
     abortSignal: AbortSignal.any([request.signal, deadline]),
     onError: ({ error }) => {
       console.error(
@@ -111,8 +128,12 @@ export async function POST(request: Request) {
     stream: toUIMessageStream<ToolSet, TwinMessage>({
       stream: result.stream,
       sendReasoning: false,
-      messageMetadata: ({ part }) =>
-        part.type === "finish" ? { declined: state.declined } : undefined,
+      messageMetadata: ({ part }) => {
+        if (part.type !== "finish") return;
+        return part.finishReason === "stop"
+          ? state
+          : { declined: state.declined };
+      },
       onError: () => "unavailable",
     }).pipeThrough(reportDeadline(deadline)),
   });

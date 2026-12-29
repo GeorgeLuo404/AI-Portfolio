@@ -8,6 +8,7 @@ import { PixelIcon } from "@/components/ui/pixel-icon";
 import { featuredProjects, getContent } from "@/content";
 import { images } from "@/generated/marks/images";
 import { Link } from "@/i18n/navigation";
+import { repositoriesUrl } from "@/lib/contact/links";
 import { screenshotSizes } from "@/lib/image-widths";
 
 // The heading, in Archivo 500 like the skills stack: "Selected" over "Work",
@@ -151,7 +152,7 @@ export function Work() {
         })}
         <div className="flex justify-center pt-14 sm:pt-16 lg:pt-20">
           <ExternalLink
-            href={`${contact.github}?tab=repositories`}
+            href={repositoriesUrl(contact.github)}
             className="btn btn-lg btn-line"
           >
             <GitHubMark />

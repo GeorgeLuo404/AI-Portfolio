@@ -67,7 +67,23 @@
     "greeting": "Hi, I’m George’s AI twin.",
     "elapsed": "Thought for {seconds}s",
     "thinkingTime": "Thinking · {seconds}s",
-    "you": "You"
+    "you": "You",
+    "actions": {
+      "gallery": "View screenshots",
+      "mailApp": "Open mail app",
+      "repositories": "More projects",
+      "project": "View project",
+      "live": "Visit site",
+      "source": "Source code",
+      "work": "Selected work",
+      "skills": "Skills",
+      "experience": "Experience",
+      "education": "Education",
+      "contact": "Contact section",
+      "email": "Email me",
+      "linkedin": "LinkedIn",
+      "github": "GitHub"
+    }
   },
   "work": {
     "display": "Selected Work",
