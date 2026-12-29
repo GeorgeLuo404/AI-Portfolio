@@ -136,7 +136,7 @@
   color: var(--fg);
   font-weight: 800;
 }
-@media (min-width: 760px), (min-width: 541px) and (max-height: 600px) {
+@media (min-width: 760px), (min-width: 640px) and (max-height: 600px) {
   .dialogue {
     border-left: 1px solid var(--rule);
   }
@@ -195,7 +195,7 @@
     opacity: 1;
   }
 }
-@media (max-width: 759px) {
+@media (640px <= width < 760px) and (height > 600px) {
   .chat-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: clamp(88px, 18dvh, 160px) minmax(0, 1fr);
@@ -203,6 +203,37 @@
   .chat-art {
     border-bottom: 1px solid var(--rule);
   }
+}
+@media (width < 640px) {
+  /* Fit the pond under the theme and close buttons, even on short screens. */
+  .chat-layout {
+    --pond-width: calc(2 * var(--nav-unit));
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chat-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--pond-width);
+    height: var(--nav-unit);
+    box-shadow: inset 1px 0 var(--rule);
+  }
+  /* Reinforce the fine ASCII strokes at header size. */
+  .pond canvas {
+    filter: drop-shadow(0 0 0 var(--fg));
+  }
+  [data-thinking] .pond canvas {
+    filter: drop-shadow(0 0 0 var(--signal-text));
+  }
+  .chat-info {
+    padding-inline: 12px calc(var(--pond-width) + var(--room));
+  }
+  .chat-info h1 {
+    gap: 11px;
+  }
+}
+@media (max-width: 759px) {
   .chat-start h2,
   .started .chat-start h2 {
     font-size: clamp(18px, 5.6vw, 26px);
@@ -257,13 +288,6 @@
   .twin-page {
     min-height: 280px;
   }
-  .chat-layout {
-    grid-template-rows: minmax(0, 1fr);
-    grid-template-columns: var(--L3) minmax(0, 1fr);
-  }
-  .chat-art {
-    border-bottom: 0;
-  }
   .chat-hint {
     padding-block: 4px;
   }
@@ -272,15 +296,6 @@
   }
   .chat-picks {
     margin-bottom: 6px;
-  }
-}
-@media (max-width: 540px) and (max-height: 600px) {
-  .chat-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 76px minmax(0, 1fr);
-  }
-  .chat-art {
-    border-bottom: 1px solid var(--rule);
   }
 }
 @media (prefers-reduced-motion: reduce) {
