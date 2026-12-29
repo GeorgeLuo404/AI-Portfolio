@@ -23,6 +23,8 @@
 | T39 Hero headline typography | Complete | `checkpoint/t39` |
 | T40 Codebase cleanup and organization | Complete | `checkpoint/t40` |
 | T41 Chat and gallery refactor | Complete | `checkpoint/t41` |
+| T42 Mobile chat layout | Complete | `checkpoint/t42` |
+| T43 AI chat actions | Planned | `feat/t43-chat-actions` |
 
 **T24** keeps the [workflow](../AGENTS.md) and this roadmap short. Move completed task details, measurements and superseded decisions to the archive. Keep new entries here to a short scope, status and reference.
 
@@ -56,6 +58,10 @@
 
 **T41** separates chat session handling, message rendering and composition. The gallery and lightbox share preview rendering and a single slide selection.
 
+**T42** moves the koi into the [chat header](../app/styles/chat.css) on phones below 640px, aligned under the theme and close buttons. The title and online status share the remaining space. Keep the tablet and desktop layouts, thinking animation and reduced motion behavior.
+
+**T43** adds up to three actions below a reply. Validate action IDs against public content. Link to project details, live sites and source code where available. For general contact questions, offer email, the [WeChat QR dialog](../components/contact/wechat.tsx) with Copy ID and the contact section. Lead with email in English and WeChat in Chinese. For a specific channel such as LinkedIn, show just that action.
+
 ## Current decisions
 
 - Keep one production deployment on Vercel Hobby at `georgeluo.dev`. Prefer free hosting. Revisit paid options only if they demonstrate a substantial improvement for mainland visitors while preserving global access.
@@ -66,7 +72,7 @@
 ## Later
 
 - George will provide English and Chinese résumé PDFs for the localized download link.
-- Other ideas remain unscheduled, including chat actions, a Python chat service, web editing and résumé generation. Revisit the architecture before adding a CMS or retrieval.
+- Other ideas remain unscheduled, including a Python chat service, web editing and résumé generation. Revisit the architecture before adding a CMS or retrieval.
 - The [previous open items](archive/T0-T18.md#open-items) include Clerk, Sanity and Figma cleanup. Verify their status before acting.
 
 ## History
