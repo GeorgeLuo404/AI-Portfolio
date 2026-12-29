@@ -1,6 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import { contact } from "@/content/contact";
+import { contactLinks } from "./links";
+
+export function getContactLinks() {
+  return contactLinks(contact, Boolean(contactConfig()));
+}
 
 export function contactConfig() {
   const key = process.env.RESEND_API_KEY?.trim();

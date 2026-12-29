@@ -119,6 +119,7 @@ test("live test runner requires text and a normal finish", () => {
   assert.deepEqual(readReply(text + finish), {
     text: "hello",
     declined: false,
+    action: undefined,
     error: null,
   });
   assert.equal(
@@ -126,10 +127,24 @@ test("live test runner requires text and a normal finish", () => {
     "missing finish event",
   );
   assert.equal(readReply(finish).error, "empty reply");
+  assert.equal(
+    readReply(`${text}data: {"type":"finish","finishReason":"length"}\n`).error,
+    "unexpected finish: length",
+  );
   const crlfStream = `${text}${finish}data: [DONE]\n`.replaceAll("\n", "\r\n");
   assert.equal(readReply(crlfStream).error, null);
   assert.equal(
     readReply(`${text}data: {"type":"abort"}\n`).error,
     "stream aborted",
   );
+});
+
+test("reply actions survive reload and old conversations still load", () => {
+  const reply = {
+    id: "a2",
+    role: "assistant",
+    parts: [{ type: "text", text: "Contact me" }],
+    metadata: { declined: false, action: "contact" },
+  };
+  assert.deepEqual(restoreChat(JSON.stringify([reply])), [reply]);
 });

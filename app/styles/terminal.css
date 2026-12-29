@@ -6,7 +6,7 @@
 .letter header a:hover {
   text-decoration: underline;
 }
-:is(#write, .twin-page) {
+:is(.letter-layout, .twin-page) {
   --room: clamp(20px, 3.2vw, 46px);
 }
 .letter textarea,
@@ -25,9 +25,6 @@
   opacity: 1;
 }
 
-#write {
-  scroll-margin-top: 49px;
-}
 .letter-layout {
   display: grid;
   grid-template-columns: calc(var(--f-name) * 4.22 + var(--room)) 1fr;
@@ -122,7 +119,7 @@
   }
 }
 @media (max-width: 759px) {
-  :is(#write, .twin-page) {
+  :is(.letter-layout, .twin-page) {
     --room: 16px;
   }
   .letter-layout {

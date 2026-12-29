@@ -4,8 +4,8 @@ import type { UIMessage } from "ai";
 // format of /api/chat is documented in docs/CHAT.md, so another backend can
 // replace this one.
 
-/** Set on the twin's reply when it declined an off-topic question. */
-type TwinMetadata = { declined?: boolean };
+/** Only the finish event can add a validated action group to a reply. */
+export type TwinMetadata = { declined?: boolean; action?: string };
 
 export type TwinMessage = UIMessage<TwinMetadata>;
 
@@ -17,4 +17,14 @@ const MAX_HISTORY = 12;
 
 export function recentMessages<T>(messages: readonly T[]): T[] {
   return messages.slice(-MAX_HISTORY);
+}
+
+// Keep the model's previous choices, but leave timing and UI state in the tab.
+export function requestMessages(messages: TwinMessage[]) {
+  return recentMessages(messages).map(({ id, role, parts, metadata }) => ({
+    id,
+    role,
+    parts,
+    metadata: role === "assistant" ? metadata : undefined,
+  }));
 }

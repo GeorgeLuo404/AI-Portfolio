@@ -26,7 +26,7 @@ export const profile: Profile = {
     },
   },
   availability: {
-    en: "Open to full-time roles: on-site in Shenzhen, remote, or overseas. I can start within a week of accepting an offer.",
+    en: "Open to full-time roles: on-site in Shenzhen, remote, or overseas. I can start within a week of accepting an offer. WeChat is fastest in China. For overseas enquiries, email me.",
     zh: "我在看全职机会：深圳坐班或远程均可，也接受海外机会。接受录用后，我可以在一周内到岗。国内加微信最快，海外请发邮件。",
   },
   location: { en: "Shenzhen, China", zh: "中国深圳" },

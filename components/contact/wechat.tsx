@@ -1,14 +1,21 @@
 "use client";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CopyButton } from "@/components/ui/copy-button";
 import { WeChatMark } from "@/components/ui/interface-icons";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import qr from "@/public/wechat-qr.svg";
 
-export function WeChat({ id }: { id: string }) {
+export function WeChat({
+  id,
+  className = "btn btn-line max-sm:h-11",
+}: {
+  id: string;
+  className?: string;
+}) {
   const t = useTranslations("contact");
+  const panel = useId();
   const ref = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -35,8 +42,8 @@ export function WeChat({ id }: { id: string }) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls="wechat-panel"
-        className="btn btn-line max-sm:h-11"
+        aria-controls={panel}
+        className={className}
         onClick={() => {
           ref.current?.showModal();
           setOpen(true);
@@ -47,17 +54,17 @@ export function WeChat({ id }: { id: string }) {
       </button>
       <dialog
         ref={ref}
-        id="wechat-panel"
+        id={panel}
         className="wechat-panel"
-        aria-labelledby="wechat-title"
-        aria-describedby="wechat-scan"
+        aria-labelledby={`${panel}-title`}
+        aria-describedby={`${panel}-scan`}
         onClose={() => setOpen(false)}
         onPointerDown={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();
         }}
       >
         <div className="wechat-head">
-          <h3 id="wechat-title">
+          <h3 id={`${panel}-title`}>
             <WeChatMark />
             {t("wechat")}
           </h3>
@@ -70,7 +77,7 @@ export function WeChat({ id }: { id: string }) {
           </button>
         </div>
         <div className="wechat-body">
-          <p id="wechat-scan">{t("scan")}</p>
+          <p id={`${panel}-scan`}>{t("scan")}</p>
           <Image
             className="wechat-qr"
             alt={t("wechat")}

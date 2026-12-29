@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import type { ChatActions } from "@/lib/chat/actions";
 import { textOf } from "@/lib/chat/session";
 import type { TwinMessage } from "@/lib/chat/shared";
+import { ReplyActions } from "./reply-actions";
 import { ReplyText } from "./reply-text";
 
 function Thinking() {
@@ -31,6 +33,7 @@ function Thinking() {
 }
 
 export function ChatMessages({
+  actions,
   messages,
   durations,
   busy,
@@ -39,6 +42,7 @@ export function ChatMessages({
   links,
   email,
 }: {
+  actions: ChatActions;
   messages: readonly TwinMessage[];
   durations: Record<string, string>;
   busy: boolean;
@@ -92,25 +96,32 @@ export function ChatMessages({
                 {text}
               </p>
             );
+          const streaming = busy && message === last;
+          const { action, declined } = message.metadata ?? {};
+          // Finish metadata arrives with the last scroll update, before
+          // the transport switches from streaming back to ready.
+          const buttons = !declined && action ? actions.get(action) : undefined;
           return (
-            <p
+            <div
               className="answer"
-              data-declined={message.metadata?.declined || undefined}
+              data-declined={declined || undefined}
               key={message.id}
             >
               <span className="sr-only">{t("title")} </span>
               <ReplyText
                 text={text}
-                streaming={busy && message === last}
+                buttons={buttons}
+                streaming={streaming}
                 links={links}
                 email={email}
               />
+              {buttons && <ReplyActions actions={buttons} />}
               {durations[message.id] && (
                 <small className="elapsed">
                   {t("elapsed", { seconds: durations[message.id] })}
                 </small>
               )}
-            </p>
+            </div>
           );
         })}
         {waiting && <Thinking />}

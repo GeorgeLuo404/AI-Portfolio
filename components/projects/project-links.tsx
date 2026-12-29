@@ -12,7 +12,11 @@ export function Destination({
   project,
   children,
   className,
-}: Props & { children: ReactNode; className: string }) {
+}: {
+  project: Pick<Project, "links">;
+  children: ReactNode;
+  className: string;
+}) {
   const { live, source, mobile } = project.links;
   const href = live ?? source;
   if (!href) return children;

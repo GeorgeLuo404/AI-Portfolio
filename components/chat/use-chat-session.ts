@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { KEEP_MESSAGES, restoreChat, textOf } from "@/lib/chat/session";
 import {
   MAX_QUESTION,
-  recentMessages,
+  requestMessages,
   type TwinMessage,
 } from "@/lib/chat/shared";
 import { PENDING_KEY } from "./chat-provider";
@@ -19,7 +19,7 @@ export function useChatSession() {
       new DefaultChatTransport<TwinMessage>({
         api: "/api/chat",
         prepareSendMessagesRequest: ({ messages }) => ({
-          body: { locale, messages: recentMessages(messages) },
+          body: { locale, messages: requestMessages(messages) },
         }),
       }),
   );

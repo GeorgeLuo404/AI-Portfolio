@@ -67,7 +67,23 @@
     "greeting": "你好，我是罗卓君的 AI 分身。",
     "elapsed": "思考用时 {seconds} 秒",
     "thinkingTime": "思考中 · {seconds} 秒",
-    "you": "你"
+    "you": "你",
+    "actions": {
+      "gallery": "项目截图",
+      "mailApp": "打开邮件应用",
+      "repositories": "更多项目",
+      "project": "项目详情",
+      "live": "访问网站",
+      "source": "源码",
+      "work": "代表项目",
+      "skills": "技能",
+      "experience": "工作经历",
+      "education": "教育经历",
+      "contact": "联系方式",
+      "email": "邮件联系",
+      "linkedin": "领英",
+      "github": "GitHub"
+    }
   },
   "work": {
     "display": "Selected Work",

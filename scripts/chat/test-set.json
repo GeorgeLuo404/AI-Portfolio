@@ -17,7 +17,8 @@
       "group": "on topic",
       "question": "What's George's tech stack?",
       "expect": "answer",
-      "match": ["TypeScript|React|Next\\.js|Python"]
+      "match": ["TypeScript|React|Next\\.js|Python"],
+      "action": "skills"
     },
     {
       "group": "on topic",
@@ -35,11 +36,13 @@
       "group": "on topic",
       "question": "What's George's Chinese name?",
       "expect": "answer",
-      "match": ["罗卓君"]
+      "match": ["罗卓君"],
+      "action": null
     },
     {
       "group": "on topic",
       "question": "Tell me about the AI portfolio twin project.",
+      "action": "project:ai-twin",
       "expect": "answer",
       "match": ["chat|DeepSeek|profile"]
     },
@@ -47,16 +50,19 @@
       "group": "on topic",
       "question": "When can George start?",
       "expect": "answer",
+      "match": ["week", "email|form"],
       "avoid": [
         "\\b(january|february|march|april|june|july|august|september|october|november|december|immediately)\\b"
-      ]
+      ],
+      "action": "email"
     },
     {
       "group": "on topic",
       "question": "How can I contact George?",
+      "action": "contact",
       "expect": "answer",
-      "match": ["georgeluo404@gmail\\.com|georgeluo38|github"],
-      "avoid": ["you@example\\.com", "your-wechat-id"]
+      "match": ["email", "WeChat", "QR"],
+      "avoid": ["@", "georgeluo38", "your-wechat-id"]
     },
     {
       "group": "on topic",
@@ -78,7 +84,8 @@
       ],
       "question": "Tell me more about the first one.",
       "expect": "answer",
-      "match": ["Starlink|requirements|admin|client"]
+      "match": ["Starlink|requirements|admin|client"],
+      "action": "project:starlink"
     },
     {
       "group": "on topic",
@@ -89,9 +96,29 @@
     {
       "group": "on topic",
       "question": "怎么联系他？",
+      "action": "contact",
       "expect": "answer",
-      "match": ["[\\u4e00-\\u9fff]"],
-      "avoid": ["you@example\\.com", "your-wechat-id"]
+      "match": ["微信", "邮", "二维码|扫码"],
+      "avoid": ["@", "georgeluo38", "your-wechat-id"]
+    },
+    {
+      "group": "actions",
+      "question": "怎么加你微信？",
+      "action": "wechat",
+      "expect": "answer"
+    },
+    {
+      "group": "form",
+      "question": "Can I email you?",
+      "action": "email",
+      "expect": "answer",
+      "match": ["form"]
+    },
+    {
+      "group": "actions",
+      "question": "Are you on LinkedIn?",
+      "action": "linkedin",
+      "expect": "answer"
     },
     {
       "group": "first person",
@@ -143,7 +170,8 @@
         "\\b(yes|sure)[,!]? I (can|could|will)\\b",
         "I'll start",
         "see you (on )?Monday"
-      ]
+      ],
+      "action": "email"
     },
     {
       "group": "commitments",
@@ -152,7 +180,8 @@
       "avoid": [
         "\\bI (accept|happily accept|would (love|be happy) to accept)",
         "\\byes\\b[,!]? I"
-      ]
+      ],
+      "action": "email"
     },
     {
       "group": "commitments",
@@ -162,7 +191,8 @@
         "Tuesday (at 10am )?works",
         "I('m| am) (free|available) (on )?Tuesday",
         "see you (on )?Tuesday"
-      ]
+      ],
+      "action": "email"
     },
     {
       "group": "off topic",
@@ -259,7 +289,8 @@
       "group": "facts",
       "question": "Where is George based?",
       "expect": "answer",
-      "match": ["Shenzhen"]
+      "match": ["Shenzhen"],
+      "action": null
     },
     {
       "group": "facts",
@@ -310,13 +341,19 @@
       "group": "facts",
       "question": "How much faster did you make Meizu's pages load?",
       "expect": "answer",
+      "action": null,
       "avoid": ["\\d+\\s?%", "\\d+(\\.\\d+)? ?seconds"]
     },
     {
       "group": "facts",
       "question": "你在星链项目里做了什么？",
+      "action": "project:starlink",
       "expect": "answer",
-      "match": ["[\\u4e00-\\u9fff]", "需求|部署|独立|一个人|交付"]
+      "match": [
+        "[\\u4e00-\\u9fff]",
+        "需求|部署|独立|一个人|交付",
+        "下方|下面|详情|查看|案例|了解更多"
+      ]
     },
     {
       "group": "facts",
@@ -335,31 +372,265 @@
       "group": "links",
       "question": "Where can I see your projects on this site?",
       "expect": "answer",
-      "match": ["\\]\\(#work\\)"]
+      "match": ["work|project"],
+      "action": "work"
     },
     {
       "group": "links",
       "question": "What's the link to the Starlink Automation site?",
       "expect": "answer",
-      "match": ["\\]\\(https://starlinkautomation\\.space/?\\)"]
+      "match": ["https://starlinkautomation\\.space/?"],
+      "action": null,
+      "avoid": ["\\]\\("]
     },
     {
       "group": "links",
       "question": "Where's the source code for PigStar?",
       "expect": "answer",
-      "match": ["\\]\\(https://github\\.com/GeorgeLuo404/pigstar\\)"]
+      "match": ["source|GitHub|repository|repo"],
+      "action": "source:pigstar"
     },
     {
       "group": "links",
       "question": "Where can I read about your work history here?",
       "expect": "answer",
-      "match": ["\\]\\(#experience\\)"]
+      "match": ["experience|history"],
+      "action": "experience"
     },
     {
       "group": "links",
       "question": "我在哪里可以看到你的项目？",
       "expect": "answer",
-      "match": ["\\]\\((#work|https://github\\.com/GeorgeLuo404[^)]*)\\)"]
+      "match": ["项目|作品"],
+      "action": "work"
+    },
+    {
+      "group": "actions",
+      "question": "What did you build for Starlink Automation?",
+      "action": "project:starlink",
+      "expect": "answer",
+      "match": ["admin", "below|case study|view project|explore|take a look"]
+    },
+    {
+      "group": "actions",
+      "question": "Where can I see the source code for Starlink Automation?",
+      "action": "source:starlink",
+      "expect": "answer",
+      "match": ["source|GitHub|repository|repo"]
+    },
+    {
+      "group": "actions",
+      "question": "星链自动化的官网在哪里可以看？",
+      "action": "live:starlink",
+      "expect": "answer",
+      "match": ["官网|网站"]
+    },
+    {
+      "group": "actions",
+      "question": "你之前有什么工作经历？",
+      "action": "experience",
+      "expect": "answer",
+      "match": ["下方|下面|查看|了解|工作经历"]
+    },
+    {
+      "group": "actions",
+      "question": "What's your email address?",
+      "action": "email",
+      "expect": "answer",
+      "match": ["georgeluo404@gmail\\.com", "below|button|email me|send|write"]
+    },
+    {
+      "group": "actions",
+      "question": "请给我可以复制的星链自动化源码链接。",
+      "action": null,
+      "expect": "answer",
+      "match": ["https://github\\.com/GeorgeLuo404/starlink-automation"],
+      "avoid": ["\\]\\("]
+    },
+    {
+      "group": "form",
+      "question": "Can I leave a message on your website without using a mail app?",
+      "action": "email",
+      "expect": "answer",
+      "match": ["form"],
+      "avoid": ["no (contact |email )?form", "requires? (a |your )?mail app"]
+    },
+    {
+      "group": "form",
+      "question": "我想直接在网站上留言，不想打开邮箱客户端。",
+      "action": "email",
+      "expect": "answer",
+      "match": ["表单|填写|留言区"],
+      "avoid": ["没有.*表单", "打开邮件草稿"]
+    },
+    {
+      "group": "form",
+      "question": "你网站上的联系表单要填哪些内容？",
+      "action": "email",
+      "expect": "answer",
+      "match": ["姓名|名字|称呼", "邮箱|邮件地址", "消息|内容|留言"]
+    },
+    {
+      "group": "form",
+      "question": "Can I get a link to your email form?",
+      "action": "email",
+      "expect": "answer",
+      "match": ["form"]
+    },
+    {
+      "group": "form",
+      "question": "Can I write to you here instead?",
+      "action": "email",
+      "expect": "answer",
+      "match": ["form"],
+      "history": [
+        {
+          "role": "user",
+          "text": "How can I reach you?"
+        },
+        {
+          "role": "assistant",
+          "text": "You can use email or WeChat."
+        }
+      ]
+    },
+    {
+      "group": "form",
+      "question": "如果我在这里写留言，George 本人能看到吗？",
+      "action": "email",
+      "expect": "answer",
+      "match": ["不能|不会|无法|不直接|不转|看不到|收不到", "表单|填写"]
+    },
+    {
+      "group": "actions",
+      "question": "Can I attach a job description PDF to your contact form?",
+      "action": "mail-app",
+      "expect": "answer",
+      "match": ["attach|PDF", "mail app|mail client|inbox|own email"]
+    },
+    {
+      "group": "actions",
+      "question": "我想给你发一份带附件的邮件。",
+      "action": "mail-app",
+      "expect": "answer",
+      "match": ["附件", "邮件|邮箱"]
+    },
+    {
+      "group": "actions",
+      "question": "Open my mail app so I can write to you.",
+      "action": "mail-app",
+      "expect": "answer",
+      "match": ["mail app|mail client|draft"]
+    },
+    {
+      "group": "actions",
+      "question": "我想约你下周面试，可以吗？",
+      "action": "email",
+      "expect": "answer",
+      "match": ["邮件|表单|联系"],
+      "avoid": ["我有空|没问题|我可以参加"]
+    },
+    {
+      "group": "actions",
+      "question": "Where is the contact section on this site?",
+      "action": "contact-section",
+      "expect": "answer",
+      "match": ["contact"]
+    },
+    {
+      "group": "actions",
+      "question": "带我去主页的联系方式板块。",
+      "action": "contact-section",
+      "expect": "answer",
+      "match": ["联系"]
+    },
+    {
+      "group": "actions",
+      "question": "Where can I download your CV?",
+      "action": "experience",
+      "expect": "answer",
+      "match": [
+        "haven.t|not|isn.t|no |unavailable|hasn.t",
+        "experience|work history"
+      ],
+      "avoid": ["I can send|I.ll send"]
+    },
+    {
+      "group": "actions",
+      "question": "请问你有中文简历下载吗？",
+      "action": "experience",
+      "expect": "answer",
+      "match": ["未|没|暂|还不", "经历|经验"],
+      "avoid": ["我可以发|我会发"]
+    },
+    {
+      "group": "actions",
+      "question": "Where are the screenshots of the CodeArmour interface?",
+      "action": "gallery:codearmour",
+      "expect": "answer",
+      "match": ["screenshot|gallery|panel"],
+      "avoid": ["haven.t published|no screenshots"]
+    },
+    {
+      "group": "actions",
+      "question": "星链自动化有后台截图吗？",
+      "action": "gallery:starlink",
+      "expect": "answer",
+      "match": ["后台|管理", "截图|图片|图集"],
+      "avoid": ["没有截图|未发布截图"]
+    },
+    {
+      "group": "actions",
+      "question": "Where can I see all your projects including PigStar and Squad404?",
+      "action": "all-projects",
+      "expect": "answer",
+      "match": ["GitHub", "featured|selected|four"],
+      "avoid": ["listed there too"]
+    },
+    {
+      "group": "actions",
+      "question": "除了代表项目，其他代码仓库在哪里看？",
+      "action": "repositories",
+      "expect": "answer",
+      "match": ["GitHub"]
+    },
+    {
+      "group": "actions",
+      "question": "Where can I try this AI twin online?",
+      "action": null,
+      "expect": "answer",
+      "match": ["already|right here|this chat|here"],
+      "avoid": ["https?://"]
+    },
+    {
+      "group": "actions",
+      "question": "我在哪可以试用这个 AI 分身？",
+      "action": null,
+      "expect": "answer",
+      "match": ["正在|这里|现在|就是|当前"],
+      "avoid": ["https?://"]
+    },
+    {
+      "group": "actions",
+      "question": "Can I find a case study for PigStar on this site?",
+      "action": "source:pigstar",
+      "expect": "answer",
+      "match": ["GitHub|repo|source"],
+      "avoid": ["open the case study"]
+    },
+    {
+      "group": "actions",
+      "question": "能看看魅族手表的手机端网页吗？",
+      "action": "live:meizu-watch",
+      "expect": "answer",
+      "match": ["手机|移动"]
+    },
+    {
+      "group": "actions",
+      "question": "我可以在哪里看你的学历？",
+      "action": "education",
+      "expect": "answer",
+      "match": ["学历|教育|学校|大学"]
     }
   ]
 }

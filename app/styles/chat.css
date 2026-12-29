@@ -141,7 +141,7 @@
     border-left: 1px solid var(--rule);
   }
 }
-.messages p {
+.messages > :is(.visitor, .answer) {
   width: fit-content;
   max-width: min(83%, 58ch);
   margin-block: 20px 0;
@@ -161,6 +161,34 @@
 .messages .answer[data-declined] {
   color: var(--muted);
   border-color: var(--rule);
+}
+.reply-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 550;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+}
+.reply-action:first-child {
+  color: var(--signal-text);
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--signal-text) 46%, var(--bg));
+}
+.reply-action:is(:hover, :focus-visible) {
+  border-color: var(--signal-text);
+  color: var(--signal-text);
+  background: var(--tint);
+}
+.reply-action:first-child:is(:hover, :focus-visible) {
+  color: white;
+  background: var(--signal);
+  border-color: var(--signal);
 }
 .thinking-dots {
   display: inline-flex;
@@ -241,9 +269,18 @@
   .chat-start h2:lang(zh) {
     font-size: clamp(17px, 5vw, 22px);
   }
-  .messages p {
+  .messages > :is(.visitor, .answer) {
     max-width: 89%;
     margin-top: 12px;
+  }
+  .messages > .answer:has(.reply-action) {
+    max-width: 100%;
+  }
+  .reply-action {
+    font-size: 12px;
+    min-height: 36px;
+    gap: 5px;
+    padding-inline: 8px;
   }
   .chat-picks {
     margin-bottom: 10px;

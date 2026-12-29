@@ -56,7 +56,7 @@ export function Gallery({ slides }: { slides: Slide[] }) {
     </>
   );
   return (
-    <figure className="case-gallery" aria-label={t("gallery")}>
+    <figure id="gallery" className="case-gallery" aria-label={t("gallery")}>
       <div
         ref={rail}
         className="case-rail"

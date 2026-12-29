@@ -3,15 +3,18 @@
 import { useTranslations } from "next-intl";
 import { KoiFigure } from "@/components/artwork/koi-figure";
 import { PixelIcon } from "@/components/ui/pixel-icon";
+import type { ChatActions } from "@/lib/chat/actions";
 import { ChatComposer } from "./chat-composer";
 import { ChatMessages } from "./chat-messages";
 import { Suggestions } from "./suggestions";
 import { useChatSession } from "./use-chat-session";
 
 export function ChatView({
+  actions,
   links,
   email,
 }: {
+  actions: ChatActions;
   /** The URLs George published, which the twin's replies may link to. */
   links: readonly string[];
   email?: string;
@@ -40,6 +43,7 @@ export function ChatView({
           </span>
         </div>
         <ChatMessages
+          actions={actions}
           messages={messages}
           durations={durations}
           busy={busy}

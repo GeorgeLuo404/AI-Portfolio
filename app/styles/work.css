@@ -80,7 +80,8 @@ a.rw-mobile-link {
   a.rw-mobile-link {
     display: block;
   }
-  .btn.rw-mobile-link {
+  .btn.rw-mobile-link,
+  .reply-action.rw-mobile-link {
     display: inline-flex;
   }
 }

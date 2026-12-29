@@ -4,7 +4,7 @@ import { AskLink } from "@/components/chat/ask-link";
 import { WeChat } from "@/components/contact/wechat";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { getContent } from "@/content";
-import { contactConfig } from "@/lib/contact/config";
+import { getContactLinks } from "@/lib/contact/config";
 
 // Contact panel: the question in braces over faint pond ripples, a
 // line on how to get in touch, and buttons to email, copy the WeChat ID, or
@@ -72,7 +72,7 @@ export function Contact() {
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-2.5">
           <a
-            href={contactConfig() ? "#write" : `mailto:${contact.email}`}
+            href={getContactLinks().email}
             className="btn btn-signal max-sm:h-11"
           >
             <PixelIcon name="mail" size={13} />
