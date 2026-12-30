@@ -1,10 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useState } from "react";
-import { openingChat } from "@/components/layout/reading-position";
 import { PixelIcon } from "@/components/ui/pixel-icon";
 import { Link, usePathname } from "@/i18n/navigation";
-import { useTwin } from "./chat-provider";
+import { openChat, useTwin } from "./chat-provider";
 
 // "Ask my AI twin": a link to the chat page. While the chat is off, it goes
 // to the hero's twin window, which says so.
@@ -28,7 +27,7 @@ export function AskLink({
       title={title}
       prefetch={enabled ? null : false}
       onClick={onOpen}
-      onNavigate={enabled ? () => openingChat(path) : undefined}
+      onNavigate={enabled ? () => openChat(path) : undefined}
       className={className}
     >
       {children}

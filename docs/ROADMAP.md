@@ -25,9 +25,9 @@
 | T41 Chat and gallery refactor | Complete | `checkpoint/t41` |
 | T42 Mobile chat layout | Complete | `checkpoint/t42` |
 | T43 AI chat actions | Complete | `checkpoint/t43` |
-| T44 Hybrid chat replies | In review | `feat/t44-structured-chat` |
-| T45 Session memory and page context | Planned | — |
-| T46 Contextual follow-up suggestions | Planned | — |
+| T44 Hybrid chat replies | Complete | `checkpoint/t44` |
+| T45 Session memory and page context | In review | `feat/t45-session-context` |
+| T46 Project chat entry and contextual suggestions | Awaiting content review | — |
 | T47 Project evidence and comparisons | Planned | — |
 | T48 Recruiter assistant | Planned | — |
 | T49 Contact message preparation | Optional | — |
@@ -70,9 +70,13 @@
 
 **T44** keeps one [hybrid chat workflow](CHAT.md#reply-actions) after [comparing the prototypes against T43](archive/T44.md). Phase 4 separates the provider, marker parser, typed action policy and localized presentation. It keeps complete exchanges in the model history and upgrades saved tabs to a versioned format. Hiring questions offer available contact options while explicit channel requests keep one button.
 
-**T45** keeps the current project and topic in the browser tab. Use the public project ID when chat opens from a case study, follow topic and language changes and let visitors reset the conversation. Do not store visitor history on the server.
+**T45** keeps the [project, topic, intent and reply language](CHAT.md#saved-conversations) in the current tab. Opening chat from a case study sets the project for follow-ups. Visitors can refer back beyond five exchanges and reset chat from the header. [Phase 2](archive/T45.md) separates what a reply is about from which buttons it shows, including when a visitor copies a project link or switches language.
 
-**T46** offers relevant follow-up questions using bilingual templates and the current topic. Keep the default suggestions for new conversations and avoid an extra model call.
+**T46** starts with a review of the public profile and each featured project. Check available source code, distinguish George’s work from team outcomes and identify evidence recruiters can verify. Wait for George to confirm publishable facts and the English and Chinese questions for each project before implementation.
+
+1. Add an inline AI twin entry with two suggested questions and a custom question field on each case study. Include a compact shortcut on smaller screens. Carry the project into chat and preserve the reading position on return.
+2. Share one suggestion policy across case studies and chat. Offer only questions the twin can answer from approved public content, with no extra model call.
+3. Show the active project in chat and adapt follow-ups to the conversation. Keep default suggestions for fresh chats. Test both languages, repeated questions, project changes, reset and disabled chat.
 
 **T47** links claims to published project evidence and lets visitors compare projects by contribution, technology and scope. Use the same typed content as the portfolio and identify missing details.
 

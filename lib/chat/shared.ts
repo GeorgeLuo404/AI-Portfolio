@@ -1,4 +1,5 @@
 import type { UIMessage } from "ai";
+import type { SessionContext } from "./context";
 
 // What the chat's client and server agree on. The request and response
 // format of /api/chat is documented in docs/CHAT.md, so another backend can
@@ -9,6 +10,9 @@ export type TwinMetadata = {
   declined?: boolean;
   action?: string;
   guidance?: string;
+  context?: SessionContext;
+  /** A partial reply stays visible but cannot become conversation history. */
+  incomplete?: boolean;
 };
 
 export type TwinMessage = UIMessage<TwinMetadata>;
@@ -43,8 +47,11 @@ export function recentMessages<T extends { role: string }>(
 
 // Only send text and prior decisions. UI guidance and timing stay in the tab.
 export function requestMessages(messages: TwinMessage[]) {
-  return recentMessages(messages, (message) =>
-    message.parts.some((part) => part.type === "text" && !!part.text.trim()),
+  return recentMessages(
+    messages,
+    (message) =>
+      !message.metadata?.incomplete &&
+      message.parts.some((part) => part.type === "text" && !!part.text.trim()),
   ).map(({ id, role, parts, metadata }) => ({
     id,
     role,

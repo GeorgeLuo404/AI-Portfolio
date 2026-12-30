@@ -54,6 +54,10 @@
   "chat": {
     "title": "AI 分身",
     "close": "关闭对话",
+    "reset": "重置对话",
+    "resetTitle": "开始新对话？",
+    "resetDetail": "这会清除当前标签页的聊天记录、草稿和项目上下文。",
+    "cancel": "取消",
     "back": "返回作品集",
     "welcome": "可以问我项目、技能、经历，或联系方式。",
     "placeholder": "问我项目、技术或经历",

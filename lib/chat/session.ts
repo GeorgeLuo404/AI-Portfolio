@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import type { SessionContext } from "./context";
 import type { TwinMessage } from "./shared";
 
 const VERSION = 1;
@@ -14,6 +15,7 @@ const part = z.discriminatedUnion("type", [
   z.object({ type: z.literal("step-start") }),
 ]);
 const metadata = z.object({
+  incomplete: z.optional(z.boolean()),
   declined: z.optional(z.boolean()),
   action: z.optional(z.string()),
   guidance: z.optional(z.string()),
@@ -54,10 +56,12 @@ function transcript(entries: readonly unknown[]) {
 export function saveChat(
   messages: readonly TwinMessage[],
   durations: Record<string, string>,
+  context?: SessionContext,
 ) {
   const saved = transcript(messages);
   return JSON.stringify({
     version: VERSION,
+    context,
     messages: saved.messages.map((message) => ({
       ...message,
       elapsed: message.role === "assistant" ? durations[message.id] : undefined,
@@ -65,7 +69,12 @@ export function saveChat(
   });
 }
 
-export function loadChat(raw: string | null) {
+export function loadChat(raw: string | null): {
+  messages: TwinMessage[];
+  durations: Record<string, string>;
+  canSave: boolean;
+  context?: unknown;
+} {
   const empty = { messages: [], durations: {}, canSave: true };
   if (!raw) return empty;
   try {
@@ -74,7 +83,11 @@ export function loadChat(raw: string | null) {
     if (Array.isArray(saved)) return { ...transcript(saved), canSave: true };
     if (saved?.version > VERSION) return { ...empty, canSave: false };
     if (saved?.version === VERSION && Array.isArray(saved.messages))
-      return { ...transcript(saved.messages), canSave: true };
+      return {
+        ...transcript(saved.messages),
+        canSave: true,
+        ...(saved.context && { context: saved.context }),
+      };
   } catch {
     // The browser may have an incomplete or malformed entry.
   }

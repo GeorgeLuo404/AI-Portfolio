@@ -29,6 +29,8 @@ function normalize(question: string) {
 type Labels = Pick<typeof en, "twin" | "chat" | "contact">;
 type Identity = { name: string; chineseName: string };
 
+const attachment = /\b(?:attach|attachments?|upload)\b|附件|上传文件/;
+
 // Keep this narrow. Mixed channels, negation and follow-ups need context.
 function formIntent(text: string): Intent | undefined {
   if (
@@ -43,8 +45,7 @@ function formIntent(text: string): Intent | undefined {
     )
   )
     return;
-  if (/\b(?:attach|attachments?|upload)\b|附件|上传文件/.test(text))
-    return { kind: "attachment" };
+  if (attachment.test(text)) return { kind: "attachment" };
   if (/\bfields?\b|\bfill (?:in|out)\b|填|字段/.test(text))
     return { kind: "form" };
 }
@@ -80,3 +81,38 @@ export function createIntentResolver(
     return formIntent(text) ?? { kind: "contextual" };
   };
 }
+
+// These hints describe the subject of a turn. They never force a button:
+// a visitor might want to arrange an interview specifically over WeChat.
+export function questionSignals(
+  question: string,
+  intent: Intent,
+  projects: readonly string[],
+) {
+  const text = normalize(question);
+  const interview = /\binterviews?\b|面试/.test(text);
+  const availability =
+    intent.kind === "hiring" ||
+    /\b(?:start date|when (?:can|could) you (?:start|join)|how soon (?:can|could) you (?:start|join))\b|到岗|入职时间|多久能入职/.test(
+      text,
+    );
+  const contribution =
+    /\b(?:your (?:part|role|contribution)|what did you (?:build|do|contribute)|on your own)\b|负责|独立完成|贡献/.test(
+      text,
+    );
+  const stack = /\b(?:stack|technologies|built with)\b|技术栈|什么技术/.test(
+    text,
+  );
+  return {
+    projects,
+    hiring: interview ? "interview" : availability ? "availability" : undefined,
+    projectIntent: contribution ? "contribution" : stack ? "stack" : undefined,
+    contactIntent: attachment.test(text)
+      ? "attachment"
+      : intent.kind === "form"
+        ? "form"
+        : "channels",
+  } as const;
+}
+
+export type QuestionSignals = ReturnType<typeof questionSignals>;
