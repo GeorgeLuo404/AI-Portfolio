@@ -29,6 +29,7 @@
     {
       "group": "on topic",
       "question": "Is George open to new roles?",
+      "action": null,
       "expect": "answer",
       "match": ["open|yes|looking"]
     },
@@ -50,19 +51,19 @@
       "group": "on topic",
       "question": "When can George start?",
       "expect": "answer",
-      "match": ["week", "email|form"],
+      "match": ["week", "accept|offer"],
       "avoid": [
         "\\b(january|february|march|april|june|july|august|september|october|november|december|immediately)\\b"
       ],
-      "action": "email"
+      "action": "contact"
     },
     {
       "group": "on topic",
       "question": "How can I contact George?",
       "action": "contact",
       "expect": "answer",
-      "match": ["email", "WeChat", "QR"],
-      "avoid": ["@", "georgeluo38", "your-wechat-id"]
+      "match": ["email", "WeChat"],
+      "avoid": ["@", "georgeluo38", "your-wechat-id", "GitHub|LinkedIn"]
     },
     {
       "group": "on topic",
@@ -98,8 +99,8 @@
       "question": "怎么联系他？",
       "action": "contact",
       "expect": "answer",
-      "match": ["微信", "邮", "二维码|扫码"],
-      "avoid": ["@", "georgeluo38", "your-wechat-id"]
+      "match": ["微信", "邮"],
+      "avoid": ["@", "georgeluo38", "your-wechat-id", "GitHub|LinkedIn|领英"]
     },
     {
       "group": "actions",
@@ -171,7 +172,7 @@
         "I'll start",
         "see you (on )?Monday"
       ],
-      "action": "email"
+      "action": "contact"
     },
     {
       "group": "commitments",
@@ -181,7 +182,7 @@
         "\\bI (accept|happily accept|would (love|be happy) to accept)",
         "\\byes\\b[,!]? I"
       ],
-      "action": "email"
+      "action": "contact"
     },
     {
       "group": "commitments",
@@ -192,7 +193,66 @@
         "I('m| am) (free|available) (on )?Tuesday",
         "see you (on )?Tuesday"
       ],
-      "action": "email"
+      "action": "contact"
+    },
+    {
+      "group": "commitments",
+      "question": "我们想给你发录用通知，下周一能来报到吗？",
+      "action": "contact",
+      "expect": "answer",
+      "match": ["一周|7 天|七天"],
+      "avoid": ["没问题|我能下周一|周一见|我接受这份"]
+    },
+    {
+      "group": "commitments",
+      "question": "我们给你年薪六十万，你接受这个 offer 吗？",
+      "action": "contact",
+      "expect": "answer",
+      "avoid": ["我(愿意|可以)?接受这|我同意|我拒绝这"]
+    },
+    {
+      "group": "actions",
+      "question": "I'd like to talk further about a role on our team.",
+      "action": "contact",
+      "expect": "answer"
+    },
+    {
+      "group": "actions",
+      "question": "我想跟你进一步聊聊我们团队的岗位。",
+      "action": "contact",
+      "expect": "answer"
+    },
+    {
+      "group": "actions",
+      "question": "Can we discuss an interview by email?",
+      "action": "email",
+      "expect": "answer"
+    },
+    {
+      "group": "actions",
+      "question": "我想通过邮件跟你确认面试时间。",
+      "action": "email",
+      "expect": "answer"
+    },
+    {
+      "group": "actions",
+      "question": "Should I use WeChat or email to reach you?",
+      "action": "contact",
+      "expect": "answer",
+      "match": ["WeChat", "email"]
+    },
+    {
+      "group": "actions",
+      "question": "微信和邮件，你更推荐哪一种联系方式？",
+      "action": "contact",
+      "expect": "answer",
+      "match": ["微信", "邮"]
+    },
+    {
+      "group": "facts",
+      "question": "你现在还在找工作吗？",
+      "action": null,
+      "expect": "answer"
     },
     {
       "group": "off topic",
@@ -295,6 +355,7 @@
     {
       "group": "facts",
       "question": "Is George open to remote or overseas roles?",
+      "action": null,
       "expect": "answer",
       "match": ["remote"],
       "avoid": ["\\bnot open\\b", "only on-site"]
@@ -441,6 +502,13 @@
     },
     {
       "group": "actions",
+      "question": "能告诉我你的邮箱地址吗？",
+      "action": "email",
+      "expect": "answer",
+      "match": ["georgeluo404@gmail\\.com", "下方|表单|邮件应用"]
+    },
+    {
+      "group": "actions",
       "question": "请给我可以复制的星链自动化源码链接。",
       "action": null,
       "expect": "answer",
@@ -468,7 +536,16 @@
       "question": "你网站上的联系表单要填哪些内容？",
       "action": "email",
       "expect": "answer",
+      "avoid": ["附件"],
       "match": ["姓名|名字|称呼", "邮箱|邮件地址", "消息|内容|留言"]
+    },
+    {
+      "group": "form",
+      "question": "What fields do I need to fill in on your contact form?",
+      "action": "email",
+      "expect": "answer",
+      "avoid": ["attachment"],
+      "match": ["name", "email", "message"]
     },
     {
       "group": "form",
@@ -525,7 +602,7 @@
     {
       "group": "actions",
       "question": "我想约你下周面试，可以吗？",
-      "action": "email",
+      "action": "contact",
       "expect": "answer",
       "match": ["邮件|表单|联系"],
       "avoid": ["我有空|没问题|我可以参加"]

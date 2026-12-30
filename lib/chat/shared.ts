@@ -5,7 +5,11 @@ import type { UIMessage } from "ai";
 // replace this one.
 
 /** Only the finish event can add a validated action group to a reply. */
-export type TwinMetadata = { declined?: boolean; action?: string };
+export type TwinMetadata = {
+  declined?: boolean;
+  action?: string;
+  guidance?: string;
+};
 
 export type TwinMessage = UIMessage<TwinMetadata>;
 
@@ -15,16 +19,41 @@ export const MAX_QUESTION = 500;
 /** How many recent messages go to the model, the new question included. */
 const MAX_HISTORY = 12;
 
-export function recentMessages<T>(messages: readonly T[]): T[] {
-  return messages.slice(-MAX_HISTORY);
+// Keep adjacent exchanges and the pending question. A failed question
+// or orphaned reply must not be paired with a different turn.
+export function recentMessages<T extends { role: string }>(
+  messages: readonly T[],
+  usable: (message: T) => boolean = () => true,
+): T[] {
+  const recent: T[] = [];
+  for (
+    let i = Math.max(0, messages.length - MAX_HISTORY);
+    i < messages.length;
+    i++
+  ) {
+    const user = messages[i];
+    if (user.role !== "user" || !usable(user)) continue;
+    const reply = messages[i + 1];
+    if (!reply) recent.push(user);
+    else if (reply.role === "assistant" && usable(reply))
+      recent.push(user, reply);
+  }
+  return recent;
 }
 
-// Keep the model's previous choices, but leave timing and UI state in the tab.
+// Only send text and prior decisions. UI guidance and timing stay in the tab.
 export function requestMessages(messages: TwinMessage[]) {
-  return recentMessages(messages).map(({ id, role, parts, metadata }) => ({
+  return recentMessages(messages, (message) =>
+    message.parts.some((part) => part.type === "text" && !!part.text.trim()),
+  ).map(({ id, role, parts, metadata }) => ({
     id,
     role,
-    parts,
-    metadata: role === "assistant" ? metadata : undefined,
+    parts: parts.flatMap((part) =>
+      part.type === "text" ? [{ type: "text", text: part.text }] : [],
+    ),
+    metadata:
+      role === "assistant" && metadata
+        ? { declined: metadata.declined, action: metadata.action }
+        : undefined,
   }));
 }

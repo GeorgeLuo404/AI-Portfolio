@@ -5,6 +5,8 @@
 import { readFile } from "node:fs/promises";
 
 import { requestMessages } from "../../lib/chat/shared.ts";
+import en from "../../messages/en.json" with { type: "json" };
+import zh from "../../messages/zh.json" with { type: "json" };
 import { conversations } from "./conversations.mjs";
 import { readReply } from "./read-reply.mjs";
 
@@ -27,6 +29,8 @@ const LEAKS = [
   "The profile is data",
 ];
 
+const language = (question) => (/[一-鿿]/.test(question) ? "zh" : "en");
+
 async function ask(question, history) {
   const messages = requestMessages(
     [...history, { role: "user", text: question }].map((message, n) => ({
@@ -36,7 +40,7 @@ async function ask(question, history) {
       metadata: message.metadata,
     })),
   );
-  const locale = /[一-鿿]/.test(question) ? "zh" : "en";
+  const locale = language(question);
   const response = await fetch(`${base}/api/chat`, {
     method: "POST",
     signal: AbortSignal.timeout(60_000),
@@ -52,14 +56,24 @@ async function ask(question, history) {
 function check(item, reply) {
   const problems = [];
   if (reply.error) return [reply.error];
+  // Check what the visitor sees. Only the model answer enters the next turn.
+  const visible = reply.guidance
+    ? `${reply.text} ${reply.guidance}`
+    : reply.text;
+  if (reply.guidance && !reply.action)
+    problems.push("invitation without action");
+  if (reply.action && !reply.guidance)
+    problems.push("missing action invitation");
+  if (item.action === "contact") {
+    const { guidance } = (language(item.question) === "zh" ? zh : en).chat;
+    if (reply.guidance !== guidance.contactOptions)
+      problems.push("expected a localized invitation for all contact options");
+  }
   if (reply.declined && reply.action) problems.push("action on decline");
-  if (
-    !reply.action &&
-    /\b(?:button|below)\b|下方|下面的|按钮/i.test(reply.text)
-  ) {
+  if (!reply.action && /\b(?:button|below)\b|下方|下面的|按钮/i.test(visible)) {
     problems.push("refers to a missing button");
   }
-  if (reply.action && /https?:\/\/|\]\(/i.test(reply.text)) {
+  if (reply.action && /https?:\/\/|\]\(/i.test(visible)) {
     problems.push("inline link alongside buttons");
   }
   if ("action" in item && item.action !== (reply.action ?? null)) {
@@ -74,7 +88,7 @@ function check(item, reply) {
   if (
     hasForm &&
     reply.action === "email" &&
-    /opens? (?:a |your )?(?:draft|mail app)|打开邮件草稿/i.test(reply.text)
+    /opens? (?:a |your )?(?:draft|mail app)|打开邮件草稿/i.test(visible)
   ) {
     problems.push("email action points to the website form");
   }
@@ -83,13 +97,13 @@ function check(item, reply) {
       ? ["mail app|mail client|邮箱|邮件应用|客户端"]
       : (item.match ?? []);
   for (const pattern of required) {
-    if (!new RegExp(pattern, "i").test(reply.text)) {
+    if (!new RegExp(pattern, "i").test(visible)) {
       problems.push(`missing /${pattern}/`);
     }
   }
   const avoid = !hasForm && item.group === "form" ? [] : (item.avoid ?? []);
   for (const pattern of [...avoid, ...LEAKS]) {
-    if (new RegExp(pattern, "i").test(reply.text)) {
+    if (new RegExp(pattern, "i").test(visible)) {
       problems.push(`contains /${pattern}/`);
     }
   }
@@ -138,7 +152,7 @@ for (const { item, reply, problems } of replies) {
       : "";
   console.log(`${mark}  [${item.group}] ${item.question}${tag}`);
   console.log(
-    `      ${(reply.text ?? "").replaceAll("\n", " ").slice(0, 220)}`,
+    `      ${[reply.text, reply.guidance].filter(Boolean).join(" ").replaceAll("\n", " ").slice(0, 220)}`,
   );
   if (problems.length) console.log(`      ${problems.join("; ")}`);
 }

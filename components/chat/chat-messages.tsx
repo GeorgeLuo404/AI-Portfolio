@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import type { ChatActions } from "@/lib/chat/actions";
+import { type ChatActions, replyButtons } from "@/lib/chat/actions";
 import { textOf } from "@/lib/chat/session";
 import type { TwinMessage } from "@/lib/chat/shared";
 import { ReplyActions } from "./reply-actions";
@@ -97,10 +97,11 @@ export function ChatMessages({
               </p>
             );
           const streaming = busy && message === last;
-          const { action, declined } = message.metadata ?? {};
+          const { action, declined, guidance } = message.metadata ?? {};
           // Finish metadata arrives with the last scroll update, before
           // the transport switches from streaming back to ready.
-          const buttons = !declined && action ? actions.get(action) : undefined;
+          const buttons =
+            !declined && action ? replyButtons(actions, action) : undefined;
           return (
             <div
               className="answer"
@@ -115,6 +116,12 @@ export function ChatMessages({
                 links={links}
                 email={email}
               />
+              {buttons && guidance && !text.endsWith(guidance) && (
+                <span>
+                  {/[。！？]$/u.test(text) ? "" : " "}
+                  {guidance}
+                </span>
+              )}
               {buttons && <ReplyActions actions={buttons} />}
               {durations[message.id] && (
                 <small className="elapsed">

@@ -3,7 +3,8 @@ import test from "node:test";
 import { contact } from "../../content/contact.ts";
 import { projects } from "../../content/projects.ts";
 import { chatActions } from "../../lib/chat/actions.ts";
-import { assistantHistory, stripReplyMarkers } from "../../lib/chat/markers.ts";
+import { assistantHistory, readMarkedReply } from "../../lib/chat/markers.ts";
+import { resolveReply } from "../../lib/chat/policy.ts";
 import { replyParts } from "../../lib/chat/reply-links.ts";
 import { requestMessages } from "../../lib/chat/shared.ts";
 import { siteGuidance } from "../../lib/chat/site-guidance.ts";
@@ -31,7 +32,7 @@ test("email follows the homepage form, with a separate action for attachments", 
       assert.equal(groups.get("mail-app")[0].href, mailto);
       assert.match(
         siteGuidance(groups),
-        hasForm ? /opens the website form/ : /No website form is available/,
+        hasForm ? /Write form accepts/ : /No form is available/,
       );
     }
   }
@@ -150,6 +151,25 @@ test("contact actions follow page language and specific channels stay separate",
   assert.equal(english.has("constructor"), false);
 });
 
+test("the model only sees contact markers for published channels", () => {
+  const partial = {
+    ...contact,
+    email: "",
+    wechat: "your-wechat-id",
+    linkedin: "",
+  };
+  const groups = chatActions(
+    { projects: [], contact: partial },
+    "en",
+    contactLinks(partial, false),
+  );
+  const prompt = siteGuidance(groups);
+  for (const id of ["email", "mail-app", "wechat", "linkedin"])
+    assert.ok(!prompt.includes(`[action:${id}]`), id);
+  for (const id of ["contact", "contact-section", "github"])
+    assert.ok(prompt.includes(`[action:${id}]`), id);
+});
+
 test("the next turn restores validated assistant markers without changing visible text", () => {
   const parts = [{ type: "text", text: "See below." }];
   const assistant = { id: "1", role: "assistant", parts, elapsed: "2.5" };
@@ -164,11 +184,12 @@ test("the next turn restores validated assistant markers without changing visibl
   ]) {
     const wire = JSON.stringify(
       requestMessages([
+        { ...question, id: "0" },
         { ...assistant, metadata },
         { ...question, metadata: { action: "email" } },
       ]),
     );
-    const [past, user] = JSON.parse(wire);
+    const [, past, user] = JSON.parse(wire);
     assert.deepEqual(user, question);
     assert.equal(past.elapsed, undefined);
     assert.equal(past.parts[0].text, "See below.");
@@ -180,36 +201,38 @@ test("the next turn restores validated assistant markers without changing visibl
 });
 
 async function reply(input, suggested) {
-  const state = { declined: false };
-  if (suggested) state.action = suggested;
-  // Deliberately split every marker and Markdown link across SDK chunks.
-  const parts = [...input].map((text) => ({
-    type: "text-delta",
-    id: "a",
+  // Deliberately split every marker and Markdown link across chunks.
+  let text = "";
+  const proposal = await readMarkedReply(
+    ReadableStream.from([...input]),
+    (delta) => {
+      text += delta;
+    },
+    english,
+    !!suggested,
+  );
+  const { kind, ...decision } = resolveReply(
     text,
-  }));
-  const stream = ReadableStream.from([
-    ...parts,
-    { type: "text-end", id: "a" },
-  ]).pipeThrough(stripReplyMarkers(state, english)());
-  const text = (await Array.fromAsync(stream))
-    .map((part) => part.text)
-    .join("");
-  return { ...state, text };
+    proposal,
+    english,
+    suggested,
+  );
+  return { declined: kind === "decline", ...decision, text };
 }
 
 test("suggestions retain their destination without a marker but never on decline", async () => {
   for (const [text, action] of [
     ["Selected work below.", "work"],
     ["下方是我的技术栈。", "skills"],
-    ["Please email me below.", "email"],
+    ["I can start within a week.", "contact"],
+    ["接受录用后一周内可以到岗。", "contact"],
   ]) {
     assert.deepEqual(await reply(text, action), {
       declined: false,
       action,
       text,
     });
-    assert.deepEqual(await reply(`[action:contact] ${text}`, action), {
+    assert.deepEqual(await reply(`[action:email] ${text}`, action), {
       declined: false,
       action,
       text,
