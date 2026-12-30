@@ -2,24 +2,35 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import type { ChatActions } from "@/lib/chat/actions";
+import {
+  caseContext,
+  readContext,
+  type SessionContext,
+} from "@/lib/chat/context";
 import { loadChat, saveChat, textOf } from "@/lib/chat/session";
 import {
   MAX_QUESTION,
   requestMessages,
   type TwinMessage,
 } from "@/lib/chat/shared";
-import { PENDING_KEY } from "./chat-provider";
+import { PENDING_KEY, takeEntryPath } from "./chat-provider";
 
 const STORAGE_KEY = "twin-chat";
 
-export function useChatSession() {
+export function useChatSession(actions: ChatActions) {
+  const [context, setContext] = useState<SessionContext>();
   const locale = useLocale();
   const [transport] = useState(
     () =>
       new DefaultChatTransport<TwinMessage>({
         api: "/api/chat",
-        prepareSendMessagesRequest: ({ messages }) => ({
-          body: { locale, messages: requestMessages(messages) },
+        prepareSendMessagesRequest: ({ messages, body }) => ({
+          body: {
+            locale,
+            messages: requestMessages(messages),
+            context: body?.context,
+          },
         }),
       }),
   );
@@ -28,10 +39,30 @@ export function useChatSession() {
     setMessages,
     status,
     error,
+    clearError,
     sendMessage,
     stop,
     regenerate,
-  } = useChat<TwinMessage>({ transport });
+  } = useChat<TwinMessage>({
+    transport,
+    onFinish({ message, isAbort, isDisconnect, isError, finishReason }) {
+      if (isAbort || isDisconnect || isError || finishReason !== "stop") {
+        // Keep interrupted text on screen without teaching it to the next turn.
+        if (textOf(message)) {
+          setMessages((current) =>
+            current.map((item) =>
+              item.id === message.id
+                ? { ...item, metadata: { incomplete: true } }
+                : item,
+            ),
+          );
+        }
+        return;
+      }
+      const next = readContext(message.metadata?.context, actions);
+      if (next) setContext(next);
+    },
+  });
   const busy = status === "submitted" || status === "streaming";
 
   // Time only the wait for the first reply text, not the entire stream.
@@ -52,34 +83,34 @@ export function useChatSession() {
   }, [waiting, last]);
 
   const [canSave, setCanSave] = useState(false);
-  /** A question asked on another page, until it's sent here. */
-  const pending = useRef<string | null>(null);
+  const entry = useRef<{ path: string; question?: string } | null>(null);
 
   // Restore the conversation before sending a question from the homepage.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page opens.
   useEffect(() => {
+    if (!entry.current) {
+      entry.current = { path: takeEntryPath() };
+      try {
+        entry.current.question =
+          sessionStorage.getItem(PENDING_KEY) ?? undefined;
+        sessionStorage.removeItem(PENDING_KEY);
+      } catch {}
+    }
+    const { path, question } = entry.current;
+    let initial = caseContext(path, locale, actions);
     try {
       const saved = loadChat(sessionStorage.getItem(STORAGE_KEY));
+      initial ??= readContext(saved.context, actions);
       setDurations(saved.durations);
       if (saved.messages.length) setMessages(saved.messages);
       setCanSave(saved.canSave);
     } catch {}
-    if (pending.current === null) {
-      try {
-        pending.current = sessionStorage.getItem(PENDING_KEY) ?? "";
-        sessionStorage.removeItem(PENDING_KEY);
-      } catch {
-        pending.current = "";
-      }
-    }
-    const text = pending.current;
-    if (!text) return;
-    // Send once the page has settled. In development React mounts every
-    // component twice, and the chat stops whatever started before the
-    // second mount, which used to drop the question.
+    setContext(initial);
+    // Strict mode remounts the effect before this timer runs.
     const timer = setTimeout(() => {
-      pending.current = "";
-      sendMessage({ text });
+      entry.current = null;
+      if (question)
+        sendMessage({ text: question }, { body: { context: initial } });
     });
     return () => clearTimeout(timer);
   }, []);
@@ -87,13 +118,26 @@ export function useChatSession() {
   useEffect(() => {
     if (!canSave || busy) return;
     try {
-      sessionStorage.setItem(STORAGE_KEY, saveChat(messages, durations));
+      if (messages.length || context)
+        sessionStorage.setItem(
+          STORAGE_KEY,
+          saveChat(messages, durations, context),
+        );
+      else sessionStorage.removeItem(STORAGE_KEY);
     } catch {}
-  }, [canSave, messages, busy, durations]);
+  }, [canSave, messages, busy, durations, context]);
+
+  function reset() {
+    if (busy) return;
+    clearError();
+    setMessages([]);
+    setDurations({});
+    setContext(undefined);
+  }
 
   function ask(question: string) {
     const text = question.trim().slice(0, MAX_QUESTION);
-    if (text && !busy) sendMessage({ text });
+    if (text && !busy) sendMessage({ text }, { body: { context } });
   }
 
   return {
@@ -103,6 +147,7 @@ export function useChatSession() {
     waiting,
     ask,
     stop,
-    retry: error ? () => regenerate() : undefined,
+    reset,
+    retry: error ? () => regenerate({ body: { context } }) : undefined,
   };
 }

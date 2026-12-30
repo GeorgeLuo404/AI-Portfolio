@@ -211,13 +211,8 @@ async function reply(input, suggested) {
     english,
     !!suggested,
   );
-  const { kind, ...decision } = resolveReply(
-    text,
-    proposal,
-    english,
-    suggested,
-  );
-  return { declined: kind === "decline", ...decision, text };
+  const { kind, action } = resolveReply(text, proposal, english, suggested);
+  return { declined: kind === "decline", ...(action && { action }), text };
 }
 
 test("suggestions retain their destination without a marker but never on decline", async () => {

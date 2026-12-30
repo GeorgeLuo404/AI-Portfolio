@@ -19,6 +19,7 @@ const MODEL_DEADLINE_MS = 45_000;
 
 const body = z.object({
   locale: z.enum(routing.locales),
+  context: z.unknown().optional(),
   messages: z
     .array(
       z.object({
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
   );
   const deadline = AbortSignal.timeout(MODEL_DEADLINE_MS);
   const stream = respond({
-    ...prepareReply(parsed.locale, recent, actions),
+    ...prepareReply(parsed.locale, recent, actions, parsed.context),
     generateText,
     actions,
     abortSignal: AbortSignal.any([request.signal, deadline]),

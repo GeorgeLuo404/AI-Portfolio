@@ -1,4 +1,5 @@
 import type { ActionId, ChatActions } from "./actions";
+import type { SessionContext } from "./context";
 
 function contactGuidance(actions: ChatActions) {
   const direct = actions
@@ -36,16 +37,47 @@ function contactGuidance(actions: ChatActions) {
   return rules.join("\n");
 }
 
-export function siteGuidance(actions: ChatActions, suggested?: ActionId) {
+function topicHint({ topic, projectId }: SessionContext) {
+  if (topic === "project")
+    return `Current project: project:${projectId}. Resolve "this project", "it" and implicit follow-ups against this project even if an older answer was about another. A newly named project or topic takes priority.`;
+  if (topic === "work")
+    return "No single project selected. For an ambiguous project reference, ask which project, without an action. Do not pick one.";
+  const earlier = projectId
+    ? ` Earlier project: project:${projectId}. Use only for an explicit reference back to it.`
+    : "";
+  return `Previous topic: ${topic}.${earlier}`;
+}
+
+// Place the reference beside the new question. Older exchanges can contain
+// the exact same question about a different project. Standalone commands
+// have their own destination and need no project reference.
+export function contextualQuestion(
+  text: string,
+  context: SessionContext | undefined,
+  language: SessionContext["language"],
+  suggested?: ActionId,
+) {
+  if (!context) return text;
+  const hint = suggested
+    ? "New standalone question about George, independent of earlier projects."
+    : topicHint(context);
+  const replyIn = language === "zh" ? "Simplified Chinese" : "English";
+  return `(${hint} Reply in ${replyIn} for this turn.)\n${text}`;
+}
+
+export function siteGuidance(actions: ChatActions) {
   return `For every matching destination start with its exact [action:ID] prefix and a space before the first word, even if the requested page is missing and you offer an alternative. Otherwise answer without a prefix, except [declined] for declines. Use the current question even when repeated.
 - Write one or two short factual sentences in the first person (use 我 in Chinese). The site automatically adds the invitation and buttons. End after the factual answer. Never write an invitation, mention a button, section below or next step. Never include a URL alongside an action.
 - No action for declines, simple facts (name, location, spoken languages, open to work) or unavailable metrics.
-- If asked for a website link or URL, return the exact https:// URL alone without an action. This takes priority over project actions. A request to visit a site uses the live action. Email and form requests follow their own rules.
+- Only an explicit request for a link, URL or copyable address (链接、网址、复制) gets the exact published https:// URL alone without an action. Email and form requests follow their own rules.
+- Asking where to find or see source code gets the source action and a sentence about the repository. Asking to visit a site gets the live action.
 - If asked where to try the AI twin, say they are already using it here in this chat. Never send them to a website or show an action for that.
 ${contactGuidance(actions)}
-- [action:work]: introductions, recent projects, several projects or where to see projects. Name the projects. [action:all-projects] ONLY for explicit requests for ALL projects (全部、所有). [action:repositories] for the other GitHub repositories alone.
-- For one project choose its project action. For screenshots, source or live sites choose the corresponding gallery, source or live action. Use the current project for follow-ups. For GitHub-only projects use the source ID even when explaining a missing case study or gallery. Explain missing destinations and offer the available alternative.
-- [action:skills]: technical skills. [action:education]: studies. Use [action:experience] for past roles and résumé requests (explain there is no download yet).
+- [action:work] for introductions, recent work, multiple projects and comparisons. Name the projects. Never choose just one for a comparison.
+- [action:all-projects] ONLY for ALL projects (全部、所有). Distinguish featured work on the homepage from other projects available only on GitHub. Name the destination for each group. [action:repositories] for other repositories alone.
+- One project, its stack or my contribution: use its project action. A new name alone asks for its overview. For screenshots use its gallery. For GitHub-only projects use the source ID and explain any missing case study or gallery.
+- Resolve follow-ups against the current project. If ambiguous, ask which project without a prefix.
+- [action:skills] for general technical skills, [action:education] for studies, [action:experience] for roles and résumé requests (no download yet).
 Examples:
 [action:contact] Thanks for the invitation. I'd like to confirm the interview time personally.
 ${actions.has("email") ? "[action:email] You can write to me by email." : ""}
@@ -53,6 +85,5 @@ ${actions.has("email") ? "[action:email] You can write to me by email." : ""}
 [action:source:pigstar] PigStar is on GitHub only, so I haven't published a case study here.
 [action:live:starlink] 星链自动化的官网已经上线，由客户持续运营。
 I don't have a published figure for that improvement.
-[declined] I only answer questions about my work here, so please ask me about a project instead.
-${suggested ? `The action for this question is [action:${suggested}].` : ""}`;
+[declined] I only answer questions about my work here, so please ask me about a project instead.`;
 }

@@ -12,6 +12,21 @@ import { MAX_QUESTION } from "@/lib/chat/shared";
 /** A question asked from another page, waiting for the chat page. */
 export const PENDING_KEY = "twin-ask";
 
+// Only an actual navigation hands off a page. Consume it once so a
+// language switch, a reload or a reset cannot resurrect an old project.
+let entryPath = "";
+
+export function openChat(path: string) {
+  entryPath = path;
+  openingChat(path);
+}
+
+export function takeEntryPath() {
+  const path = entryPath;
+  entryPath = "";
+  return path;
+}
+
 type TwinContext = {
   /** Whether the chat is switched on. Off, the Ask links go to the window. */
   enabled: boolean;
@@ -49,7 +64,7 @@ export function ChatProvider({
       try {
         if (text) sessionStorage.setItem(PENDING_KEY, text);
       } catch {}
-      openingChat(path);
+      openChat(path);
       router.push("/chat");
     },
   };

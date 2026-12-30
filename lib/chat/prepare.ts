@@ -1,16 +1,20 @@
 import type { Locale } from "next-intl";
-import { profile } from "@/content/profile";
+import { content } from "@/content";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh.json";
-import { replyLanguage } from "./action-guidance";
 import type { ChatActions } from "./actions";
+import { readContext } from "./context";
 import { chatInstructions } from "./instructions";
-import { createIntentResolver } from "./intent";
+import { createIntentResolver, questionSignals } from "./intent";
+import { replyLanguage } from "./language";
 import { assistantHistory } from "./markers";
 import { suggestedAction } from "./policy";
 import type { TwinMetadata } from "./shared";
+import { contextualQuestion } from "./site-guidance";
+import { createVocabulary } from "./vocabulary";
 
-const intentFor = createIntentResolver(profile, en, zh);
+const vocabulary = createVocabulary(content);
+const intentFor = createIntentResolver(content.profile, en, zh);
 const guidance = { en: en.chat.guidance, zh: zh.chat.guidance };
 
 export type ChatPrompt = {
@@ -32,21 +36,40 @@ export function prepareReply(
   locale: Locale,
   recent: readonly Turn[],
   actions: ChatActions,
+  rawContext?: unknown,
 ) {
-  const intent = intentFor(recent.at(-1)?.text ?? "");
+  const context = readContext(rawContext, actions);
+  const language = replyLanguage(
+    context ? recent.slice(-1) : recent,
+    context?.language ?? locale,
+    vocabulary.neutralTerms,
+  );
+  const question = recent.at(-1)?.text ?? "";
+  const intent = intentFor(question);
   const suggested = suggestedAction(intent, actions);
-  const messages = recent.map(({ role, text, metadata }) => ({
+  const projects = vocabulary
+    .namedProjects(question)
+    .filter((id) => actions.has(`project:${id}`));
+  const signals = questionSignals(question, intent, projects);
+  const messages = recent.slice(0, -1).map(({ role, text, metadata }) => ({
     role,
     content:
       role === "assistant" ? assistantHistory(text, metadata, actions) : text,
   }));
+  messages.push({
+    role: "user",
+    content: contextualQuestion(question, context, language, suggested),
+  });
   const prompt: ChatPrompt = {
     messages,
-    instructions: chatInstructions(locale, actions, suggested),
+    instructions: chatInstructions(language, actions, suggested),
   };
   return {
     prompt,
     suggested,
-    copy: guidance[replyLanguage(recent, locale)],
+    signals,
+    context,
+    language,
+    copy: guidance[language],
   };
 }

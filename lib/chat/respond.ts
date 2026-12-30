@@ -1,6 +1,7 @@
 import { createUIMessageStream } from "ai";
 import { presentReply } from "./action-guidance";
 import type { ChatActions } from "./actions";
+import { nextContext } from "./context";
 import { readMarkedReply } from "./markers";
 import { resolveReply } from "./policy";
 import type { GenerateText, prepareReply } from "./prepare";
@@ -16,7 +17,10 @@ export function respond({
   prompt,
   actions,
   suggested,
+  signals,
   copy,
+  context,
+  language,
   abortSignal,
   generateText,
 }: Options) {
@@ -39,12 +43,25 @@ export function respond({
       abortSignal.throwIfAborted();
       if (!answer.trim()) throw new Error("Empty reply");
 
-      const decision = resolveReply(answer, proposal, actions, suggested);
+      const decision = resolveReply(
+        answer,
+        proposal,
+        actions,
+        suggested,
+        signals,
+      );
       writer.write({ type: "text-end", id });
       writer.write({
         type: "finish",
         finishReason: "stop",
-        messageMetadata: presentReply(decision, actions, copy),
+        messageMetadata: {
+          ...presentReply(decision, actions, copy),
+          context: nextContext(
+            context,
+            language,
+            decision.kind === "answer" ? decision.focus : undefined,
+          ),
+        },
       });
     },
   });

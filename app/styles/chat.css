@@ -261,6 +261,14 @@
     gap: 11px;
   }
 }
+@media (width < 351px) {
+  .chat-info {
+    font-size: 12px;
+  }
+  .chat-info h1 {
+    gap: 6px;
+  }
+}
 @media (max-width: 759px) {
   .chat-start h2,
   .started .chat-start h2 {

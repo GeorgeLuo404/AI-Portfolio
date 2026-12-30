@@ -54,6 +54,10 @@
   "chat": {
     "title": "AI twin",
     "close": "Close chat",
+    "reset": "Reset chat",
+    "resetTitle": "Start a new chat?",
+    "resetDetail": "This clears the messages, draft and project context in this tab.",
+    "cancel": "Cancel",
     "back": "Back to the portfolio",
     "welcome": "Ask me about my projects, skills, experience, or how to reach me.",
     "placeholder": "Ask about my work",

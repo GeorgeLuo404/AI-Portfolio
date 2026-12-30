@@ -3,12 +3,10 @@ import test from "node:test";
 import { contact } from "../../content/contact.ts";
 import { profile } from "../../content/profile.ts";
 import { projects } from "../../content/projects.ts";
-import {
-  actionGuidance,
-  replyLanguage,
-} from "../../lib/chat/action-guidance.ts";
+import { actionGuidance } from "../../lib/chat/action-guidance.ts";
 import { chatActions } from "../../lib/chat/actions.ts";
 import { createIntentResolver } from "../../lib/chat/intent.ts";
+import { replyLanguage } from "../../lib/chat/language.ts";
 import { resolveReply, suggestedAction } from "../../lib/chat/policy.ts";
 import { loadChat } from "../../lib/chat/session.ts";
 import { requestMessages } from "../../lib/chat/shared.ts";
@@ -66,6 +64,7 @@ test("declines, unavailable actions and standalone links override navigation", (
   assert.deepEqual(resolveReply("OK", email, actions), {
     kind: "answer",
     action: "email",
+    focus: { topic: "contact", intent: "channels" },
   });
   assert.deepEqual(
     resolveReply("Sorry", { ...email, declined: true }, actions, "contact"),
@@ -73,9 +72,11 @@ test("declines, unavailable actions and standalone links override navigation", (
   );
   assert.deepEqual(resolveReply("OK", { action: "retired" }, actions), {
     kind: "answer",
+    focus: { topic: "general" },
   });
   assert.deepEqual(resolveReply(" https://example.org/ ", email, actions), {
     kind: "answer",
+    focus: { topic: "general" },
   });
   for (const text of [
     "Email about https://example.org/",
@@ -84,6 +85,7 @@ test("declines, unavailable actions and standalone links override navigation", (
     assert.deepEqual(resolveReply(text, email, actions), {
       kind: "answer",
       action: "email",
+      focus: { topic: "contact", intent: "channels" },
     });
 });
 
@@ -100,10 +102,10 @@ test("clear hiring and form intents survive missing or conflicting proposals", (
     const suggested = route(question, actions);
     assert.equal(suggested, expected);
     for (const proposal of [{}, { action: "mail-app" }, { action: "work" }])
-      assert.deepEqual(resolveReply("OK", proposal, actions, suggested), {
-        kind: "answer",
-        action: expected,
-      });
+      assert.equal(
+        resolveReply("OK", proposal, actions, suggested).action,
+        expected,
+      );
   }
 });
 

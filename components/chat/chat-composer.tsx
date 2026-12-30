@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import {
   type FormEvent,
   type KeyboardEvent,
+  type Ref,
   useEffect,
   useRef,
   useState,
@@ -10,10 +11,12 @@ import { PixelIcon } from "@/components/ui/pixel-icon";
 import { MAX_QUESTION } from "@/lib/chat/shared";
 
 export function ChatComposer({
+  ref,
   busy,
   ask,
   stop,
 }: {
+  ref: Ref<HTMLFormElement>;
   busy: boolean;
   ask: (question: string) => void;
   stop: () => void;
@@ -54,7 +57,15 @@ export function ChatComposer({
   }, [draft]);
 
   return (
-    <form onSubmit={submit} className="ask-form">
+    <form
+      ref={ref}
+      onReset={() => {
+        setDraft("");
+        input.current?.focus();
+      }}
+      onSubmit={submit}
+      className="ask-form"
+    >
       <label className="chat-field grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-terminal leading-[1.4] font-medium">
         <span aria-hidden="true" className="text-signal-text">
           &gt;
