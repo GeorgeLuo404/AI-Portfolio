@@ -24,8 +24,8 @@
 | T40 Codebase cleanup and organization | Complete | `checkpoint/t40` |
 | T41 Chat and gallery refactor | Complete | `checkpoint/t41` |
 | T42 Mobile chat layout | Complete | `checkpoint/t42` |
-| T43 AI chat actions | In review | `feat/t43-chat-actions` |
-| T44 Structured chat response prototype | Planned | — |
+| T43 AI chat actions | Complete | `checkpoint/t43` |
+| T44 Hybrid chat replies | In review | `feat/t44-structured-chat` |
 | T45 Session memory and page context | Planned | — |
 | T46 Contextual follow-up suggestions | Planned | — |
 | T47 Project evidence and comparisons | Planned | — |
@@ -68,7 +68,7 @@
 
 **T43** adds up to three [chat actions](CHAT.md#reply-actions) per reply. Email opens the [website form](../components/contact/contact-form.tsx) when available. WeChat opens its QR dialog. Visitors can jump to a project gallery, browse selected work or find more projects on GitHub. Replies guide visitors to the relevant action without duplicating links. Bilingual conversations test repeated suggestions and follow-ups as the topic changes.
 
-**T44** prototypes a typed response for answers, declines and actions behind the existing [chat API](CHAT.md#request-and-response). Compare it with T43 on repeated bilingual conversations, including invalid or incomplete responses. Measure factual accuracy, button consistency, time to first visible text and cost before deciding whether to migrate.
+**T44** keeps one [hybrid chat workflow](CHAT.md#reply-actions) after [comparing the prototypes against T43](archive/T44.md). Phase 4 separates the provider, marker parser, typed action policy and localized presentation. It keeps complete exchanges in the model history and upgrades saved tabs to a versioned format. Hiring questions offer available contact options while explicit channel requests keep one button.
 
 **T45** keeps the current project and topic in the browser tab. Use the public project ID when chat opens from a case study, follow topic and language changes and let visitors reset the conversation. Do not store visitor history on the server.
 

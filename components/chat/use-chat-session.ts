@@ -2,7 +2,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { KEEP_MESSAGES, restoreChat, textOf } from "@/lib/chat/session";
+import { loadChat, saveChat, textOf } from "@/lib/chat/session";
 import {
   MAX_QUESTION,
   requestMessages,
@@ -51,7 +51,7 @@ export function useChatSession() {
     }
   }, [waiting, last]);
 
-  const [loaded, setLoaded] = useState(false);
+  const [canSave, setCanSave] = useState(false);
   /** A question asked on another page, until it's sent here. */
   const pending = useRef<string | null>(null);
 
@@ -59,12 +59,11 @@ export function useChatSession() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the page opens.
   useEffect(() => {
     try {
-      const timings: Record<string, string> = {};
-      const saved = restoreChat(sessionStorage.getItem(STORAGE_KEY), timings);
-      setDurations(timings);
-      if (saved.length) setMessages(saved);
+      const saved = loadChat(sessionStorage.getItem(STORAGE_KEY));
+      setDurations(saved.durations);
+      if (saved.messages.length) setMessages(saved.messages);
+      setCanSave(saved.canSave);
     } catch {}
-    setLoaded(true);
     if (pending.current === null) {
       try {
         pending.current = sessionStorage.getItem(PENDING_KEY) ?? "";
@@ -86,19 +85,11 @@ export function useChatSession() {
   }, []);
 
   useEffect(() => {
-    if (!loaded || busy) return;
+    if (!canSave || busy) return;
     try {
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(
-          messages.slice(-KEEP_MESSAGES).map((message) => ({
-            ...message,
-            elapsed: durations[message.id],
-          })),
-        ),
-      );
+      sessionStorage.setItem(STORAGE_KEY, saveChat(messages, durations));
     } catch {}
-  }, [loaded, messages, busy, durations]);
+  }, [canSave, messages, busy, durations]);
 
   function ask(question: string) {
     const text = question.trim().slice(0, MAX_QUESTION);

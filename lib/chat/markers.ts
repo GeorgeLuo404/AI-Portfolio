@@ -1,8 +1,4 @@
-import type { TextStreamPart, ToolSet } from "ai";
-import type { TwinMetadata } from "./shared";
-
-type Part = TextStreamPart<ToolSet>;
-type TextDelta = Extract<Part, { type: "text-delta" }>;
+import type { Proposal } from "./policy";
 
 export const DECLINE_MARKER = "[declined]";
 const ACTION = "[action:";
@@ -11,7 +7,7 @@ const ACTION = "[action:";
 // Old tabs can lack metadata, and previously available actions can disappear.
 export function assistantHistory(
   text: string,
-  metadata: TwinMetadata | undefined,
+  metadata: Proposal | undefined,
   allowed: ReadonlyMap<string, unknown>,
 ) {
   if (metadata?.declined) return `${DECLINE_MARKER} ${text}`;
@@ -49,86 +45,70 @@ function plainReply() {
   };
 }
 
-// Stream action replies immediately. For unmarked replies, stream the
-// opening sentence and check the remaining text before sending the ending.
-export function stripReplyMarkers(
-  state: TwinMetadata,
+// Decode text independently of provider events. Only a leading marker is a
+// proposal. A later marker is stripped without changing the earlier decision.
+export async function readMarkedReply(
+  chunks: AsyncIterable<string>,
+  write: (text: string) => void,
   allowed: ReadonlyMap<string, unknown>,
-) {
-  return () => {
-    let held = "";
-    const plain = plainReply();
-    let last: TextDelta | undefined;
-    let atStart = true;
-    let trim = true;
+  hasSuggestion = false,
+): Promise<Proposal> {
+  const proposal: Proposal = {};
+  const plain = plainReply();
+  let held = "";
+  let atStart = true;
+  let trim = true;
 
-    function flush(controller: TransformStreamDefaultController<Part>) {
-      const rest = held.startsWith(ACTION) ? "" : held;
-      const text = plain.finish() + rest;
-      if (last && text) controller.enqueue({ ...last, text });
-      held = "";
+  for await (const chunk of chunks) {
+    let text = held + chunk;
+    held = "";
+    let out = "";
+    while (text) {
+      if (trim) text = text.trimStart();
+      if (!text) break;
+      if (text.startsWith(DECLINE_MARKER)) {
+        if (atStart) {
+          proposal.declined = true;
+          delete proposal.action;
+        }
+        text = text.slice(DECLINE_MARKER.length);
+        trim = true;
+      } else if (text.startsWith(ACTION)) {
+        const end = text.indexOf("]");
+        if (end < 0) {
+          held = text;
+          break;
+        }
+        const id = text.slice(ACTION.length, end);
+        if (
+          atStart &&
+          !proposal.declined &&
+          !proposal.action &&
+          allowed.has(id)
+        )
+          proposal.action = id;
+        text = text.slice(end + 1);
+        trim = true;
+      } else if (DECLINE_MARKER.startsWith(text) || ACTION.startsWith(text)) {
+        held = text;
+        break;
+      } else {
+        atStart = false;
+        trim = false;
+        const next = text.indexOf("[", 1);
+        if (next < 0) {
+          out += text;
+          break;
+        }
+        out += text.slice(0, next);
+        text = text.slice(next);
+      }
     }
-
-    return new TransformStream<Part, Part>({
-      transform(part, controller) {
-        if (part.type !== "text-delta") {
-          flush(controller);
-          controller.enqueue(part);
-          return;
-        }
-        last = part;
-        let text = held + part.text;
-        held = "";
-        let out = "";
-        while (text) {
-          if (trim) text = text.trimStart();
-          if (!text) break;
-          if (text.startsWith(DECLINE_MARKER)) {
-            if (atStart) {
-              state.declined = true;
-              delete state.action;
-            }
-            text = text.slice(DECLINE_MARKER.length);
-            trim = true;
-          } else if (text.startsWith(ACTION)) {
-            const end = text.indexOf("]");
-            if (end < 0) {
-              held = text;
-              break;
-            }
-            const id = text.slice(ACTION.length, end);
-            if (
-              atStart &&
-              !state.declined &&
-              !state.action &&
-              allowed.has(id)
-            ) {
-              state.action = id;
-            }
-            text = text.slice(end + 1);
-            trim = true;
-          } else if (
-            DECLINE_MARKER.startsWith(text) ||
-            ACTION.startsWith(text)
-          ) {
-            held = text;
-            break;
-          } else {
-            atStart = false;
-            trim = false;
-            const next = text.indexOf("[", 1);
-            if (next < 0) {
-              out += text;
-              break;
-            }
-            out += text.slice(0, next);
-            text = text.slice(next);
-          }
-        }
-        if (!state.action) out = plain.push(out);
-        if (out) controller.enqueue({ ...part, text: out });
-      },
-      flush,
-    });
-  };
+    if (proposal.declined || (!proposal.action && !hasSuggestion))
+      out = plain.push(out);
+    if (out) write(out);
+  }
+  const tail = plain.finish() + (held.startsWith(ACTION) ? "" : held);
+  if (tail) write(tail);
+  return proposal;
 }

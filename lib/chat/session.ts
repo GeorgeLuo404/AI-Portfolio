@@ -1,49 +1,82 @@
 import { z } from "zod/mini";
 import type { TwinMessage } from "./shared";
 
-export const KEEP_MESSAGES = 40;
+const VERSION = 1;
+const KEEP_MESSAGES = 40;
 
 export const textOf = (message: TwinMessage) =>
   message.parts.map((part) => (part.type === "text" ? part.text : "")).join("");
 
-// These are the parts emitted by the text-only twin, including the SDK's
-// step boundaries. Strip provider metadata before restoring a saved tab.
-const savedMessages = z.array(
-  z.object({
-    id: z.string(),
-    role: z.enum(["assistant", "user"]),
-    parts: z.array(
-      z.discriminatedUnion("type", [
-        z.object({ type: z.literal("text"), text: z.string() }),
-        z.object({ type: z.literal("step-start") }),
-      ]),
-    ),
-    elapsed: z.optional(z.string().check(z.regex(/^\d{1,6}\.\d$/))),
-    metadata: z.optional(
-      z.object({
-        declined: z.optional(z.boolean()),
-        action: z.optional(z.string()),
-      }),
-    ),
-  }),
-);
+// Store only supported fields. An unfamiliar part (e.g. future evidence)
+// must not invalidate the text or the rest of a conversation.
+const part = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("text"), text: z.string() }),
+  z.object({ type: z.literal("step-start") }),
+]);
+const metadata = z.object({
+  declined: z.optional(z.boolean()),
+  action: z.optional(z.string()),
+  guidance: z.optional(z.string()),
+});
+const savedMessage = z.object({
+  id: z.string(),
+  role: z.enum(["assistant", "user"]),
+  parts: z.array(z.unknown()),
+  elapsed: z.optional(z.string().check(z.regex(/^\d{1,6}\.\d$/))),
+  metadata: z.optional(z.unknown()),
+});
 
-// Keep timing in the tab only. Strip it from messages before handing them
-// to the SDK so the chat request format stays unchanged.
-export function restoreChat(
-  raw: string | null,
-  durations?: Record<string, string>,
-): TwinMessage[] {
-  if (!raw) return [];
-  try {
-    const result = savedMessages.safeParse(JSON.parse(raw));
-    if (!result.success) return [];
-    return result.data.slice(-KEEP_MESSAGES).map(({ elapsed, ...message }) => {
-      if (durations && elapsed && message.role === "assistant")
-        durations[message.id] = elapsed;
-      return message;
+function transcript(entries: readonly unknown[]) {
+  const recent = entries.slice(-KEEP_MESSAGES);
+  const messages: TwinMessage[] = [];
+  const durations: Record<string, string> = {};
+  for (const entry of recent) {
+    const saved = savedMessage.safeParse(entry);
+    if (!saved.success) continue;
+    const { id, role, elapsed } = saved.data;
+    const parts = saved.data.parts.flatMap((item) => {
+      const parsed = part.safeParse(item);
+      return parsed.success ? [parsed.data] : [];
     });
-  } catch {
-    return [];
+    if (!parts.some((p) => p.type === "text" && p.text)) continue;
+    const message: TwinMessage = { id, role, parts };
+    if (role === "assistant") {
+      if (!messages.length && entries.length > KEEP_MESSAGES) continue;
+      if (elapsed) durations[id] = elapsed;
+      const meta = metadata.safeParse(saved.data.metadata);
+      if (meta.success) message.metadata = meta.data;
+    }
+    messages.push(message);
   }
+  return { messages, durations };
+}
+
+export function saveChat(
+  messages: readonly TwinMessage[],
+  durations: Record<string, string>,
+) {
+  const saved = transcript(messages);
+  return JSON.stringify({
+    version: VERSION,
+    messages: saved.messages.map((message) => ({
+      ...message,
+      elapsed: message.role === "assistant" ? durations[message.id] : undefined,
+    })),
+  });
+}
+
+export function loadChat(raw: string | null) {
+  const empty = { messages: [], durations: {}, canSave: true };
+  if (!raw) return empty;
+  try {
+    const saved = JSON.parse(raw);
+    // Older tabs wrote a bare array. Leave newer versions untouched.
+    if (Array.isArray(saved)) return { ...transcript(saved), canSave: true };
+    if (saved?.version > VERSION) return { ...empty, canSave: false };
+    if (saved?.version === VERSION && Array.isArray(saved.messages))
+      return { ...transcript(saved.messages), canSave: true };
+  } catch {
+    // The browser may have an incomplete or malformed entry.
+  }
+  return empty;
 }

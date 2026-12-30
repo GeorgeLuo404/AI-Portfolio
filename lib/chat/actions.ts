@@ -12,7 +12,27 @@ export type ChatAction =
   | { kind: "live"; href: string; mobile?: string }
   | { kind: "wechat"; id: string };
 
-export type ChatActions = Map<string, ChatAction[]>;
+export type ActionId =
+  | Section
+  | "contact-section"
+  | "email"
+  | "mail-app"
+  | "wechat"
+  | "linkedin"
+  | "github"
+  | "repositories"
+  | "all-projects"
+  | `${"project" | "gallery" | "source" | "live"}:${string}`;
+
+type Catalog = Map<ActionId, ChatAction[]>;
+export type ChatActions = ReadonlyMap<ActionId, readonly ChatAction[]>;
+
+// Stored replies can name actions that are no longer published.
+export function replyButtons(actions: ChatActions, id: string) {
+  const lookup: ReadonlyMap<string, readonly ChatAction[]> = actions;
+  return lookup.get(id);
+}
+
 type Site = Pick<Resolved<Content>, "projects" | "contact">;
 
 const section = (kind: Section): ChatAction => ({ kind, href: `/#${kind}` });
@@ -20,12 +40,12 @@ const webLink = (url?: string): url is string =>
   !!url && /^https?:\/\//.test(url);
 
 function addContact(
-  groups: ChatActions,
+  groups: Catalog,
   contact: Site["contact"],
   links: ContactLinks,
   locale: Locale,
 ) {
-  const direct: ChatAction[] = [];
+  const direct: (ChatAction & { kind: "email" | "wechat" })[] = [];
   if (contact.email && contact.email !== "you@example.com") {
     const href = links.email === "#write" ? "/#write" : links.mailApp;
     direct.push({ kind: "email", href });
@@ -45,7 +65,7 @@ function addContact(
 }
 
 function addProject(
-  groups: ChatActions,
+  groups: Catalog,
   { id, featured, links }: Resolved<Project>,
 ) {
   const overview: ChatAction[] = [];
@@ -77,7 +97,7 @@ export function chatActions(
   locale: Locale,
   links: ContactLinks,
 ) {
-  const groups: ChatActions = new Map();
+  const groups: Catalog = new Map();
   for (const kind of ["work", "skills", "experience", "education"] as const) {
     groups.set(kind, [section(kind)]);
   }
